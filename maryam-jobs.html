@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jobs — مريم تقرأ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful, encouraging — a reading buddy for an 8-year-old
+   IDEA: the textbook's picture page turned into one big flash card that listens
+   PICTURE: a large round job picture on a lavender splash, the word under it
+   COLOUR and TYPE: book lime #8cc63f, deep purple #3a2b8c, lavender, sun yellow; Baloo Bhaijaan 2
+   LAYOUT: title strip, mode tabs, the card, two big buttons, feedback, progress dots */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f0ff,#17142e);--card:light-dark(#fff,#241f45);--ink:light-dark(#22194f,#efeaff);
+--soft:light-dark(#6b62a3,#b9b0ea);--lime:#7dbb2f;--lime2:light-dark(#e9f6d6,#2c3b1a);
+--pur:light-dark(#3a2b8c,#a99bff);--lav:light-dark(#dcd5ff,#3a3270);--sun:#ffd23f;--red:#e5484d;--redbg:light-dark(#fde8e8,#3d1d22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Baloo Bhaijaan 2",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:620px;margin:0 auto;padding:14px 16px 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{margin:0;font-size:26px;line-height:1.1}
+h1 bdi{color:var(--lime)}
+.stars{background:var(--sun);color:#3a2b00;border-radius:999px;padding:4px 14px;font-weight:800;white-space:nowrap}
+.tabs{display:flex;gap:8px;margin:14px 0}
+.tabs button{flex:1;min-height:46px;border-radius:14px;border:2px solid var(--lav);background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--pur);border-color:var(--pur);color:light-dark(#fff,#17142e)}
+.card{background:var(--card);border-radius:28px;padding:20px 18px 18px;box-shadow:0 10px 0 var(--lav);text-align:center;position:relative}
+.num{position:absolute;top:14px;inset-inline-start:16px;color:var(--soft);font-weight:700}
+.pic{width:min(190px,48vw);aspect-ratio:1;margin:4px auto 10px;border-radius:50%;display:grid;place-items:center;
+ font-size:min(104px,26vw);background:radial-gradient(circle at 35% 30%,#fff8,transparent 60%),var(--lav);box-shadow:inset 0 -10px 0 #0001}
+.word{direction:ltr;font-size:clamp(34px,9vw,52px);font-weight:800;line-height:1.1;color:var(--pur);margin:0}
+.word span{display:inline-block;padding:0 3px;border-radius:10px;transition:background .2s}
+.word span.ok{background:var(--lime2);color:var(--lime)}
+.word span.bad{background:var(--redbg);color:var(--red)}
+.ar{color:var(--soft);margin-top:4px;font-size:18px}
+.btns{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:16px}
+.btn{min-height:62px;border:0;border-radius:20px;font:inherit;font-size:20px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn:focus-visible,.tabs button:focus-visible,.nav button:focus-visible,.dot:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.listen{background:var(--lav);color:var(--pur)}
+.mic{background:var(--lime);color:#fff;box-shadow:0 6px 0 #5a8c1c}
+.mic:active{transform:translateY(3px);box-shadow:0 3px 0 #5a8c1c}
+.mic.on{background:var(--red);box-shadow:0 6px 0 #a3282c;animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.03)}}
+.fb{min-height:86px;margin-top:14px;border-radius:18px;padding:12px 14px;background:var(--bg);font-size:18px}
+.fb.good{background:var(--lime2)}.fb.wrong{background:var(--redbg)}
+.fb b{font-size:22px}
+.heard{direction:ltr;unicode-bidi:isolate;font-weight:700}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+.nav button{min-height:48px;padding:0 18px;border-radius:14px;border:2px solid var(--lav);background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.dots{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:18px;direction:ltr}
+.dot{width:34px;height:34px;border-radius:50%;border:2px solid var(--lav);background:var(--card);color:var(--soft);font:inherit;font-size:14px;font-weight:700;cursor:pointer;padding:0}
+.dot.done{background:var(--lime);border-color:var(--lime);color:#fff}
+.dot.cur{border-color:var(--pur);border-width:3px}
+.self{display:none;gap:8px;margin-top:10px}.self.show{display:flex}
+.self button{flex:1;min-height:46px;border-radius:14px;border:0;font:inherit;font-weight:700;cursor:pointer}
+.note{font-size:14px;color:var(--soft);margin-top:16px;text-align:center}
+.boom{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.boom i{position:absolute;top:-20px;width:10px;height:14px;border-radius:3px;animation:fall 1.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+@media(prefers-reduced-motion:reduce){.mic.on{animation:none}.boom{display:none}}
+@media(max-width:400px){h1{font-size:22px}.btn{font-size:18px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><bdi>Unit 6</bdi> المهن · <bdi dir="ltr">Jobs</bdi></h1>
+    <div class="stars" id="stars">⭐ 0</div>
+  </header>
+  <div class="tabs" role="group" aria-label="نوع التدريب">
+    <button id="tWords" aria-pressed="true">الكلمات</button>
+    <button id="tSent" aria-pressed="false">الجُمل</button>
+  </div>
+  <div class="card">
+    <div class="num" id="num"></div>
+    <div class="pic" id="pic" aria-hidden="true"></div>
+    <p class="word" id="word"></p>
+    <div class="ar" id="ar"></div>
+    <div class="btns">
+      <button class="btn listen" id="bListen">🔊 اسمعي</button>
+      <button class="btn mic" id="bMic">🎤 اقرئي</button>
+    </div>
+    <div class="fb" id="fb" aria-live="polite">اضغطي <b>🔊 اسمعي</b> أولاً، بعدين <b>🎤 اقرئي</b> وقولي الكلمة بصوت واضح.</div>
+    <div class="self" id="self">
+      <button id="sYes" style="background:var(--lime);color:#fff">قرأتها صح ✓</button>
+      <button id="sNo" style="background:var(--lav);color:var(--pur)">أحاول مرة ثانية</button>
+    </div>
+  </div>
+  <div class="nav">
+    <button id="bPrev">→ السابق</button>
+    <button id="bNext">التالي ←</button>
+  </div>
+  <div class="dots" id="dots"></div>
+  <p class="note" id="note">Super Goal · Finding Out Time · صفحة 42</p>
+</div>
+<div class="boom" id="boom"></div>
+
+<script>
+{
+const JOBS=[
+ ["astronaut","رائد فضاء","🧑‍🚀","he"],["reporter","مراسلة صحفية","🎤","she"],["architect","مهندس معماري","📐","he"],
+ ["pilot","طيّار","🧑‍✈️","he"],["nurse","ممرضة","🧑‍⚕️","she"],["engineer","مهندس","👷","he"],
+ ["cook","طبّاخ","🧑‍🍳","he"],["diver","غوّاص","🤿","he"],["teacher","معلّمة","🧑‍🏫","she"],
+ ["computer technician","فنّية حاسب","🧑‍💻","she"],["firefighter","رجل إطفاء","🧑‍🚒","he"],["businessman","رجل أعمال","💼","he"],
+ ["housewife","ربّة منزل","🏠","she"],["lawyer","محامي","⚖️","he"],["doctor","طبيبة","🩺","she"]];
+const art=w=>/^[aeiou]/.test(w)?"an":"a";
+const sentence=j=>(j[3]=="he"?"He's ":"She's ")+art(j[0])+" "+j[0]+".";
+
+let mode="words",i=0,state={words:{},sents:{}};
+try{const s=JSON.parse(localStorage.getItem("maryam-jobs")||"null");if(s&&s.words)state=s}catch(e){}
+const save=()=>{try{localStorage.setItem("maryam-jobs",JSON.stringify(state))}catch(e){}};
+const $=id=>document.getElementById(id);
+const target=()=>mode=="words"?JOBS[i][0]:sentence(JOBS[i]);
+
+function norm(s){
+  return " "+s.toLowerCase().replace(/[’‘`]/g,"'").replace(/\bhe is\b/g,"he's").replace(/\bshe is\b/g,"she's")
+   .replace(/[^a-z' ]+/g," ").replace(/'/g,"")
+   .replace(/\bfire fighter\b/g,"firefighter").replace(/\bbusiness man\b/g,"businessman")
+   .replace(/\bhouse wife\b/g,"housewife").replace(/\s+/g," ").trim()+" ";
+}
+const toks=s=>norm(s).trim().split(" ").filter(Boolean);
+function lev(a,b){const d=[...Array(b.length+1).keys()];for(let x=1;x<=a.length;x++){let p=d[0];d[0]=x;
+  for(let y=1;y<=b.length;y++){const t=d[y];d[y]=Math.min(d[y]+1,d[y-1]+1,p+(a[x-1]==b[y-1]?0:1));p=t}}return d[b.length]}
+const sim=(a,b)=>1-lev(a,b)/Math.max(a.length,b.length,1);
+
+function check(heard){
+  const t=toks(target()),h=toks(heard);
+  const res=t.map(w=>h.includes(w));
+  let close=false;
+  t.forEach((w,k)=>{if(!res[k]&&w.length>3&&h.some(x=>sim(x,w)>=.7))close=true});
+  return {res,ok:res.every(Boolean),close,score:res.filter(Boolean).length};
+}
+
+function render(){
+  const j=JOBS[i];
+  $("tWords").setAttribute("aria-pressed",mode=="words");$("tSent").setAttribute("aria-pressed",mode=="sents");
+  $("num").textContent=(i+1)+" / "+JOBS.length;
+  $("pic").textContent=j[2];
+  const words=target().split(" ");
+  $("word").innerHTML=words.map(w=>"<span>"+w+"</span>").join(" ");
+  $("word").style.fontSize=mode=="sents"?"clamp(26px,7vw,40px)":"";
+  $("ar").textContent=mode=="words"?j[1]:(j[3]=="he"?"هو ":"هي ")+j[1];
+  $("fb").className="fb";
+  $("fb").innerHTML=mode=="words"?"اضغطي <b>🔊 اسمعي</b> أولاً، بعدين <b>🎤 اقرئي</b> وقولي الكلمة.":"اقرئي الجملة كاملة: <span class='heard'>"+target()+"</span>";
+  $("self").classList.remove("show");
+  const st=state[mode];
+  $("dots").innerHTML=JOBS.map((_,k)=>"<button class='dot"+(st[k]?" done":"")+(k==i?" cur":"")+"' data-k='"+k+"' aria-label='"+(k+1)+"'>"+(k+1)+"</button>").join("");
+  const n=Object.keys(state.words).length+Object.keys(state.sents).length;
+  $("stars").textContent="⭐ "+n;
+}
+
+/* ---------- sounds ---------- */
+let tts=null,dict=null,ac=null;
+function speakText(text,rate){
+  if(tts){return tts.speak(text,{language:"en",rate:rate||.85,voice:"airy"}).catch(()=>webSpeak(text,rate))}
+  return webSpeak(text,rate);
+}
+function webSpeak(text,rate){return new Promise(r=>{try{const s=window.speechSynthesis;s.cancel();const u=new SpeechSynthesisUtterance(text);
+  u.lang="en-US";u.rate=(rate||.85)*.95;const v=s.getVoices().find(v=>/^en[-_]US/i.test(v.lang));if(v)u.voice=v;u.onend=r;u.onerror=r;s.speak(u)}catch(e){r()}})}
+function chime(good){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const notes=good?[660,880,1175]:[330,262];
+  notes.forEach((f,k)=>{const o=ac.createOscillator(),g=ac.createGain();o.type="triangle";o.frequency.value=f;o.connect(g);g.connect(ac.destination);
+  const t=ac.currentTime+k*.12;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.3);o.start(t);o.stop(t+.32)})}catch(e){}}
+function confetti(){const b=$("boom"),c=["#7dbb2f","#ffd23f","#a99bff","#ff7aa2","#3fc1ff"];
+  b.innerHTML=Array.from({length:40},(_,k)=>"<i style='left:"+Math.random()*100+"%;background:"+c[k%5]+";animation-delay:"+Math.random()*.4+"s'></i>").join("");
+  setTimeout(()=>b.innerHTML="",2000)}
+
+/* ---------- result ---------- */
+const PRAISE=["أحسنتِ يا مريم! 🌟","ممتاز! نطقك رائع 👏","برافو مريومة! 🎉","رووعة! استمري 💪"];
+function show(heard){
+  const fb=$("fb"),r=check(heard);
+  const spans=$("word").querySelectorAll("span");
+  r.res.forEach((ok,k)=>{if(spans[k])spans[k].className=ok?"ok":"bad"});
+  const said=heard.trim()?"سمعتك تقولين: <span class='heard'>"+heard.trim().replace(/[<>&"']/g,"")+"</span>":"ما سمعت صوتك 🙈 قرّبي الجهاز وتكلمي بصوت أعلى.";
+  if(r.ok){
+    fb.className="fb good";fb.innerHTML="<b>"+PRAISE[Math.floor(Math.random()*PRAISE.length)]+"</b><br>"+said;
+    state[mode][i]=1;save();chime(true);confetti();
+    setTimeout(()=>{const d=$("dots").children;d[i]&&d[i].classList.add("done");
+      const n=Object.keys(state.words).length+Object.keys(state.sents).length;$("stars").textContent="⭐ "+n},50);
+  }else{
+    fb.className="fb wrong";
+    const hint=!heard.trim()?"":r.close?"<b>قريبة جداً! 👌</b> اسمعي الكلمة الملوّنة بالأحمر وحاولي مرة ثانية.":
+      mode=="sents"&&r.score>0?"<b>تقريباً!</b> الكلمات الحمراء ناقصة، اسمعي وأعيدي الجملة كاملة.":"<b>حاولي مرة ثانية 💛</b> اسمعي النطق الصحيح:";
+    fb.innerHTML=hint+(hint?"<br>":"")+said;chime(false);
+    if(heard.trim())setTimeout(()=>speakText(target(),.75),700);
+  }
+}
+
+/* ---------- listening ---------- */
+let listening=false,buf="",partial="",timer=null;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function setMic(on){listening=on;const b=$("bMic");b.classList.toggle("on",on);b.textContent=on?"⏹ أنهيت":"🎤 اقرئي";
+  if(on){$("fb").className="fb";$("fb").innerHTML="<b>أسمعك الحين…</b> 👂 قولي: <span class='heard'>"+target()+"</span>"}}
+function noMic(msg){$("fb").className="fb wrong";
+  $("fb").innerHTML=msg||"التصحيح الصوتي ما يشتغل هنا. افتحي رابط الصفحة في <b>Safari</b> أو <b>Chrome</b> مباشرة (مو داخل تطبيق ثاني). وتقدرين الحين تقرئين وأبوكِ يصحح:";
+  $("self").classList.add("show")}
+
+function wireDict(d){
+  dict=d;
+  d.onFinal(({text})=>{buf+=text;clearTimeout(timer);timer=setTimeout(()=>d.stop().catch(()=>{}),900)});
+  d.onPartial(({text})=>{if(text)partial=text});
+  d.onState(({state:s,reason})=>{
+    if(s=="listening"){clearTimeout(timer);timer=setTimeout(()=>d.stop().catch(()=>{}),mode=="words"?5000:7000)}
+    if(s=="idle"&&listening){clearTimeout(timer);setMic(false);
+      if(reason=="not_granted"||reason=="unavailable"){noMic();return}
+      if(reason=="rate_limited"||reason=="upstream_error"){noMic("صار خلل بسيط في الميكروفون، حاولي مرة ثانية بعد ثواني.");return}
+      show(buf||partial)}
+  });
+}
+function micClick(){
+  if(listening){if(dict)dict.stop().catch(()=>{});else if(rec)rec.stop();return}
+  buf="";partial="";
+  if(dict){
+    setMic(true);
+    dict.start({language:"en"}).catch(e=>{setMic(false);
+      if(e&&e.code=="not_granted")noMic("لازم تسمحين للصفحة باستخدام الميكروفون من قائمة الأذونات.");
+      else if(e&&e.code=="dismissed")$("fb").textContent="اضغطي 🎤 مرة ثانية واختاري «سماح».";
+      else if(e&&e.code!="stopped")noMic()});
+    return;
+  }
+  if(SR){startNative();return}
+  noMic();
+}
+let rec=null,mr=null,clip=null;
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform=="MacIntel"&&navigator.maxTouchPoints>1);
+function startRecorder(){
+  if(isIOS||!navigator.mediaDevices||!window.MediaRecorder)return;
+  navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{
+    const parts=[];mr=new MediaRecorder(s);
+    mr.ondataavailable=e=>parts.push(e.data);
+    mr.onstop=()=>{s.getTracks().forEach(t=>t.stop());if(clip)URL.revokeObjectURL(clip);clip=URL.createObjectURL(new Blob(parts,{type:mr.mimeType}));addPlay()};
+    mr.start();
+  }).catch(()=>{});
+}
+function stopRecorder(){try{if(mr&&mr.state!="inactive")mr.stop()}catch(e){}}
+function addPlay(){
+  if(!clip||document.getElementById("bMine"))return;
+  const b=document.createElement("button");b.id="bMine";b.textContent="▶️ اسمعي صوتك";
+  b.style.cssText="margin-top:8px;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--card);color:var(--pur);font:inherit;font-weight:700;cursor:pointer";
+  b.onclick=()=>{try{new Audio(clip).play()}catch(e){}};
+  $("fb").appendChild(document.createElement("br"));$("fb").appendChild(b);
+}
+function startNative(){
+  try{rec=new SR();rec.lang="en-US";rec.interimResults=false;rec.maxAlternatives=5;
+    let alts=[];clip=null;startRecorder();
+    rec.onresult=e=>{for(const r of e.results)for(const a of r)alts.push(a.transcript)};
+    rec.onerror=e=>{if(e.error=="not-allowed"||e.error=="service-not-allowed"){stopRecorder();setMic(false);noMic("اسمحي للمتصفح باستخدام الميكروفون (من الإعدادات أو من رمز القفل جنب الرابط) وحاولي مرة ثانية.");rec=null}};
+    rec.onend=()=>{stopRecorder();if(!listening)return;setMic(false);
+      if(!alts.length){show("");return}
+      const best=alts.map(a=>[a,check(a)]).sort((x,y)=>(y[1].ok-x[1].ok)||(y[1].score-x[1].score))[0][0];show(best)};
+    setMic(true);rec.start();
+  }catch(e){setMic(false);noMic()}
+}
+
+/* ---------- controls ---------- */
+$("bMic").onclick=micClick;
+$("bListen").onclick=()=>{speakText(target())};
+$("bNext").onclick=()=>{i=(i+1)%JOBS.length;render()};
+$("bPrev").onclick=()=>{i=(i-1+JOBS.length)%JOBS.length;render()};
+$("tWords").onclick=()=>{mode="words";render()};
+$("tSent").onclick=()=>{mode="sents";render()};
+$("dots").onclick=e=>{const k=e.target.closest(".dot");if(k){i=+k.dataset.k;render()}};
+$("sYes").onclick=()=>show(target());
+$("sNo").onclick=()=>{render();speakText(target(),.75)};
+document.addEventListener("keydown",e=>{if(e.key=="ArrowLeft")$("bNext").click();if(e.key=="ArrowRight")$("bPrev").click()});
+
+render();
+if(window.claude&&claude.use){
+  claude.use("dictation").then(d=>{if(d)wireDict(d)}).catch(()=>{});
+  claude.use("tts").then(t=>{if(t)tts=t}).catch(()=>{});
+}
+}
+</script>
+</body>
+</html>
