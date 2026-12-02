@@ -3840,6 +3840,39 @@ const WORDS = {
 
 const PHRASE_DICT = {
   'changed into': "يتحوّل إلى",
+  // ── Reading 1: Movie effects ──
+  'moving images': "الصور المتحركة",
+  'lumire brothers': "الأخوان لوميير",
+  'short films': "أفلام قصيرة",
+  'georges mlis': "جورج ميلييس",
+  'stop trick': "خدعة الإيقاف (إيقاف التصوير ثم استئنافه)",
+  'by accident': "بالصدفة / عن غير قصد",
+  'visual illusions': "خدع بصرية",
+  'king kong': "كينغ كونغ",
+  'small-scale models': "نماذج مصغّرة",
+  'george lucas': "جورج لوكاس",
+  'star wars': "حرب النجوم",
+  'computer-controlled camera': "كاميرا يتحكّم بها الحاسوب",
+  'realistic motion': "حركة واقعية",
+  'digital technology': "التقنية الرقمية",
+  'jurassic park': "الحديقة الجوراسية",
+  'pirates of the caribbean': "قراصنة الكاريبي",
+  // ── Reading 2: Everyday inventions ──
+  'ibm 701 computer': "حاسوب IBM 701",
+  'entire room': "غرفة كاملة / الغرفة بأكملها",
+  'small pcs': "الحواسيب الشخصية الصغيرة",
+  'mass printing': "الطباعة بكميات كبيرة",
+  'movable type': "الحروف المتحركة (حروف طباعة منفصلة تُرتَّب وتُعاد)",
+  'printing press': "آلة الطباعة / المطبعة",
+  'digital photography': "التصوير الرقمي",
+  'cassette tape': "شريط كاسيت",
+  'household device': "جهاز منزلي",
+  'gas stove': "موقد غاز",
+  'electric stove': "موقد كهربائي",
+  'microwave oven': "فرن الميكروويف",
+  'cell phones': "الهواتف المحمولة",
+  'cell phone': "الهاتف المحمول",
+  'necessary part': "جزء ضروري",
 };
 
 const floatTip = document.createElement('div'); floatTip.id='floatTip'; document.body.appendChild(floatTip);
@@ -3890,13 +3923,22 @@ function wrapWords(container) {
         continue;
       }
 
-      // Check for a known 2-word phrase (phrasal verb / fixed expression)
+      // Check for a known multi-word phrase (longest match first, up to 4 words)
       let phraseTrans = null, phraseEnd = i;
-      if (i + 2 < parts.length && cleaned[i] && cleaned[i + 2] && /^\s+$/.test(parts[i + 1] || '')) {
-        const key = cleaned[i] + ' ' + cleaned[i + 2];
-        if (typeof PHRASE_DICT !== 'undefined' && PHRASE_DICT[key]) {
-          phraseTrans = PHRASE_DICT[key];
-          phraseEnd = i + 2;
+      if (typeof PHRASE_DICT !== 'undefined' && cleaned[i]) {
+        for (let len = 4; len >= 2 && !phraseTrans; len--) {
+          const last = i + (len - 1) * 2;
+          if (last >= parts.length) continue;
+          const keys = [];
+          let ok = true;
+          for (let k = i; k <= last; k += 2) {
+            if (!cleaned[k] || (k < last && !/^\s+$/.test(parts[k + 1] || ''))) { ok = false; break; }
+            keys.push(cleaned[k]);
+          }
+          if (ok && PHRASE_DICT[keys.join(' ')]) {
+            phraseTrans = PHRASE_DICT[keys.join(' ')];
+            phraseEnd = last;
+          }
         }
       }
 
