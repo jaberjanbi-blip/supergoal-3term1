@@ -165,7 +165,7 @@
   /* WORD TOOLTIP */
   .w-span { cursor:pointer; border-radius:3px; transition:background .12s; }
   .w-span:hover, .w-span.touched { background:rgba(42,143,143,0.14); }
-  #floatTip { position:fixed; z-index:9999; background:var(--navy); color:#fff; border-radius:10px; padding:7px 14px; font-family:'Tajawal',sans-serif; font-size:0.95rem; font-weight:700; direction:rtl; white-space:nowrap; box-shadow:0 6px 24px rgba(0,0,0,0.28); pointer-events:none; opacity:0; transform:translateY(6px); transition:opacity .15s ease,transform .15s ease; max-width:220px; text-align:center; }
+  #floatTip { position:fixed; z-index:9999; background:var(--navy); color:#fff; border-radius:10px; padding:7px 14px; font-family:'Tajawal',sans-serif; font-size:0.95rem; font-weight:700; direction:rtl; white-space:normal; line-height:1.5; box-shadow:0 6px 24px rgba(0,0,0,0.28); pointer-events:none; opacity:0; transform:translateY(6px); transition:opacity .15s ease,transform .15s ease; max-width:260px; text-align:center; }
   #floatTip.show { opacity:1; transform:translateY(0); }
   #floatTip::after { content:''; position:absolute; top:100%; left:50%; transform:translateX(-50%); border:7px solid transparent; border-top-color:var(--navy); }
 
@@ -3845,7 +3845,7 @@ const PHRASE_DICT = {
   'lumire brothers': "الأخوان لوميير",
   'short films': "أفلام قصيرة",
   'georges mlis': "جورج ميلييس",
-  'stop trick': "خدعة الإيقاف (إيقاف التصوير ثم استئنافه)",
+  'stop trick': "خدعة الإيقاف",
   'by accident': "بالصدفة / عن غير قصد",
   'visual illusions': "خدع بصرية",
   'king kong': "كينغ كونغ",
@@ -3862,7 +3862,7 @@ const PHRASE_DICT = {
   'entire room': "غرفة كاملة / الغرفة بأكملها",
   'small pcs': "الحواسيب الشخصية الصغيرة",
   'mass printing': "الطباعة بكميات كبيرة",
-  'movable type': "الحروف المتحركة (حروف طباعة منفصلة تُرتَّب وتُعاد)",
+  'movable type': "حروف الطباعة المتحركة",
   'printing press': "آلة الطباعة / المطبعة",
   'digital photography': "التصوير الرقمي",
   'cassette tape': "شريط كاسيت",
