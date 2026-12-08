@@ -184,6 +184,15 @@ button{font-family:inherit}
 /* [جديد] عدّاد القنابل */
 #grenRow{font-size:12px;font-weight:900;color:#fecaca;margin-top:2px}#grenRow kbd{direction:ltr;display:inline-block;background:#1e293b;border:1px solid #475569;border-radius:4px;padding:0 4px;font:700 10px/14px monospace}
 .touch #grenRow .pcOnly{display:none}
+/* [جديد] بطاقة الكلمات + خريطة بسبع مهام */
+.briefCard{width:min(860px,96vw);text-align:right;padding:12px 16px}
+.bHint{font-size:12px;font-weight:700;color:#94a3b8;margin-bottom:8px}
+.bGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;max-height:52vh;overflow:auto;padding:2px}
+.bw{cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:right;background:rgba(255,255,255,.06);border:2px solid var(--line);border-radius:12px;padding:7px 10px 7px 30px;color:#fff;font-family:inherit;min-height:52px}
+.bw b{font-size:16px;font-weight:900;color:#fde047;align-self:flex-end}.bw i{font-style:normal;font-size:11px;color:#cbd5e1;align-self:flex-end}.bw span{font-size:13px;font-weight:700;color:#e2e8f0}
+.bw em{position:absolute;left:8px;top:50%;transform:translateY(-50%);font-style:normal;font-size:14px;opacity:.75}.bw:hover{background:rgba(255,255,255,.12)}.bw.said{border-color:#34d399}
+.node{flex:1 1 150px;max-width:210px;padding:10px 8px}.node .pin{width:42px;height:42px;font-size:20px}.node h3{font-size:16px}
+@media (max-height:480px){.bGrid{max-height:44vh}.briefCard{padding:8px 12px}}
 /* result */
 .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px 22px;width:min(560px,94vw)}
 .stars{font-size:44px;letter-spacing:6px;color:#fde047}
@@ -243,7 +252,7 @@ button{font-family:inherit}
 <div class="screen" id="map">
   <div class="mapbox">
     <h2 class="maptitle">🗺️ خريطة المهام</h2>
-    <div class="sub" style="margin-bottom:0">اختر مهمة — كل مهمة تغطي تبويبًا من كلمات الوحدة</div>
+    <div class="sub" style="margin-bottom:0">اختر مهمة — كل مهمة تعرض كلماتها كلها من أول جولة</div>
     <div class="diffRow" id="progRow" style="font-size:13px;font-weight:700"></div>
     <div class="diffRow" id="diffRow"></div>
     <div class="diffRow" id="modeRow"></div>
@@ -262,6 +271,17 @@ button{font-family:inherit}
     <div class="crow"><div class="clab">تدوير (أو اسحب على الشخصية)</div><div class="copts"><button class="chip" id="cR">⟳ يمين</button><button class="chip" id="cL">⟲ يسار</button></div></div>
     <div id="cRows"></div>
   </div>
+</div>
+
+<div class="screen" id="brief">
+  <div class="card briefCard">
+    <div class="sub" style="margin:0 0 2px">📖 تعرّف على الكلمات قبل أن تبدأ</div>
+    <h2 class="maptitle" id="bTitle"></h2>
+    <div class="bHint">اضغط على أي كلمة لتسمع نطقها</div>
+    <div class="bGrid" id="bGrid"></div>
+  </div>
+  <div><button class="btn pri" id="bStart">ابدأ المهمة ▶</button><button class="btn" id="bAll">🔊 استمع للكل</button><button class="btn" id="bBack">رجوع</button></div>
+  <div class="credit creditTxt"></div>
 </div>
 
 <div class="screen" id="pause">
@@ -335,10 +355,16 @@ const CONFUSE=[['Movable','Portable'],['Model','Image']];
 const MATCH_A=[['technique','a way of doing things','أسلوب / طريقة عمل'],['sequence','actions or events in a particular order','تسلسل / ترتيب'],['interrupt','stop in the middle','يقاطع / يوقف في المنتصف'],['miniature','a small model','نموذج مصغّر'],['innovation','a new way of doing things','ابتكار / طريقة جديدة'],['accomplish','succeed in doing something','ينجز / يتمكّن من']];
 const MATCH_B=[['Long time no see',"I haven't seen you for a long time.",'لم نرك منذ فترة طويلة'],['...er','a sound of hesitation','صوت تردّد وتفكير'],['What have you been up to?','What are you doing these days?','ماذا كنت تفعل؟'],['Congratulations!','a response to good news','تهانينا!'],['Settle down','get married','يستقر / يتزوج']];
 const MISSIONS=[
- {name:'قائمة المفردات',en:'Vocabulary List',color:'#22d3ee',desc:'١٠ أسئلة منوّعة + الزعيم',maxEn:2},
- {name:'المطابقة (أ)',en:'Matching A',color:'#f59e0b',desc:'١٠ أسئلة عن التعريفات + الزعيم',maxEn:3},
- {name:'تعبيرات الحديث',en:'Matching B — Real Talk',color:'#a78bfa',desc:'١٠ أسئلة عن التعبيرات + الزعيم',maxEn:3},
- {name:'مهمة المراجعة',en:'Review',color:'#34d399',desc:'',review:true}];   // [جديد] تُبنى من الأسئلة التي أخطأ فيها الطالب
+ /* [جديد] قائمة المفردات مقسّمة حسب نوع الكلمة: كل مهمة تعرض كل كلماتها في الجولة الأولى. words = [أول, آخر] مواقع الكلمات في VOCAB */
+ {name:'الأسماء',en:'Nouns',color:'#22d3ee',words:[0,12]},
+ {name:'الصفات',en:'Adjectives',color:'#f472b6',words:[13,27]},
+ {name:'الأفعال',en:'Verbs',color:'#34d399',words:[28,36]},
+ {name:'التعبيرات',en:'Expressions',color:'#fbbf24',words:[37,43]},
+ {name:'المطابقة (أ)',en:'Matching A',color:'#f59e0b',match:1,desc:'التعريفات بالإنجليزي + الزعيم'},
+ {name:'تعبيرات الحديث',en:'Matching B — Real Talk',color:'#a78bfa',match:2,desc:'تعبيرات المحادثة + الزعيم'},
+ {name:'مهمة المراجعة',en:'Review',color:'#94a3b8',desc:'',review:true}];
+MISSIONS.forEach(m=>{if(m.words)m.desc=`كل الكلمات (${ar(m.words[1]-m.words[0]+1)}) + الزعيم`});
+const NM=MISSIONS.filter(m=>!m.review).length;   // [جديد] تُبنى من الأسئلة التي أخطأ فيها الطالب
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const confusable=(a,b)=>CONFUSE.some(g=>g.includes(a)&&g.includes(b));
 /* [جديد] بيانات أنواع الأسئلة الإضافية */
@@ -372,25 +398,34 @@ function qFromSrc(src){const k=src[0],i=+src.slice(1),r=Math.random()<.5;return 
 let seen=loadJ('mq3d_seen',{}),mast=loadJ('mq3d_mast',{}),missed=loadJ('mq3d_missed',{});
 const saveProg=()=>{saveJ('mq3d_seen',seen);saveJ('mq3d_mast',mast);saveJ('mq3d_missed',missed)};
 const leastSeen=(n,k)=>shuffle([...Array(n).keys()]).sort((a,b)=>(seen[k+a]||0)-(seen[k+b]||0));
+// [جديد] ربط الصور والجمل بكلماتها حتى يأخذ كل سؤال كلمة واحدة من المهمة
+const lc=t=>t.toLowerCase();
+const picOf=i=>PICS.find(pc=>lc(pc[1])===lc(VOCAB[i][0]));
+const sentsOf=i=>SENT.filter(x=>{const a=lc(x[1]),w=lc(VOCAB[i][0]);return a===w||a===w+'ed'||a===w+'d'});
+function wordQuestion(i,k){const v=VOCAB[i],pc=picOf(i),ss=sentsOf(i);
+  if(pc&&Math.random()<.7)return qPic(pc);
+  if(ss.length&&Math.random()<.5)return qSent(ss[Math.random()*ss.length|0]);
+  const t=k%4;if(t===3)return qTF(v[0],v[1],VOCAB.filter(o=>!confusable(o[0],v[0])).map(o=>o[1]),true);return qMean(v,t!==1)}
 function buildQuestions(m){
-  let out=[];
-  if(m===3)return shuffle(Object.keys(missed)).slice(0,10).map(qFromSrc);
-  if(m===0){
-    const ord=leastSeen(VOCAB.length,'v');   // الكلمات الأقل ظهورًا أولًا حتى تُغطّى الـ٤٤ كلمة كلها
-    ord.slice(0,6).forEach((i,k)=>out.push(tag(qMean(VOCAB[i],k%2===0),'v'+i)));
-    ord.slice(6,8).forEach(i=>out.push(tag(qTF(VOCAB[i][0],VOCAB[i][1],VOCAB.filter(o=>!confusable(o[0],VOCAB[i][0])).map(o=>o[1]),true),'v'+i)));
-    {const i=leastSeen(PICS.length,'p')[0];out.push(tag(qPic(PICS[i]),'p'+i))}
-    {const i=leastSeen(SENT.length,'s')[0];out.push(tag(qSent(SENT[i]),'s'+i))}
-  }else{
-    const D2=m===1?MATCH_A:MATCH_B,k=m===1?'a':'b',a=shuffle([...D2.keys()]);
-    a.forEach(i=>out.push(tag(qMatch(m,D2[i],true),k+i)));
-    if(m===1){a.slice(0,2).forEach(i=>out.push(tag(qMatch(m,D2[i],false),k+i)));a.slice(2,4).forEach(i=>out.push(tag(qTF(D2[i][0],D2[i][1],D2.map(o=>o[1]),false,D2[i][2]),k+i)))}
-    else{a.slice(0,3).forEach(i=>out.push(tag(qMatch(m,D2[i],false),k+i)));leastSeen(ORDER.length,'o').slice(0,2).forEach(i=>out.push(tag(qOrder(ORDER[i]),'o'+i)))}
+  const M=MISSIONS[m];let out=[],boss;
+  if(M.review)return shuffle(Object.keys(missed)).slice(0,10).map(qFromSrc);
+  if(M.words){
+    const idx=shuffle([...Array(M.words[1]-M.words[0]+1).keys()].map(k=>k+M.words[0]));
+    idx.forEach((i,k)=>out.push(tag(wordQuestion(i,k),'v'+i)));   // كل كلمة مرة واحدة
+    const bs=shuffle(idx.flatMap(i=>sentsOf(i)));
+    boss=bs.length?tag(qSent(bs[0]),'s'+SENT.indexOf(bs[0])):tag(qMean(VOCAB[idx[0]],false),'v'+idx[0]);
+    out.push({...boss,boss:true});return out;
   }
+  const D2=M.match===1?MATCH_A:MATCH_B,k=M.match===1?'a':'b',a=shuffle([...D2.keys()]);
+  a.forEach(i=>out.push(tag(qMatch(M.match,D2[i],true),k+i)));
+  if(M.match===1){a.slice(0,2).forEach(i=>out.push(tag(qMatch(1,D2[i],false),k+i)));a.slice(2,4).forEach(i=>out.push(tag(qTF(D2[i][0],D2[i][1],D2.map(o=>o[1]),false,D2[i][2]),k+i)))}
+  else{a.slice(0,3).forEach(i=>out.push(tag(qMatch(2,D2[i],false),k+i)));leastSeen(ORDER.length,'o').slice(0,2).forEach(i=>out.push(tag(qOrder(ORDER[i]),'o'+i)))}
   out=shuffle(out).slice(0,10);
   {const i=leastSeen(SENT.length,'s')[0];out.push({...tag(qSent(SENT[i]),'s'+i),boss:true})}   // سؤال الزعيم
   return out;
 }
+// [جديد] كلمات المهمة لبطاقة «تعرّف على الكلمات»: [الكلمة, المعنى العربي, تعريف إنجليزي]
+function missionWords(m){const M=MISSIONS[m];if(M.words)return VOCAB.slice(M.words[0],M.words[1]+1).map(v=>[v[0],v[1],'']);if(M.match)return (M.match===1?MATCH_A:MATCH_B).map(v=>[v[0],v[2],v[1]]);return[]}
 
 /* ═══════════ الصوت ═══════════ */
 let AC=null,soundOn=true,master=null;
@@ -946,7 +981,7 @@ let hitT=0;function hitMarker(head){const e=$('hitm');e.className=head?'head':''
 
 /* ═══════════ منطق الأسئلة ═══════════ */
 let state='menu',mission=0,Q=[],qi=-1,score=0,streak=0,firstTry=0,elapsed=0,wrongList=[],advanceT=0,best={};
-try{best=JSON.parse(localStorage.getItem('mq3d_u5_best')||'{}')}catch(e){}
+try{best=JSON.parse(localStorage.getItem('mq3d_u5_best2')||'{}')}catch(e){}
 // [جديد] حفظ الأسلحة المفتوحة ومجموع النقاط بين المهام
 let unl=loadJ('mq3d_weap',[]),bank=+loadJ('mq3d_bank',0)||0;
 function syncUnlocks(){WEAPONS.forEach((w,i)=>{w.unlocked=WEAPON_COST[i]===0||!!unl[i]})}
@@ -999,30 +1034,30 @@ function startMission(m){mission=m;clearExplosives();grenN=EXPLOSIVE_CFG.grenade
   syncUnlocks();WEAPONS.forEach((w,i)=>{w.ammo=w.magSize;w.cd=0;if(w.magObj){w.magObj.position.y=w.magY;w.magObj.rotation.x=0;w.magObj.visible=true}});reloadT=switchT=actionT=0;setWeapon(0,true);buildSlots();
   $('sScore').textContent=ar(0);$('sStreak').textContent=ar(0);setState('play');nextQuestion();refreshHud();lockPointer()}
 function endMission(win){clearTargets();if(document.pointerLockElement)document.exitPointerLock();const acc=Math.round(firstTry/Q.length*100),stars=!win?0:acc>=90?3:acc>=65?2:1;
-  if(win){SFX.win();const b=best[mission];if(!b||score>b.score){best[mission]={score,stars};try{localStorage.setItem('mq3d_u5_best',JSON.stringify(best))}catch(e){}}}
+  if(win){SFX.win();const b=best[mission];if(!b||score>b.score){best[mission]={score,stars};try{localStorage.setItem('mq3d_u5_best2',JSON.stringify(best))}catch(e){}}}
   $('rTitle').textContent=win?(MISSIONS[mission].review?'🏆 أنهيت مهمة المراجعة':`🏆 أُنجزت المهمة ${ar(mission+1)}: ${MISSIONS[mission].name}`):'انتهت صحتك — حاول من جديد!';
   $('rStars').textContent=win?'★'.repeat(stars)+'☆'.repeat(3-stars):'';$('rScore').textContent=ar(score);$('rAcc').textContent=ar(acc)+'٪';$('rTime').textContent=fmtTime(elapsed);$('rKills').textContent=ar(kills);$('rFalls').textContent=ar(falls);
   $('review').innerHTML=wrongList.length?'<b>كلمات للمراجعة:</b><br>'+wrongList.map(q=>'<div dir="rtl">• '+pair(q)+(q.ar?`<div dir="rtl" style="font-size:12px;color:#fde68a;padding-right:14px">${esc(q.ar)}</div>`:'')+'</div>').join(''):(win?'<span style="color:#a7f3d0">ممتاز! لا توجد أخطاء.</span>':'');
   // [جديد] لوحة أفضل النتائج (محفوظة على هذا الجهاز) + نتيجة الفريقين
   let h='';if(teamMode){const w=teamScore[0]===teamScore[1]?-1:teamScore[0]>teamScore[1]?0:1;$('rTitle').textContent=w<0?'🤝 تعادل بين الفريقين!':`🏆 الفائز: ${TEAMS[w].n}`;
     h=`<div class="lbT">نتيجة الفريقين</div>`+TEAMS.map((t,i)=>`<div class="lbR${i===w?' me':''}"><span style="color:${t.c}">${t.n}</span><b>${ar(teamScore[i])}</b></div>`).join('')}
-  else if(win){const L=lb[mission]=lb[mission]||[],me={n:pname||'لاعب',s:score,st:stars};L.push(me);L.sort((a,b)=>b.s-a.s);L.length=Math.min(5,L.length);saveJ('mq3d_lb',lb);
+  else if(win){const L=lb[mission]=lb[mission]||[],me={n:pname||'لاعب',s:score,st:stars};L.push(me);L.sort((a,b)=>b.s-a.s);L.length=Math.min(5,L.length);saveJ('mq3d_lb2',lb);
     h=`<div class="lbT">🏅 أفضل النتائج في هذه المهمة</div>`+L.map((e,i)=>`<div class="lbR${e===me?' me':''}"><span>${ar(i+1)}. ${esc(e.n)} <small>${'★'.repeat(e.st)}</small></span><b>${ar(e.s)}</b></div>`).join('')}
   $('lbBox').innerHTML=h;
-  $('rNext').style.display=win&&mission<2?'':'none';setState('result')}
+  $('rNext').style.display=win&&mission<NM-1?'':'none';setState('result')}
 const fmtTime=s=>ar(Math.floor(s/60))+':'+ar(String(Math.floor(s%60)).padStart(2,'0'));
 
 /* ═══════════ الواجهة ═══════════ */
 function buildSlots(){$('slots').innerHTML=WEAPONS.map((w,i)=>`<div class="slot${i===cur?' cur':''}${w.unlocked?'':' lock'}"><b>${ar(i+1)}</b>${w.unlocked?w.short:'🔒 '+ar(WEAPON_COST[i])+' نقطة'}</div>`).join('')}
 function refreshHud(){const w=W();$('ammoN').innerHTML=`${ar(w.ammo)} <small>/ ∞</small>`;$('wname').textContent=w.name;$('hpb').style.width=P.hp+'%';$('hpN').textContent=ar(Math.round(P.hp));$('arb').style.width=P.armor+'%';$('arN').textContent=ar(Math.round(P.armor));
   [...$('slots').children].forEach((s,i)=>s.classList.toggle('cur',i===cur));if(IS_TOUCH)$('bSwitch').innerHTML='سلاح<br>'+ar(cur+1)}
-function setState(s){state=s;document.querySelectorAll('.padf').forEach(e=>e.classList.remove('padf'));if(gp.active&&s!=='play')setTimeout(()=>padFocus(0),30);['menu','map','pause','result','custom'].forEach(id=>$(id).classList.toggle('on',id===s));$('hud').classList.toggle('on',s==='play'||s==='pause');$('touch').classList.toggle('on',s==='play');if(s==='map')buildMap();if(s!=='play'){inp.fire=false;inp.ads=false}}
+function setState(s){state=s;document.querySelectorAll('.padf').forEach(e=>e.classList.remove('padf'));if(gp.active&&s!=='play')setTimeout(()=>padFocus(s==='brief'?Math.max(0,padItems().indexOf($('bStart'))):0),30);['menu','map','pause','result','custom','brief'].forEach(id=>$(id).classList.toggle('on',id===s));$('hud').classList.toggle('on',s==='play'||s==='pause');$('touch').classList.toggle('on',s==='play');if(s==='map')buildMap();if(s!=='play'){inp.fire=false;inp.ads=false}}
 function buildDiff(){$('diffRow').innerHTML='<span class="clab">المستوى:</span>'+Object.keys(DIFFICULTY).map(k=>`<button class="chip${k===diff?' on':''}" data-d="${k}">${DIFFICULTY[k].name}</button>`).join('');$('diffRow').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{diff=b.dataset.d;saveJ('mq3d_diff',diff);buildDiff()})}
 function buildMode(){$('modeRow').innerHTML=`<span class="clab">اللعب:</span><button class="chip${teamMode?'':' on'}" data-t="0">فردي</button><button class="chip${teamMode?' on':''}" data-t="1">فريقان</button><input id="pname" maxlength="14" placeholder="اسم اللاعب" value="${esc(pname)}" autocomplete="off" spellcheck="false" style="${teamMode?'display:none':''}">`+(teamMode?'<span class="cnote">فريقان يتبادلان الدور بعد كل سؤال</span>':'');
   $('modeRow').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{teamMode=b.dataset.t==='1';saveJ('mq3d_team',teamMode);buildMode()});$('pname').oninput=e=>{pname=e.target.value.trim();saveJ('mq3d_name',pname)};
-  const done=[0,1,2].filter(i=>best[i]).length,mv=Object.keys(mast).filter(k=>k[0]==='v').length;$('progRow').innerHTML=`<span>أنجزت ${ar(done)} من ${ar(3)} مهام</span><div class="meter" style="width:110px;margin:0"><i style="width:${done/3*100}%;background:#34d399"></i></div><span>• أتقنت ${ar(mv)} من ${ar(VOCAB.length)} كلمة</span><div class="meter" style="width:110px;margin:0"><i style="width:${mv/VOCAB.length*100}%;background:#22d3ee"></i></div>`}
-function buildMap(){buildDiff();buildMode();syncUnlocks();$('bankRow').innerHTML=`مجموع نقاطك: <b>${ar(bank)}</b> • الأسلحة المفتوحة: <b>${ar(WEAPONS.filter(w=>w.unlocked).length)}</b> من ${ar(WEAPONS.length)} <button class="chip" id="resetProg" style="min-height:30px;font-size:12px">تصفير التقدم</button>`;$('resetProg').onclick=()=>{if($('resetProg').dataset.ok){unl=[];bank=0;best={};seen={};mast={};missed={};saveProg();saveJ('mq3d_weap',unl);saveJ('mq3d_bank',0);saveJ('mq3d_u5_best',best);buildMap()}else{$('resetProg').dataset.ok=1;$('resetProg').textContent='اضغط مرة أخرى للتأكيد'}};const nMiss=Object.keys(missed).length;$('nodes').innerHTML=MISSIONS.map((m,i)=>{if(m.review&&!nMiss)return '';const b=best[i];return `<div class="node" style="--nc:${m.color}" data-m="${i}"><div class="pin">${m.review?'🔁':ar(i+1)}</div><h3>${m.name}</h3><p><bdi dir="ltr">${m.en}</bdi></p><p>${m.review?ar(nMiss)+' أسئلة أخطأتَ فيها — أجب عنها صحيحًا لتخرج من القائمة':m.desc}</p><div class="best">${b?'✔ منجزة • '+'★'.repeat(b.stars)+'☆'.repeat(3-b.stars)+' • أفضل نتيجة: '+ar(b.score):'لم تُلعب بعد'}</div></div>`}).join('');
-  document.querySelectorAll('.node').forEach(n=>n.onclick=()=>{audioInit();startMission(+n.dataset.m)})}
+  const done=MISSIONS.filter((m,i)=>!m.review&&best[i]).length,mv=Object.keys(mast).filter(k=>k[0]==='v').length;$('progRow').innerHTML=`<span>أنجزت ${ar(done)} من ${ar(NM)} مهام</span><div class="meter" style="width:110px;margin:0"><i style="width:${done/NM*100}%;background:#34d399"></i></div><span>• أتقنت ${ar(mv)} من ${ar(VOCAB.length)} كلمة</span><div class="meter" style="width:110px;margin:0"><i style="width:${mv/VOCAB.length*100}%;background:#22d3ee"></i></div>`}
+function buildMap(){buildDiff();buildMode();syncUnlocks();$('bankRow').innerHTML=`مجموع نقاطك: <b>${ar(bank)}</b> • الأسلحة المفتوحة: <b>${ar(WEAPONS.filter(w=>w.unlocked).length)}</b> من ${ar(WEAPONS.length)} <button class="chip" id="resetProg" style="min-height:30px;font-size:12px">تصفير التقدم</button>`;$('resetProg').onclick=()=>{if($('resetProg').dataset.ok){unl=[];bank=0;best={};seen={};mast={};missed={};saveProg();saveJ('mq3d_weap',unl);saveJ('mq3d_bank',0);saveJ('mq3d_u5_best2',best);buildMap()}else{$('resetProg').dataset.ok=1;$('resetProg').textContent='اضغط مرة أخرى للتأكيد'}};const nMiss=Object.keys(missed).length;$('nodes').innerHTML=MISSIONS.map((m,i)=>{if(m.review&&!nMiss)return '';const b=best[i];return `<div class="node" style="--nc:${m.color}" data-m="${i}"><div class="pin">${m.review?'🔁':ar(i+1)}</div><h3>${m.name}</h3><p><bdi dir="ltr">${m.en}</bdi></p><p>${m.review?ar(nMiss)+' أسئلة أخطأتَ فيها — أجب عنها صحيحًا لتخرج من القائمة':m.desc}</p><div class="best">${b?'✔ منجزة • '+'★'.repeat(b.stars)+'☆'.repeat(3-b.stars)+' • أفضل نتيجة: '+ar(b.score):'لم تُلعب بعد'}</div></div>`}).join('');
+  document.querySelectorAll('.node').forEach(n=>n.onclick=()=>{audioInit();const m=+n.dataset.m;if(MISSIONS[m].review)startMission(m);else openBrief(m)})}
 const cctx=$('compass').getContext('2d'),mctx=$('minimap').getContext('2d');
 function drawCompass(){const g=cctx,w=880,h=68;g.clearRect(0,0,w,h);g.fillStyle='rgba(8,14,28,.6)';g.beginPath();g.roundRect(0,6,w,h-12,18);g.fill();
   const bearing=-P.yaw,span=Math.PI*.6,px=a=>w/2+a/span*(w/2);const wrap=a=>{a=(a+Math.PI)%(2*Math.PI);if(a<0)a+=2*Math.PI;return a-Math.PI};
@@ -1100,10 +1135,10 @@ $('mStart').onclick=()=>{audioInit();setState('map')};$('mHelp').onclick=()=>$('
  document.querySelectorAll('.fsBtn').forEach(b=>{if(!req){b.style.display='none';return}b.onclick=()=>{try{if(isFs())ex.call(document);else{const r=req.call(de);if(r&&r.then)r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}}catch(e){}}})}
 $('mapBack').onclick=()=>setState('menu');document.querySelectorAll('.goCustom').forEach(b=>b.onclick=()=>{audioInit();openCustom()});$('cApply').onclick=()=>closeCustom(true);$('cBack').onclick=()=>closeCustom(false);$('cL').onclick=()=>charRot-=.6;$('cR').onclick=()=>charRot+=.6;
 {let dr=null;const c=$('custom');c.addEventListener('pointerdown',e=>{if(e.target===c||e.target.id==='cStage'){dr=e.clientX;try{c.setPointerCapture(e.pointerId)}catch(_){}}});c.addEventListener('pointermove',e=>{if(dr!==null){charRot+=(e.clientX-dr)*.012;dr=e.clientX}});const up=()=>dr=null;c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up)}$('pResume').onclick=resume;$('pRestart').onclick=()=>startMission(mission);$('pMap').onclick=()=>{clearTargets();setState('map')};
-$('rRetry').onclick=()=>startMission(mission);$('rMap').onclick=()=>setState('map');$('rNext').onclick=()=>startMission(Math.min(2,mission+1));
+$('rRetry').onclick=()=>startMission(mission);$('rMap').onclick=()=>setState('map');$('rNext').onclick=()=>openBrief(Math.min(NM-1,mission+1));
 
 /* ═══════════ [جديد] إضافات الحماس: الفِرق، الهدايا، القصاصات، الموسيقى، لوحة النتائج ═══════════ */
-let teamMode=!!loadJ('mq3d_team',false),turn=0,teamScore=[0,0],pname=loadJ('mq3d_name','')||'',lb=loadJ('mq3d_lb',{});
+let teamMode=!!loadJ('mq3d_team',false),turn=0,teamScore=[0,0],pname=loadJ('mq3d_name','')||'',lb=loadJ('mq3d_lb2',{});
 const TEAMS=[{n:'الفريق الأحمر',c:'#f87171'},{n:'الفريق الأزرق',c:'#60a5fa'}];
 function updateTeamBar(){$('teamRow').innerHTML=teamMode?TEAMS.map((t,i)=>`<div class="tm${i===turn?' on':''}" style="--tc:${t.c}">${i===turn?'▶ ':''}${t.n}: <b>${ar(teamScore[i])}</b></div>`).join(''):''}
 // هدايا تظهر في الساحة كل فترة — يلتقطها اللاعب بالمشي فوقها
@@ -1146,7 +1181,7 @@ function padMove(dx,dy){const it=padItems();if(!it.length)return;const cur=docum
   const a=cur.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;let best=-1,bd=1e9;
   it.forEach((el,i)=>{if(el===cur)return;const b=el.getBoundingClientRect(),vx=b.left+b.width/2-ax,vy=b.top+b.height/2-ay;const along=vx*dx+vy*dy;if(along<=4)return;const side=Math.abs(vx*dy-vy*dx);const sc=along+side*2.2;if(sc<bd){bd=sc;best=i}});
   if(best>=0)padFocus(best)}
-function padBack(){if(state==='pause')resume();else if(state==='map')setState('menu');else if(state==='custom')closeCustom(false);else if(state==='result')setState('map')}
+function padBack(){if(state==='brief'){setState('map');return}if(state==='pause')resume();else if(state==='map')setState('menu');else if(state==='custom')closeCustom(false);else if(state==='result')setState('map')}
 function pollPad(dt){if(gp.idx<0)return;   /* لا نسأل المتصفح عن يد التحكم إلا بعد توصيلها (السؤال المتكرر يبطّئ بعض أجهزة ويندوز) */
   const pads=navigator.getGamepads?navigator.getGamepads():[];let pd=pads&&pads[gp.idx];if(!pd&&pads)for(const q of pads)if(q&&q.connected){pd=q;gp.idx=q.index;break}
   if(!pd){gp.mx=gp.mz=0;gp.idx=-1;return}
@@ -1257,6 +1292,16 @@ function physStep(dt){if(!PH||!PH.ready)return;PH.world.gravity={x:0,y:-Math.max
   for(let i=PH.debris.length-1;i>=0;i--){const d=PH.debris[i];d.life-=dt;const t=d.body.translation(),r=d.body.rotation();d.mesh.position.set(t.x,t.y,t.z);d.mesh.quaternion.set(r.x,r.y,r.z,r.w);
     if(d.life<.6){const k=Math.max(.01,d.life/.6);d.mesh.scale.set(d.s[0]*k,d.s[1]*k,d.s[2]*k)}if(d.life<=0||t.y<-6)removeDebris(i)}}
 
+/* ═══════════ [جديد] بطاقة «تعرّف على الكلمات» ═══════════ */
+let briefM=0;
+function openBrief(m){briefM=m;const M=MISSIONS[m],W=missionWords(m);$('bTitle').innerHTML=`${M.color?`<span style="color:${M.color}">●</span> `:''}المهمة ${ar(m+1)}: ${M.name} <small style="font-size:.55em;color:#94a3b8">${ar(W.length)} ${W.length>10?'كلمة':'كلمات'}</small>`;
+  $('bGrid').innerHTML=W.map(([en,arM,def],i)=>`<button class="bw" data-i="${i}"><b dir="ltr">${esc(en)}</b>${def?`<i dir="ltr">${esc(def)}</i>`:''}<span dir="rtl">${esc(arM)}</span><em>🔊</em></button>`).join('');
+  $('bGrid').querySelectorAll('.bw').forEach(b=>b.onclick=()=>{audioInit();const w=W[+b.dataset.i];try{speechSynthesis.cancel()}catch(e){}speak(w[0].replace('...er','er'));b.classList.add('said')});
+  setState('brief')}
+$('bStart').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}audioInit();startMission(briefM)};
+$('bBack').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}setState('map')};
+$('bAll').onclick=()=>{audioInit();try{speechSynthesis.cancel()}catch(e){}missionWords(briefM).forEach(w=>speak(w[0].replace('...er','er')))};
+
 /* ═══════════ الحلقة الرئيسية ═══════════ */
 function resize(){const w=innerWidth,h=innerHeight;fx.width=w;fx.height=h;fx.style.width=w+'px';fx.style.height=h+'px';renderer.setSize(w,h,false);camera.aspect=vmCam.aspect=w/h;camera.updateProjectionMatrix();vmCam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
@@ -1292,7 +1337,7 @@ buildSlots();refreshHud();requestAnimationFrame(tick);
 if(IS_TOUCH)$('bView').classList.toggle('act',tp);
 document.querySelectorAll('.qualBtn').forEach(b=>b.onclick=cycleQuality);$('pView').onclick=()=>{toggleView()};viewLabel();applyQuality(qLevel,false);
 if(SOFTWARE_GL){const w=$('gpuWarn');w.style.display='block';w.innerHTML='⚠️ المتصفح يرسم اللعبة بدون كرت الشاشة (تسريع الرسوم مغلق)، ولذلك تكون بطيئة. في <bdi>Chrome</bdi> أو <bdi>Edge</bdi>: الإعدادات ← النظام ← فعّل «استخدام تسريع الرسوم عند توفره» ثم أعد تشغيل المتصفح.'}
-window.__dbg={PH,spawnDebris,explode,throwGrenade,launchRocket,get rockets(){return rockets},get grenadesLive(){return grenadesLive},get grenN(){return grenN},renderer,scene,get qLevel(){return qLevel},get fpsNow(){return fpsNow},GPU_NAME,applyQuality,gp,pollPad,get gates(){return gates},get curWorld(){return curWorld},travel,buildWorld,props,damageProp,applyLook,get missed(){return missed},get mast(){return mast},spawnGift,get gifts(){return gifts},get teamScore(){return teamScore},get turn(){return turn},SLOTS,colliders,giveReward,unlockWeapon,get bank(){return bank},get streak(){return streak},toggleView,openCustom,closeCustom,get tp(){return tp},get look(){return look},get diff(){return diff},hero,get qTime(){return qTime},set qTime(v){qTime=v},get state(){return state},P,get targets(){return targets},get enemies(){return enemies},selectTarget,WEAPONS,setWeapon,inp,get qi(){return qi},get Q(){return Q},startMission,hurt,fire,spawnEnemy};
+window.__dbg={openBrief,missionWords,MISSIONS,PH,spawnDebris,explode,throwGrenade,launchRocket,get rockets(){return rockets},get grenadesLive(){return grenadesLive},get grenN(){return grenN},renderer,scene,get qLevel(){return qLevel},get fpsNow(){return fpsNow},GPU_NAME,applyQuality,gp,pollPad,get gates(){return gates},get curWorld(){return curWorld},travel,buildWorld,props,damageProp,applyLook,get missed(){return missed},get mast(){return mast},spawnGift,get gifts(){return gifts},get teamScore(){return teamScore},get turn(){return turn},SLOTS,colliders,giveReward,unlockWeapon,get bank(){return bank},get streak(){return streak},toggleView,openCustom,closeCustom,get tp(){return tp},get look(){return look},get diff(){return diff},hero,get qTime(){return qTime},set qTime(v){qTime=v},get state(){return state},P,get targets(){return targets},get enemies(){return enemies},selectTarget,WEAPONS,setWeapon,inp,get qi(){return qi},get Q(){return Q},startMission,hurt,fire,spawnEnemy};
 </script>
 </body>
 </html>
