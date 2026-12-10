@@ -142,7 +142,7 @@ button{font-family:inherit}
 .tm{font-size:12px;font-weight:700;color:#cbd5e1;border-right:4px solid var(--tc);padding-right:6px;margin-top:3px}.tm.on{color:#fff;background:rgba(255,255,255,.1);border-radius:6px}
 .touch #teamRow{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);display:flex;gap:8px;white-space:nowrap}.touch #teamRow:empty{display:none}.touch .tm{margin:0;background:var(--panel);border-radius:8px;padding:2px 8px}
 @media (orientation:portrait){.touch #teamRow{bottom:auto;top:238px}}
-#pname{font-family:inherit;font-weight:700;font-size:14px;min-height:38px;width:150px;border-radius:20px;border:2px solid var(--line);background:rgba(255,255,255,.07);color:#fff;padding:4px 14px;text-align:center;user-select:text;-webkit-user-select:text}
+#pname,.tname{font-family:inherit;font-weight:700;font-size:14px;min-height:38px;width:150px;border-radius:20px;border:2px solid var(--line);background:rgba(255,255,255,.07);color:#fff;padding:4px 14px;text-align:center;user-select:text;-webkit-user-select:text}
 #lbBox{margin:6px 0;text-align:right}.lbT{font-weight:900;font-size:14px;color:#fde68a;margin-bottom:4px}
 .lbR{display:flex;justify-content:space-between;font-weight:700;font-size:14px;padding:3px 10px;border-radius:8px;background:rgba(255,255,255,.05);margin:2px 0}.lbR.me{background:rgba(34,211,238,.2);outline:1px solid #22d3ee}.lbR small{color:#fde047}
 /* [إصلاح] اسم الإجابة تحت المؤشر يبقى فوق شريط الصحة + ترتيب الشاشات القصيرة (جوال أفقي داخل المتصفح) */
@@ -241,7 +241,7 @@ button{font-family:inherit}
   <div class="gpuWarn" id="gpuWarn"></div>
   <div class="rot">📱 أدر الجوال أفقيًا لتجربة أفضل</div>
   <div class="help" id="helpBox">
-    <b>الهدف:</b> اقرأ السؤال أعلى الشاشة، ثم أطلق على لوحة الإجابة الصحيحة (أو اقترب منها واضغط <kbd>E</kbd>). كل ثالث سؤال يأتي على هيئة صناديق إمداد: الصندوق الصحيح يفتح سلاحًا جديدًا ويمنحك درعًا. ادخل البوابات المضيئة لتنتقل إلى عوالم أخرى (الصحراء، الثلج، الفضاء) وتنتقل معك لوحات السؤال. إذا أخطأت أو انتهى وقت السؤال يظهر زومبي يلاحقك؛ أبعده بالإطلاق عليه. إذا انتهت صحتك تعود إلى نقطة البداية وتكمل من نفس السؤال.<br>
+    <b>الهدف:</b> اقرأ السؤال أعلى الشاشة، ثم أطلق على لوحة الإجابة الصحيحة (أو اقترب منها واضغط <kbd>E</kbd>). كل ثالث سؤال يأتي على هيئة صناديق إمداد: الصندوق الصحيح يفتح سلاحًا جديدًا ويمنحك درعًا. ادخل البوابات المضيئة لتنتقل إلى عوالم أخرى (الصحراء، الثلج، الفضاء) وتنتقل معك لوحات السؤال. إذا أخطأت أو انتهى وقت السؤال يظهر زومبي يلاحقك؛ أبعده بالإطلاق عليه. وقد يظهر بدلاً منه ديناصور 🦖 أسرع وأقوى، وعضّته أشد، لكن هزيمته تعطيك نقاطًا أكثر. في مستوى «صعب جدًا» يقلّ وقت السؤال إلى ٢٠ ثانية ويكثر الزومبي والديناصورات. وفي «كابوس 💀» و«أسطوري 🐉» تظهر تنانين طائرة 🐉 تحوم فوقك وترمي كرات نار وتنقضّ عليك فجأة — تحرّك وتدحرج لتتفادى النار، وأسقطها لتربح نقاطًا كثيرة. إذا انتهت صحتك تعود إلى نقطة البداية وتكمل من نفس السؤال.<br>
     <b>الحاسوب:</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> حركة • الفأرة تصويب • زر يسار إطلاق • زر يمين تصويب دقيق • <kbd>Shift</kbd> ركض • <kbd>Space</kbd> قفز • <kbd>C</kbd> انحناء • <kbd>V</kbd> تبديل المنظور (أول/ثالث) • <kbd>Q</kbd> تدحرج • <kbd>R</kbd> تلقيم • <kbd>1</kbd>–<kbd>7</kbd> تبديل السلاح (٧ = RPG) • <kbd>G</kbd> رمي قنبلة • <kbd>E</kbd> اختيار • <kbd>P</kbd> إيقاف • <kbd>F</kbd> عرض سرعة اللعبة • الأسهم لتدوير الكاميرا عند الحاجة<br>
     <b>يد التحكم 🎮:</b> العصا اليسرى حركة (اضغطها للركض) • العصا اليمنى تصويب (اضغطها للتدحرج) • <kbd>RT</kbd>/<kbd>R2</kbd> إطلاق • <kbd>LT</kbd>/<kbd>L2</kbd> تصويب دقيق • <kbd>A</kbd>/<kbd>✕</kbd> قفز • <kbd>B</kbd>/<kbd>○</kbd> انحناء • <kbd>X</kbd>/<kbd>□</kbd> تلقيم • <kbd>Y</kbd>/<kbd>△</kbd> اختيار الإجابة • <kbd>LB</kbd> <kbd>RB</kbd> تبديل السلاح • السهم للأسفل رمي قنبلة • <kbd>View</kbd>/<kbd>Share</kbd> المنظور • <kbd>Menu</kbd>/<kbd>Options</kbd> إيقاف. في القوائم: الأسهم للتنقل و<kbd>A</kbd> للاختيار و<kbd>B</kbd> للرجوع.<br>
     <b>الجوال:</b> عصا التحكم يسارًا للحركة، واسحب يمين الشاشة لتدوير الكاميرا، والأزرار للإطلاق والتصويب والقفز والتدحرج والانحناء والتلقيم وتبديل السلاح.
@@ -337,7 +337,13 @@ const saveJ=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const DIFFICULTY={
   easy:  {name:'سهل',  zSpeed:2.6,zFastSpeed:3.5,zHp:70, zFastHp:35,maxZ:4,dmg:[8,10], atkEvery:1.7,qTime:60,fastChance:.2},
   normal:{name:'متوسط',zSpeed:3.3,zFastSpeed:4.2,zHp:100,zFastHp:50,maxZ:5,dmg:[10,15],atkEvery:1.4,qTime:45,fastChance:.3},
-  hard:  {name:'صعب',  zSpeed:3.9,zFastSpeed:4.5,zHp:130,zFastHp:65,maxZ:6,dmg:[12,15],atkEvery:1.1,qTime:30,fastChance:.45}};
+  hard:  {name:'صعب',  zSpeed:3.9,zFastSpeed:4.5,zHp:130,zFastHp:65,maxZ:6,dmg:[12,15],atkEvery:1.1,qTime:30,fastChance:.45,dinoChance:.35,dinoSpeed:4.6,dinoHp:220},
+  extreme:{name:'صعب جدًا 🔥',zSpeed:4.4,zFastSpeed:5.3,zHp:170,zFastHp:85,maxZ:8,dmg:[15,20],atkEvery:.85,qTime:20,fastChance:.55,dinoChance:.55,dinoSpeed:5.4,dinoHp:300},
+  nightmare:{name:'كابوس 💀',zSpeed:4.8,zFastSpeed:5.8,zHp:210,zFastHp:105,maxZ:10,dmg:[18,24],atkEvery:.75,qTime:18,fastChance:.6,dinoChance:.45,dinoSpeed:6.0,dinoHp:380,dragonChance:.25,dragonHp:260,dragonSpeed:7,fireEvery:3.2,maxDragons:2},
+  legend:{name:'أسطوري 🐉',zSpeed:5.2,zFastSpeed:6.2,zHp:260,zFastHp:130,maxZ:12,dmg:[20,28],atkEvery:.65,qTime:15,fastChance:.65,dinoChance:.45,dinoSpeed:6.6,dinoHp:460,dragonChance:.4,dragonHp:340,dragonSpeed:8,fireEvery:2.4,maxDragons:4}};
+/* [جديد] التنانين الطائرة (في «كابوس» و«أسطوري» فقط): dragonChance نسبة الظهور • dragonHp صحته • dragonSpeed سرعة طيرانه • fireEvery ثوانٍ بين كرات النار • maxDragons أقصى عدد */
+/* [جديد] الديناصورات: dinoChance = نسبة ظهور الديناصور بدل الزومبي • dinoSpeed سرعته • dinoHp صحته (ضرر عضته = dmg × ١٫٤) */
+Object.assign(DIFFICULTY.easy,{dinoChance:.15,dinoSpeed:3.0,dinoHp:120});Object.assign(DIFFICULTY.normal,{dinoChance:.25,dinoSpeed:3.8,dinoHp:170});
 let diff=loadJ('mq3d_diff','normal');if(!DIFFICULTY[diff])diff='normal';
 const D=()=>DIFFICULTY[diff];
 /* ═══════════ [جديد] إعدادات الأسلحة والمكافآت ═══════════
@@ -439,7 +445,7 @@ const SFX={
  boom:(v=1)=>{noise(1.2,900,1*v);noise(.45,3200,.45*v);tone(75,.8,'sine',.55*v,28)}, throwG:()=>noise(.14,2600,.22), tick:()=>tone(1500,.03,'square',.05),
  dry:()=>tone(900,.03,'square',.08), magOut:()=>{tone(300,.04,'square',.1);noise(.05,1200,.15)}, magIn:()=>{tone(520,.04,'square',.12);noise(.06,2200,.2)},
  pump:()=>{noise(.07,1400,.25);noise(.07,1900,.25,'lowpass',.16)}, ok:()=>{tone(660,.12,'triangle',.25);tone(880,.12,'triangle',.25,null,.1);tone(1320,.25,'triangle',.25,null,.2)},
- bad:()=>{tone(180,.3,'sawtooth',.22,110)}, hit:()=>tone(1400,.04,'square',.08), kill:()=>{tone(320,.16,'sine',.28,820);noise(.12,2400,.18)}, moan:(fast,v)=>{tone(fast?150:96,.75,'sawtooth',.11*v,fast?105:68);tone(fast?154:99,.75,'sine',.09*v,fast?108:70)}, rise:()=>{noise(.5,300,.3);tone(70,.5,'sine',.2,120)},
+ bad:()=>{tone(180,.3,'sawtooth',.22,110)}, hit:()=>tone(1400,.04,'square',.08), kill:()=>{tone(320,.16,'sine',.28,820);noise(.12,2400,.18)}, screech:(v)=>{tone(1300,.7,'sawtooth',.1*v,380);tone(700,.8,'square',.08*v,200);noise(.6,4200,.3*v,'highpass')}, fire:(v)=>{noise(.7,900,.5*v);tone(160,.5,'sawtooth',.12*v,60)}, roar:(v)=>{noise(1.3,520,.75*v);tone(70,1.2,'sawtooth',.32*v,38);tone(118,1.0,'square',.12*v,52);tone(240,.5,'sawtooth',.08*v,90)}, moan:(fast,v)=>{tone(fast?150:96,.75,'sawtooth',.11*v,fast?105:68);tone(fast?154:99,.75,'sine',.09*v,fast?108:70)}, rise:()=>{noise(.5,300,.3);tone(70,.5,'sine',.2,120)},
  laser:()=>tone(1100,.16,'sawtooth',.09,240), hurt:()=>{tone(140,.18,'square',.2,70)}, unlock:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.18,'triangle',.25,null,i*.09))},
  jump:()=>tone(240,.1,'sine',.08,380), gate:()=>{tone(220,.7,'sine',.22,1320);tone(330,.7,'triangle',.14,1760);noise(.6,3000,.2,'highpass')}, brk:()=>{noise(.32,520,.55);tone(95,.25,'square',.18,42)}, combo:n=>{tone(440+n*90,.1,'square',.14);tone(660+n*90,.16,'square',.14,null,.09)}, reward:t=>{const f=t==='rare'?[784,988,1175,1568]:t==='big'?[659,880,1047]:[880,1175];f.forEach((x,i)=>tone(x,.16,'triangle',.2,null,.25+i*.08))}, roll:()=>noise(.3,700,.22), sw:()=>{noise(.06,1800,.15)}, win:()=>{[523,659,784,1047,1319].forEach((f,i)=>tone(f,.3,'triangle',.25,null,i*.12))}};
 function speak(t,lang='en-US'){try{if(!soundOn||!window.speechSynthesis||!t)return;const vs=speechSynthesis.getVoices(),isAr=/^ar/.test(lang);if(isAr&&vs.length&&!vs.some(v=>/^ar/i.test(v.lang)))return;
@@ -606,7 +612,7 @@ function buildWorld(i){curWorld=i;const th=WORLDS[i];
     const l=new THREE.Mesh(new THREE.SphereGeometry(.25),new THREE.MeshBasicMaterial({color:0xffe9b0}));l.position.set(a*(ARENA-2.5),7.4,b*(ARENA-2.5));worldG.add(l)});
   th.build(rng(th.seed||1));buildGates(i);computeSlots();qWarm=Math.max(qWarm,2);clearDebris();physSync(true)}
 // الانتقال عبر بوابة: يُبنى العالم الجديد، وتنتقل معك لوحات السؤال الحالي والزومبي الذين يلاحقونك
-function travel(g){clearExplosives();const types=enemies.filter(e=>!e.dead).map(e=>e.type);enemies.forEach(e=>scene.remove(e.g));enemies=[];clearGifts();clearTargets();
+function travel(g){clearExplosives();const types=enemies.filter(e=>!e.dead).map(e=>e.type);enemies.forEach(e=>scene.remove(e.g));enemies=[];clearFire();clearGifts();clearTargets();
   buildWorld(g.to);const a=gates[g.arrive];Object.assign(P,{x:a.x+a.nx*4.5,z:a.z+a.nz*4.5,y:0,vx:0,vz:0,vy:0,yaw:Math.atan2(-a.nx,-a.nz),pitch:0});gateCd=2.5;invT=Math.max(invT,1.5);
   if(advanceT<=0&&Q[qi])spawnTargets(Q[qi],Q[qi].crate);types.forEach(t=>spawnEnemy(t));
   const f=$('flash');f.style.background='#'+WORLDS[g.to].gate.toString(16).padStart(6,'0');f.className='';void f.offsetWidth;f.className='on';SFX.gate();toast('🌀 انتقلت إلى: '+WORLDS[g.to].name,'info',2200)}
@@ -918,44 +924,111 @@ let enemies=[],kills=0,slowT=0;
 const ZM={skin:mat({color:0x7fbf5a,roughness:.8}),skinF:mat({color:0xb5dc5e,roughness:.8}),shirt:mat({color:0x6d4fa3,roughness:.9}),shirtF:mat({color:0xd9822b,roughness:.9}),pants:mat({color:0x2f3b55,roughness:.9}),
   white:new THREE.MeshBasicMaterial({color:0xffffff}),black:new THREE.MeshBasicMaterial({color:0x151515}),flash:new THREE.MeshBasicMaterial({color:0xffffff}),gold:mat({color:0xfacc15,metalness:1,roughness:.3}),ice:mat({color:0x9be7ff,roughness:.2,metalness:.3,emissive:0x1d6fa5,emissiveIntensity:.6}),barBg:new THREE.MeshBasicMaterial({color:0x0f172a,transparent:true,opacity:.85,depthTest:false})};
 const ZG={torso:new THREE.BoxGeometry(.52,.62,.3),leg:new THREE.BoxGeometry(.2,.72,.22),arm:new THREE.BoxGeometry(.14,.56,.14),head:new THREE.SphereGeometry(.24,14,10),eye:new THREE.SphereGeometry(.06,8,6),pup:new THREE.SphereGeometry(.028,6,5),mouth:new THREE.BoxGeometry(.14,.03,.02),bar:new THREE.PlaneGeometry(.7,.09),barBg:new THREE.PlaneGeometry(.76,.15)};
+/* [جديد] الديناصور المخيف (تيرانوصور) */
+const DM={skin:mat({color:0x3b4a2a,roughness:.85}),belly:mat({color:0x8b8a5c,roughness:.9}),stripe:mat({color:0x23301a,roughness:.9}),tooth:mat({color:0xf3eedb,roughness:.4}),mouth:mat({color:0x5c0d0d,roughness:.7}),
+  eye:new THREE.MeshBasicMaterial({color:0xff2200}),claw:mat({color:0x1b1b1b,roughness:.5})};
+const DG={body:new THREE.SphereGeometry(.5,16,12),tail:new THREE.ConeGeometry(.3,1.35,10),skull:new THREE.BoxGeometry(.38,.3,.58),jaw:new THREE.BoxGeometry(.32,.08,.5),neck:new THREE.CylinderGeometry(.2,.26,.5,10),
+  thigh:new THREE.BoxGeometry(.26,.5,.36),shin:new THREE.BoxGeometry(.18,.42,.2),foot:new THREE.BoxGeometry(.26,.08,.36),arm:new THREE.BoxGeometry(.07,.24,.07),tooth:new THREE.ConeGeometry(.022,.08,4),spike:new THREE.ConeGeometry(.06,.2,4),eye:new THREE.SphereGeometry(.045,8,6),brow:new THREE.BoxGeometry(.12,.04,.12)};
+function buildDino(g,mk){
+  const torso=mk(DG.body,DM.skin,0,1.05,0);torso.scale.set(.9,.85,1.5);torso.castShadow=true;
+  const belly=mk(DG.body,DM.belly,0,.95,.12);belly.scale.set(.72,.62,1.2);
+  const tail=new THREE.Group();tail.position.set(0,1.08,-.62);g.add(tail);const tm=mk(DG.tail,DM.skin,0,0,-.6,tail);tm.rotation.x=-Math.PI/2-.12;tm.castShadow=true;
+  for(let i=0;i<7;i++){const sp=mk(DG.spike,DM.stripe,0,1.5-i*.05,.45-i*.28);sp.scale.setScalar(1-i*.08)}
+  const neck=mk(DG.neck,DM.skin,0,1.42,.62);neck.rotation.x=.75;
+  const hd=new THREE.Group();hd.position.set(0,1.62,.78);g.add(hd);
+  const head=mk(DG.skull,DM.skin,0,0,.2,hd);head.castShadow=true;
+  [-1,1].forEach(s=>{mk(DG.eye,DM.eye,s*.17,.07,.12,hd);const b=mk(DG.brow,DM.stripe,s*.15,.15,.12,hd);b.rotation.z=s*-.4;
+    for(let k=0;k<5;k++){const t=mk(DG.tooth,DM.tooth,s*.15,-.17,.04+k*.1,hd);t.rotation.x=Math.PI}});
+  mk(new THREE.BoxGeometry(.3,.02,.5),DM.mouth,0,-.15,.2,hd);
+  const jaw=new THREE.Group();jaw.position.set(0,-.13,-.05);hd.add(jaw);const jm=mk(DG.jaw,DM.skin,0,-.04,.25,jaw);
+  [-1,1].forEach(s=>{for(let k=0;k<4;k++)mk(DG.tooth,DM.tooth,s*.13,.04,.12+k*.1,jaw)});mk(new THREE.BoxGeometry(.26,.02,.44),DM.mouth,0,.005,.25,jaw);
+  const legs=[-1,1].map(s=>{const pv=new THREE.Group();pv.position.set(s*.3,.95,-.05);g.add(pv);const m=mk(DG.thigh,DM.skin,0,-.22,0,pv);m.castShadow=true;
+    mk(DG.shin,DM.skin,0,-.6,-.06,pv);mk(DG.foot,DM.claw,0,-.84,.06,pv);return{pv,m}});
+  const arms=[-1,1].map(s=>{const pv=new THREE.Group();pv.position.set(s*.32,1.12,.55);g.add(pv);mk(DG.arm,DM.skin,0,-.12,0,pv);return pv});
+  return{torso,head,legs,arms,jaw,tail,hits:[torso,head,legs[0].m,legs[1].m,jm,tm]}}
+/* [جديد] التنين الطائر */
+const RM={skin:mat({color:0x5b1020,roughness:.6,metalness:.2}),belly:mat({color:0xd97706,roughness:.7}),wing:new THREE.MeshStandardMaterial({color:0x2a0a12,roughness:.8,side:THREE.DoubleSide}),horn:mat({color:0x1a1a1a,roughness:.4}),
+  eye:new THREE.MeshBasicMaterial({color:0xffe600}),fire:new THREE.MeshBasicMaterial({color:0xff6a00}),fireCore:new THREE.MeshBasicMaterial({color:0xfff3a0})};
+const wingShape=(()=>{const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(1.9,.55);sh.lineTo(2.3,-.15);sh.lineTo(1.7,-.35);sh.lineTo(1.35,-.75);sh.lineTo(.85,-.5);sh.lineTo(.45,-.8);sh.lineTo(0,-.35);sh.lineTo(0,0);return new THREE.ShapeGeometry(sh)})();
+const RG={body:new THREE.SphereGeometry(.45,16,12),neck:new THREE.CylinderGeometry(.13,.2,.7,10),skull:new THREE.BoxGeometry(.3,.24,.5),jaw:new THREE.BoxGeometry(.24,.06,.4),horn:new THREE.ConeGeometry(.05,.35,6),
+  tail:new THREE.ConeGeometry(.18,1.7,10),spike:new THREE.ConeGeometry(.05,.18,4),eye:new THREE.SphereGeometry(.045,8,6),leg:new THREE.BoxGeometry(.1,.35,.12),ball:new THREE.SphereGeometry(.28,12,10),ballC:new THREE.SphereGeometry(.16,10,8)};
+function buildDragon(g,mk){
+  const torso=mk(RG.body,RM.skin,0,1.1,0);torso.scale.set(.85,.75,1.6);torso.castShadow=true;
+  mk(RG.body,RM.belly,0,1.0,.1).scale.set(.66,.55,1.3);
+  const neck=mk(RG.neck,RM.skin,0,1.45,.75);neck.rotation.x=1.0;
+  const hd=new THREE.Group();hd.position.set(0,1.7,1.05);g.add(hd);
+  const head=mk(RG.skull,RM.skin,0,0,.15,hd);head.castShadow=true;
+  [-1,1].forEach(s=>{mk(RG.eye,RM.eye,s*.14,.06,.12,hd);const h=mk(RG.horn,RM.horn,s*.1,.2,-.08,hd);h.rotation.x=-.9;h.rotation.z=s*-.3});
+  const jaw=new THREE.Group();jaw.position.set(0,-.1,-.05);hd.add(jaw);const jm=mk(RG.jaw,RM.skin,0,-.03,.22,jaw);
+  const tail=new THREE.Group();tail.position.set(0,1.1,-.65);g.add(tail);const tm=mk(RG.tail,RM.skin,0,0,-.8,tail);tm.rotation.x=-Math.PI/2;
+  for(let i=0;i<6;i++){const sp=mk(RG.spike,RM.horn,0,1.48-i*.03,.5-i*.3);sp.scale.setScalar(1-i*.1)}
+  const wings=[-1,1].map(s=>{const pv=new THREE.Group();pv.position.set(s*.3,1.32,.15);g.add(pv);const w=new THREE.Mesh(wingShape,RM.wing);w.scale.set(s*1.25,1,1);w.rotation.x=-Math.PI/2;pv.add(w);w.castShadow=true;return{pv,w}});
+  const legs=[-1,1].map(s=>{const pv=new THREE.Group();pv.position.set(s*.22,.85,-.1);g.add(pv);const m=mk(RG.leg,RM.skin,0,-.15,0,pv);pv.rotation.x=.9;return{pv,m}});
+  return{torso,head,legs,arms:[],jaw,tail,wings,hits:[torso,head,jm,tm,wings[0].w,wings[1].w,legs[0].m,legs[1].m]}}
+let fireballs=[];
+function clearFire(){fireballs.forEach(f=>scene.remove(f.m));fireballs=[]}
+function shootFire(e){const p=e.head.getWorldPosition(new V3()),t=new V3(P.x,P.y+1.2,P.z),v=t.sub(p).normalize().multiplyScalar(16);
+  const m=new THREE.Group();m.add(new THREE.Mesh(RG.ball,RM.fire));m.add(new THREE.Mesh(RG.ballC,RM.fireCore));m.position.copy(p);scene.add(m);fireballs.push({m,v,life:4});SFX.fire(Math.max(.2,1-p.distanceTo(new V3(P.x,P.y,P.z))/40));e.jawOpen=.5}
+function updateFire(dt,d){for(let i=fireballs.length-1;i>=0;i--){const f=fireballs[i];f.life-=dt;f.m.position.addScaledVector(f.v,dt);f.m.rotation.y+=dt*8;const s=1+Math.sin(f.life*30)*.12;f.m.scale.setScalar(s);
+  if(Math.random()<.6)burst(f.m.position.clone(),0xff8a00,1,1.2);
+  const dx=f.m.position.x-P.x,dy=f.m.position.y-(P.y+1.1),dz=f.m.position.z-P.z;
+  if(state==='play'&&Math.hypot(dx,dy,dz)<1.05){burst(f.m.position.clone(),0xff5500,16,5);hurt((d.dmg[0]+d.dmg[1])/2*.8);scene.remove(f.m);fireballs.splice(i,1);continue}
+  if(f.life<=0||f.m.position.y<0||state!=='play'){if(f.m.position.y<0.2)burst(f.m.position.clone(),0xff7a00,12,4);scene.remove(f.m);fireballs.splice(i,1)}}}
+const dragonCount=()=>enemies.filter(e=>e.dragon&&!e.dead).length;
 const zombieCount=()=>enemies.filter(e=>!e.dead).length;
 function eBlocked(x,z){for(const c of colliders){if(c.maxY>.6&&x+.42>c.minX&&x-.42<c.maxX&&z+.42>c.minZ&&z-.42<c.maxZ)return true}return false}
-function spawnEnemy(type){const boss=type==='boss';if(!boss&&zombieCount()>=D().maxZ)return null;const d=D();type=type||(Math.random()<d.fastChance?'fast':'normal');const fast=type==='fast';
+function spawnEnemy(type){const boss=type==='boss';if(!boss&&zombieCount()>=D().maxZ)return null;const d=D();type=type||((Math.random()<(d.dragonChance||0)&&dragonCount()<(d.maxDragons||0))?'dragon':Math.random()<(d.dinoChance||0)?'dino':Math.random()<d.fastChance?'fast':'normal');const fast=type==='fast',dino=type==='dino',dragon=type==='dragon';
   let x=0,z=0;for(let i=0;i<40;i++){const a=Math.random()*6.283,r=13+Math.random()*8;x=P.x+Math.sin(a)*r;z=P.z+Math.cos(a)*r;if(Math.abs(x)<ARENA-2&&Math.abs(z)<ARENA-2&&!eBlocked(x,z))break}
   x=Math.max(-ARENA+2,Math.min(ARENA-2,x));z=Math.max(-ARENA+2,Math.min(ARENA-2,z));
   const g=new THREE.Group(),skin=fast?ZM.skinF:ZM.skin,shirt=fast?ZM.shirtF:ZM.shirt,mk=(geo,mt,x,y,z,par=g)=>{const me=new THREE.Mesh(geo,mt);me.position.set(x,y,z);par.add(me);return me};
-  const torso=mk(ZG.torso,shirt,0,1.06,0);torso.castShadow=true;const head=mk(ZG.head,skin,0,1.6,0);head.castShadow=true;
+  let torso,head,legs,arms,dn=null;
+  if(dino||dragon){dn=dragon?buildDragon(g,mk):buildDino(g,mk);({torso,head,legs,arms}=dn)}else{
+  torso=mk(ZG.torso,shirt,0,1.06,0);torso.castShadow=true;head=mk(ZG.head,skin,0,1.6,0);head.castShadow=true;
   [-1,1].forEach(s=>{mk(ZG.eye,ZM.white,s*.09,1.64,.2).scale.setScalar(s>0?1.25:1);mk(ZG.pup,ZM.black,s*.09,1.64,.255)});mk(ZG.mouth,ZM.black,0,1.5,.228).rotation.z=.18;
-  const legs=[-1,1].map(s=>{const pv=new THREE.Group();pv.position.set(s*.13,.75,0);g.add(pv);const m=mk(ZG.leg,ZM.pants,0,-.37,0,pv);m.castShadow=true;return{pv,m}});
-  const arms=[-1,1].map(s=>{const pv=new THREE.Group();pv.position.set(s*.33,1.3,0);pv.rotation.x=-1.35;g.add(pv);mk(ZG.arm,skin,0,-.28,0,pv);return pv});
-  const bar=new THREE.Group();bar.position.y=2.08;g.add(bar);mk(ZG.barBg,ZM.barBg,0,0,0,bar).renderOrder=5;const fgM=new THREE.MeshBasicMaterial({color:0x4ade80,depthTest:false});const fg=mk(ZG.bar,fgM,0,0,.002,bar);fg.renderOrder=6;
+  legs=[-1,1].map(s=>{const pv=new THREE.Group();pv.position.set(s*.13,.75,0);g.add(pv);const m=mk(ZG.leg,ZM.pants,0,-.37,0,pv);m.castShadow=true;return{pv,m}});
+  arms=[-1,1].map(s=>{const pv=new THREE.Group();pv.position.set(s*.33,1.3,0);pv.rotation.x=-1.35;g.add(pv);mk(ZG.arm,skin,0,-.28,0,pv);return pv})}
+  const bar=new THREE.Group();bar.position.y=dragon?2.2:dino?2.05:2.08;g.add(bar);mk(ZG.barBg,ZM.barBg,0,0,0,bar).renderOrder=5;const fgM=new THREE.MeshBasicMaterial({color:0x4ade80,depthTest:false});const fg=mk(ZG.bar,fgM,0,0,.002,bar);fg.renderOrder=6;
   if(boss){const cr=mk(new THREE.CylinderGeometry(.21,.16,.16,6),ZM.gold,0,1.9,0);cr.castShadow=true;fgM.color.setHex(0xfde047)}
-  const sc=boss?2.3:fast?.85:1;g.scale.setScalar(sc);g.position.set(x,-1.8,z);scene.add(g);
-  const e={g,torso,head,legs,arms,bar,fg,fgM,shirt,skinM:skin,freeze:0,boss,told:0,type,fast,sc,hp:boss?1e9:fast?d.zFastHp:d.zHp,speed:boss?d.zSpeed*.55:fast?d.zFastSpeed:d.zSpeed,rise:.9,atk:.5,moan:.4,ph:Math.random()*6,flash:0,lunge:0,side:Math.random()<.5?1:-1,detour:0,chk:1,lastD:99,hits:[torso,head,legs[0].m,legs[1].m]};
-  e.maxHp=e.hp;e.hits.forEach(m=>m.userData.e=e);head.userData.head=true;enemies.push(e);hitDirty=true;SFX.rise();burst(new V3(x,.1,z),0x9c8466,10,3);return e}
+  const sc=boss?2.3:dragon?1.6:dino?1.75:fast?.85:1;g.scale.setScalar(sc);g.position.set(x,dragon?9:-1.8,z);scene.add(g);
+  const e={g,torso,head,legs,arms,bar,fg,fgM,shirt:dragon?RM.skin:dino?DM.skin:shirt,skinM:dragon?RM.skin:dino?DM.skin:skin,freeze:0,boss,told:0,type,fast,dino,dragon,wings:dn&&dn.wings,jaw:dn&&dn.jaw,tail:dn&&dn.tail,sc,hp:boss?1e9:dragon?d.dragonHp:dino?d.dinoHp:fast?d.zFastHp:d.zHp,speed:boss?d.zSpeed*.55:dragon?d.dragonSpeed:dino?d.dinoSpeed:fast?d.zFastSpeed:d.zSpeed,rise:dragon?0:.9,ang:Math.random()*6.283,fireT:2+Math.random()*2,diveT:4+Math.random()*4,dive:0,jawOpen:0,atk:.5,moan:.4,ph:Math.random()*6,flash:0,lunge:0,side:Math.random()<.5?1:-1,detour:0,chk:1,lastD:99,hits:dn?dn.hits:[torso,head,legs[0].m,legs[1].m]};
+  e.maxHp=e.hp;e.hits.forEach(m=>m.userData.e=e);head.userData.head=true;enemies.push(e);hitDirty=true;if(dragon){SFX.screech(1);SFX.roar(.6);camShake=Math.max(camShake,.3);toast('🐉 تنين طائر! انظر للأعلى وأطلق عليه','bad',1400)}else if(dino){SFX.roar(1);camShake=Math.max(camShake,.35);toast('🦖 ديناصور! أطلق عليه بسرعة','bad',1200)}else SFX.rise();burst(new V3(x,.1,z),0x9c8466,dino?22:10,3);return e}
 const _ray=new THREE.Raycaster(),_v=new V3(),_v2=new V3();
-function updateEnemies(dt,time){const d=D();if(slowT>0)slowT-=dt;
+function updateEnemies(dt,time){const d=D();if(slowT>0)slowT-=dt;updateFire(dt,d);
   for(let i=enemies.length-1;i>=0;i--){const e=enemies[i],p=e.g.position;
     if(e.dead){e.deadT-=dt;if(e.kb){p.x+=e.kb.x*dt;p.z+=e.kb.z*dt;p.y=Math.max(0,p.y+e.kb.vy*dt);e.kb.vy-=19*dt;e.g.rotation.x+=dt*7}e.g.scale.setScalar(Math.max(.01,Math.min(1,e.deadT/.35))*e.sc);e.g.rotation.y+=dt*12;if(e.deadT<=0){scene.remove(e.g);e.fgM.dispose();enemies.splice(i,1)}continue}
     if(e.rise>0){e.rise-=dt;p.y=-1.8*Math.max(0,e.rise/.9);e.g.rotation.y=Math.atan2(P.x-p.x,P.z-p.z);continue}
     if(e.kb){const sx=p.x+e.kb.x*dt,sz=p.z+e.kb.z*dt;if(!eBlocked(sx,p.z)&&Math.abs(sx)<ARENA-1.5)p.x=sx;else e.kb.x*=-.3;if(!eBlocked(p.x,sz)&&Math.abs(sz)<ARENA-1.5)p.z=sz;else e.kb.z*=-.3;p.y+=e.kb.vy*dt;e.kb.vy-=19*dt;e.g.rotation.x=Math.min(.9,e.g.rotation.x+dt*3);
       if(p.y<=0){p.y=0;e.g.rotation.x=0;e.kb=null}continue}
     if(e.freeze>0){e.freeze-=dt;e.torso.material=e.freeze>0?ZM.ice:e.shirt;e.head.material=e.freeze>0?ZM.ice:e.skinM;e.bar.rotation.y=P.yaw-e.g.rotation.y;continue}
+    if(e.dragon){flyDragon(e,dt,time,d);continue}
     const dx=P.x-p.x,dz=P.z-p.z,dist=Math.hypot(dx,dz)||1,nx=dx/dist,nz=dz/dist,sp=e.speed*(slowT>0?.4:1)*dt;
     e.g.rotation.y=Math.atan2(dx,dz);
     if(dist>1.1*Math.max(1,e.sc*.7)){let mx=nx,mz=nz;if(e.detour>0){e.detour-=dt;mx=-nz*e.side+nx*.25;mz=nx*e.side+nz*.25}
       let moved=false;if(!eBlocked(p.x+mx*sp,p.z)){p.x+=mx*sp;moved=true}if(!eBlocked(p.x,p.z+mz*sp)){p.z+=mz*sp;moved=true}if(!moved)e.side*=-1;
       e.chk-=dt;if(e.chk<=0){if(e.lastD-dist<.35&&e.detour<=0){e.detour=1.4;e.side*=-1}e.lastD=dist;e.chk=1}}
     const w=time*e.speed*2.3+e.ph;e.legs[0].pv.rotation.x=Math.sin(w)*.6;e.legs[1].pv.rotation.x=-Math.sin(w)*.6;e.g.rotation.z=Math.sin(w)*.06;
-    if(e.lunge>0)e.lunge-=dt;const lg=e.lunge>0?Math.sin(e.lunge/.3*Math.PI)*.7:0;e.arms[0].rotation.x=-1.35+Math.sin(w)*.14-lg;e.arms[1].rotation.x=-1.35-Math.sin(w)*.14-lg;
-    e.atk-=dt;if(dist<1.4*Math.max(1,e.sc*.75)&&Math.abs(P.y-p.y)<1.8&&e.atk<=0){e.atk=d.atkEvery;e.lunge=.3;hurt(d.dmg[0]+Math.random()*(d.dmg[1]-d.dmg[0]))}
-    e.moan-=dt;if(e.moan<=0){e.moan=3+Math.random()*4;SFX.moan(e.fast,Math.max(.15,1-dist/32))}
+    if(e.lunge>0)e.lunge-=dt;const lg=e.lunge>0?Math.sin(e.lunge/.3*Math.PI)*.7:0;if(e.dino){e.arms[0].rotation.x=-.6+Math.sin(w*2)*.3;e.arms[1].rotation.x=-.6-Math.sin(w*2)*.3;e.jaw.rotation.x=e.lunge>0?.85*Math.sin(e.lunge/.3*Math.PI)+.2:.12+Math.max(0,Math.sin(time*2.2+e.ph))*.35;e.tail.rotation.y=Math.sin(w*.5)*.35;e.g.rotation.z=Math.sin(w)*.03}else{e.arms[0].rotation.x=-1.35+Math.sin(w)*.14-lg;e.arms[1].rotation.x=-1.35-Math.sin(w)*.14-lg}
+    e.atk-=dt;if(dist<1.4*Math.max(1,e.sc*.75)&&Math.abs(P.y-p.y)<1.8&&e.atk<=0){e.atk=d.atkEvery*(e.dino?1.2:1);e.lunge=.3;if(e.dino){SFX.roar(.6);camShake=Math.max(camShake,.45)}hurt((d.dmg[0]+Math.random()*(d.dmg[1]-d.dmg[0]))*(e.dino?1.4:1))}
+    e.moan-=dt;if(e.moan<=0){e.moan=3+Math.random()*4;if(e.dino){SFX.roar(Math.max(.12,1-dist/30)*.8);if(dist<10)camShake=Math.max(camShake,.2)}else SFX.moan(e.fast,Math.max(.15,1-dist/32))}
     e.bar.rotation.y=P.yaw-e.g.rotation.y;
     if(e.flash>0){e.flash-=dt;if(e.flash<=0)e.torso.material=e.shirt}}}
+function flyDragon(e,dt,time,d){const p=e.g.position,spd=e.speed*(slowT>0?.4:1),tx0=P.x,ty0=P.y+1.2,tz0=P.z;let tx,ty,tz;
+  const flap=time*(e.dive>0?14:8)+e.ph;e.wings.forEach((w,k)=>{w.pv.rotation.z=(k?-1:1)*Math.sin(flap)*(e.dive>0?.25:.7)});e.tail.rotation.y=Math.sin(time*2+e.ph)*.4;
+  if(e.jawOpen>0)e.jawOpen-=dt;e.jaw.rotation.x=e.jawOpen>0?.7:.1+Math.max(0,Math.sin(time*1.7+e.ph))*.2;
+  if(e.dive>0){e.dive-=dt;tx=tx0;ty=ty0;tz=tz0;const k=spd*1.5*dt,dx=tx-p.x,dy=ty-p.y,dz=tz-p.z,dl=Math.hypot(dx,dy,dz)||1;p.x+=dx/dl*k;p.y+=dy/dl*k;p.z+=dz/dl*k;
+    if(dl<1.9&&state==='play'){hurt((d.dmg[0]+Math.random()*(d.dmg[1]-d.dmg[0]))*1.3);camShake=Math.max(camShake,.4);e.jawOpen=.4;e.dive=0}}
+  else{e.ang+=spd/11*dt;const R=10+Math.sin(time*.4+e.ph)*2,alt=5.2+Math.sin(time*.9+e.ph)*1.1;tx=tx0+Math.sin(e.ang)*R;ty=Math.max(3,P.y+alt);tz=tz0+Math.cos(e.ang)*R;
+    tx=Math.max(-ARENA+3,Math.min(ARENA-3,tx));tz=Math.max(-ARENA+3,Math.min(ARENA-3,tz));const a=Math.min(1,2.2*dt);const ox=p.x,oz=p.z;p.x+=(tx-p.x)*a*spd/7;p.y+=(ty-p.y)*a;p.z+=(tz-p.z)*a*spd/7;
+    e.fireT-=dt;if(e.fireT<=0&&state==='play'){e.fireT=d.fireEvery*(.8+Math.random()*.4);if(Math.hypot(P.x-p.x,P.z-p.z)<34)shootFire(e)}
+    e.diveT-=dt;if(e.diveT<=0){e.diveT=5+Math.random()*4;e.dive=3;SFX.screech(.8)}}
+  const vx=(e.dive>0?tx0:tx)-p.x,vz=(e.dive>0?tz0:tz)-p.z;e.g.rotation.y=e.dive>0?Math.atan2(vx,vz):Math.atan2(vx,vz)*.0+Math.atan2(Math.cos(e.ang),-Math.sin(e.ang));
+  e.g.rotation.x=e.dive>0?.35:0;if(p.y<.6)p.y=.6;
+  e.moan-=dt;if(e.moan<=0){e.moan=4+Math.random()*4;SFX.screech(Math.max(.1,1-Math.hypot(P.x-p.x,P.z-p.z)/35)*.6)}
+  e.bar.rotation.y=P.yaw-e.g.rotation.y;if(e.flash>0){e.flash-=dt;if(e.flash<=0)e.torso.material=e.shirt}}
 function damageEnemy(e,dmg,head,pt){if(e.dead||e.rise>0)return;
   if(e.boss){e.flash=.08;e.torso.material=ZM.flash;burst(pt,0xfde047,3,3);SFX.hit();if(performance.now()-e.told>4000){e.told=performance.now();toast('👑 الزعيم لا يُهزم إلا بالإجابة الصحيحة!','info',1600)}return}e.hp-=dmg*(head?2:1);e.flash=.08;e.torso.material=ZM.flash;const r=Math.max(0,e.hp/e.maxHp);e.fg.scale.x=Math.max(.001,r);e.fg.position.x=-(1-r)*.35;e.fgM.color.setHex(r>.5?0x4ade80:r>.25?0xfacc15:0xf87171);
   burst(pt,0xd9f99d,head?6:3,3);SFX.hit();hitMarker(head);
-  if(e.hp<=0){e.dead=true;e.deadT=.35;hitDirty=true;kills++;const c=e.g.position.clone();c.y=1.1;burst(c,0xffffff,12,5);burst(c,0xa3e635,12,6);burst(c,0xfde047,8,5);SFX.kill();addScore(head?40:25);toast(head?'🎯 إصابة رأس! اختفى الزومبي':'اختفى الزومبي','info',700)}}
+  if(e.hp<=0){e.dead=true;e.deadT=.35;hitDirty=true;kills++;const c=e.g.position.clone();c.y=1.1;burst(c,0xffffff,12,5);burst(c,0xa3e635,12,6);burst(c,0xfde047,8,5);SFX.kill();if(e.dragon){addScore(head?120:75);toast(head?'🎯 إصابة رأس! أسقطت التنين 🐉':'أسقطت التنين 🐉','info',1000)}else if(e.dino){addScore(head?80:50);toast(head?'🎯 إصابة رأس! هزمت الديناصور 🦖':'هزمت الديناصور 🦖','info',900)}else{addScore(head?40:25);toast(head?'🎯 إصابة رأس! اختفى الزومبي':'اختفى الزومبي','info',700)}}}
 
 /* ═══════════ الإطلاق ═══════════ */
 let aimT=null,aimEnemy=false,aimDist=0;const aimPt=new V3();
@@ -1011,7 +1084,7 @@ function showQuestion(){const q=Q[qi],crate=q.crate;document.documentElement.sty
   $('qhint').textContent=crate?'اقترب من الصندوق الصحيح واضغط E (أو أطلق عليه) لتحصل على مكافأة نادرة':'أطلق على لوحة الإجابة الصحيحة';
   if(IS_TOUCH&&crate)$('qhint').textContent='اقترب من الصندوق الصحيح واضغط «✋ اختيار» أو أطلق عليه';
   qTime=D().qTime;spawnTargets(q,crate);if(q.boss){spawnEnemy('boss');toast('👑 ظهر الزعيم! أجب عن سؤاله لتهزمه','info',2400)}if(q.say)setTimeout(()=>speak(q.say),qi===0?300:1900)}
-function nextQuestion(){qi++;if(qi>=Q.length){endMission(true);return}Q[qi].tries=0;Q[qi].crate=qi%3===2&&!Q[qi].boss;if(teamMode&&qi>0){turn=1-turn;toast(`🔁 الدور الآن: ${TEAMS[turn].n}`,'info',1800)}updateTeamBar();showQuestion()}
+function nextQuestion(){qi++;if(qi>=Q.length){endMission(true);return}Q[qi].tries=0;Q[qi].crate=qi%3===2&&!Q[qi].boss;if(teamMode&&qi>0){turn=1-turn;toast(`🔁 الدور الآن: ${esc(TEAMS[turn].n)}`,'info',1800)}updateTeamBar();showQuestion()}
 function selectTarget(t,pt){if(t.done||advanceT>0||state!=='play')return;const q=Q[qi];t.done=true;const p=pt||new V3(t.x,t.aimY,t.z);
   if(t.opt.ok){streak++;if(q.tries===0)firstTry++;if(q.src){if(q.tries===0&&!q.retry){mast[q.src]=1;delete missed[q.src]}saveProg()} /* الإعادة داخل نفس المهمة لا تُخرج السؤال من قائمة المراجعة */ const pts=Math.round((q.tries===0?100:q.tries===1?50:20)*comboMult());addScore(pts);SFX.ok();
     drawLabel(t.panel.canvas,t.opt.t,t.opt.ltr,'#34d399','ok');t.panel.tex.needsUpdate=true;t.panel.fm.emissive.set(0x34d399);t.panel.fm.emissiveIntensity=2;burst(p,MISSIONS[mission].color,18,6);burst(p,0x34d399,10,5);
@@ -1027,10 +1100,10 @@ function tryPick(){if(state!=='play')return;const t=pickable();if(t)selectTarget
 function pickable(){let bestT=null,bd=4.6;for(const t of targets){if(t.done)continue;const dx=t.x-P.x,dz=t.z-P.z,d=Math.hypot(dx,dz);if(d<bd&&(dx*camDir.x+dz*camDir.z)/d>.35){bd=d;bestT=t}}return bestT}
 function hurt(d){if(P.rollT>0||state!=='play'||invT>0)return;camShake=.3;if(P.armor>0){const a=Math.min(P.armor,d*.7);P.armor-=a;d-=a}P.hp-=d;SFX.hurt();$('dmg').style.opacity=.9;setTimeout(()=>$('dmg').style.opacity=0,180);if(P.hp<=0)respawn();refreshHud()}
 let invT=0,falls=0;
-function respawn(){falls++;enemies.forEach(e=>scene.remove(e.g));enemies=[];hitDirty=true;Object.assign(P,{x:0,y:0,z:0,vx:0,vz:0,vy:0,hp:100,rollT:0});invT=4;score=Math.max(0,score-50);if(teamMode){teamScore[turn]=Math.max(0,teamScore[turn]-50);updateTeamBar()}$('sScore').textContent=ar(score);streak=0;$('sStreak').textContent=ar(0);toast('انتهت صحتك! عدت إلى نقطة البداية — أكمل من نفس السؤال<br><small>−'+ar(50)+'</small>','bad',3200)}
+function respawn(){falls++;enemies.forEach(e=>scene.remove(e.g));enemies=[];clearFire();hitDirty=true;Object.assign(P,{x:0,y:0,z:0,vx:0,vz:0,vy:0,hp:100,rollT:0});invT=4;score=Math.max(0,score-50);if(teamMode){teamScore[turn]=Math.max(0,teamScore[turn]-50);updateTeamBar()}$('sScore').textContent=ar(score);streak=0;$('sStreak').textContent=ar(0);toast('انتهت صحتك! عدت إلى نقطة البداية — أكمل من نفس السؤال<br><small>−'+ar(50)+'</small>','bad',3200)}
 let viewTold=false;
 function startMission(m){mission=m;clearExplosives();grenN=EXPLOSIVE_CFG.grenades;refreshGren();if(!IS_TOUCH&&!viewTold){viewTold=true;setTimeout(()=>{if(state==='play')toast('🎥 اضغط <kbd style="direction:ltr">V</kbd> لتبديل المنظور بين الشخص الأول والثالث','info',3200)},1600)}qWarm=4;qFrames=0;qAcc=0;buildWorld(m%WORLDS.length);gateCd=0;Q=buildQuestions(m);qi=-1;score=0;streak=0;firstTry=0;elapsed=0;kills=0;falls=0;invT=0;wrongList=[];turn=0;teamScore=[0,0];clearGifts();conf=[];giftT=REWARD_CFG.giftEvery;try{speechSynthesis.cancel()}catch(e){}advanceT=0;slowT=0;
-  enemies.forEach(e=>scene.remove(e.g));enemies=[];hitDirty=true;Object.assign(P,{x:0,y:0,z:0,vx:0,vz:0,vy:0,yaw:0,pitch:0,hp:100,armor:0,crouch:false,rollT:0});
+  enemies.forEach(e=>scene.remove(e.g));enemies=[];clearFire();hitDirty=true;Object.assign(P,{x:0,y:0,z:0,vx:0,vz:0,vy:0,yaw:0,pitch:0,hp:100,armor:0,crouch:false,rollT:0});
   syncUnlocks();WEAPONS.forEach((w,i)=>{w.ammo=w.magSize;w.cd=0;if(w.magObj){w.magObj.position.y=w.magY;w.magObj.rotation.x=0;w.magObj.visible=true}});reloadT=switchT=actionT=0;setWeapon(0,true);buildSlots();
   $('sScore').textContent=ar(0);$('sStreak').textContent=ar(0);setState('play');nextQuestion();refreshHud();lockPointer()}
 function endMission(win){clearTargets();if(document.pointerLockElement)document.exitPointerLock();const acc=Math.round(firstTry/Q.length*100),stars=!win?0:acc>=90?3:acc>=65?2:1;
@@ -1040,7 +1113,7 @@ function endMission(win){clearTargets();if(document.pointerLockElement)document.
   $('review').innerHTML=wrongList.length?'<b>كلمات للمراجعة:</b><br>'+wrongList.map(q=>'<div dir="rtl">• '+pair(q)+(q.ar?`<div dir="rtl" style="font-size:12px;color:#fde68a;padding-right:14px">${esc(q.ar)}</div>`:'')+'</div>').join(''):(win?'<span style="color:#a7f3d0">ممتاز! لا توجد أخطاء.</span>':'');
   // [جديد] لوحة أفضل النتائج (محفوظة على هذا الجهاز) + نتيجة الفريقين
   let h='';if(teamMode){const w=teamScore[0]===teamScore[1]?-1:teamScore[0]>teamScore[1]?0:1;$('rTitle').textContent=w<0?'🤝 تعادل بين الفريقين!':`🏆 الفائز: ${TEAMS[w].n}`;
-    h=`<div class="lbT">نتيجة الفريقين</div>`+TEAMS.map((t,i)=>`<div class="lbR${i===w?' me':''}"><span style="color:${t.c}">${t.n}</span><b>${ar(teamScore[i])}</b></div>`).join('')}
+    h=`<div class="lbT">نتيجة الفريقين</div>`+TEAMS.map((t,i)=>`<div class="lbR${i===w?' me':''}"><span style="color:${t.c}">${esc(t.n)}</span><b>${ar(teamScore[i])}</b></div>`).join('')}
   else if(win){const L=lb[mission]=lb[mission]||[],me={n:pname||'لاعب',s:score,st:stars};L.push(me);L.sort((a,b)=>b.s-a.s);L.length=Math.min(5,L.length);saveJ('mq3d_lb2',lb);
     h=`<div class="lbT">🏅 أفضل النتائج في هذه المهمة</div>`+L.map((e,i)=>`<div class="lbR${e===me?' me':''}"><span>${ar(i+1)}. ${esc(e.n)} <small>${'★'.repeat(e.st)}</small></span><b>${ar(e.s)}</b></div>`).join('')}
   $('lbBox').innerHTML=h;
@@ -1053,8 +1126,9 @@ function refreshHud(){const w=W();$('ammoN').innerHTML=`${ar(w.ammo)} <small>/ �
   [...$('slots').children].forEach((s,i)=>s.classList.toggle('cur',i===cur));if(IS_TOUCH)$('bSwitch').innerHTML='سلاح<br>'+ar(cur+1)}
 function setState(s){state=s;document.querySelectorAll('.padf').forEach(e=>e.classList.remove('padf'));if(gp.active&&s!=='play')setTimeout(()=>padFocus(s==='brief'?Math.max(0,padItems().indexOf($('bStart'))):0),30);['menu','map','pause','result','custom','brief'].forEach(id=>$(id).classList.toggle('on',id===s));$('hud').classList.toggle('on',s==='play'||s==='pause');$('touch').classList.toggle('on',s==='play');if(s==='map')buildMap();if(s!=='play'){inp.fire=false;inp.ads=false}}
 function buildDiff(){$('diffRow').innerHTML='<span class="clab">المستوى:</span>'+Object.keys(DIFFICULTY).map(k=>`<button class="chip${k===diff?' on':''}" data-d="${k}">${DIFFICULTY[k].name}</button>`).join('');$('diffRow').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{diff=b.dataset.d;saveJ('mq3d_diff',diff);buildDiff()})}
-function buildMode(){$('modeRow').innerHTML=`<span class="clab">اللعب:</span><button class="chip${teamMode?'':' on'}" data-t="0">فردي</button><button class="chip${teamMode?' on':''}" data-t="1">فريقان</button><input id="pname" maxlength="14" placeholder="اسم اللاعب" value="${esc(pname)}" autocomplete="off" spellcheck="false" style="${teamMode?'display:none':''}">`+(teamMode?'<span class="cnote">فريقان يتبادلان الدور بعد كل سؤال</span>':'');
+function buildMode(){$('modeRow').innerHTML=`<span class="clab">اللعب:</span><button class="chip${teamMode?'':' on'}" data-t="0">فردي</button><button class="chip${teamMode?' on':''}" data-t="1">فريقان</button><input id="pname" maxlength="14" placeholder="اسم اللاعب" value="${esc(pname)}" autocomplete="off" spellcheck="false" style="${teamMode?'display:none':''}">`+(teamMode?TEAMS.map((t,i)=>`<input class="tname" data-i="${i}" maxlength="16" placeholder="${TEAM_DEF[i]}" value="${esc(tnames[i]).replace(/"/g,'&quot;')}" autocomplete="off" spellcheck="false" style="border-color:${t.c};color:${t.c}">`).join('')+'<span class="cnote">اكتبوا اسم كل فريق • يتبادل الفريقان الدور بعد كل سؤال</span>':'');
   $('modeRow').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{teamMode=b.dataset.t==='1';saveJ('mq3d_team',teamMode);buildMode()});$('pname').oninput=e=>{pname=e.target.value.trim();saveJ('mq3d_name',pname)};
+  $('modeRow').querySelectorAll('.tname').forEach(inp=>inp.oninput=e=>{const i=+inp.dataset.i;tnames[i]=e.target.value.trim();TEAMS[i].n=tnames[i]||TEAM_DEF[i];saveJ('mq3d_tnames',tnames)});
   const done=MISSIONS.filter((m,i)=>!m.review&&best[i]).length,mv=Object.keys(mast).filter(k=>k[0]==='v').length;$('progRow').innerHTML=`<span>أنجزت ${ar(done)} من ${ar(NM)} مهام</span><div class="meter" style="width:110px;margin:0"><i style="width:${done/NM*100}%;background:#34d399"></i></div><span>• أتقنت ${ar(mv)} من ${ar(VOCAB.length)} كلمة</span><div class="meter" style="width:110px;margin:0"><i style="width:${mv/VOCAB.length*100}%;background:#22d3ee"></i></div>`}
 function buildMap(){buildDiff();buildMode();syncUnlocks();$('bankRow').innerHTML=`مجموع نقاطك: <b>${ar(bank)}</b> • الأسلحة المفتوحة: <b>${ar(WEAPONS.filter(w=>w.unlocked).length)}</b> من ${ar(WEAPONS.length)} <button class="chip" id="resetProg" style="min-height:30px;font-size:12px">تصفير التقدم</button>`;$('resetProg').onclick=()=>{if($('resetProg').dataset.ok){unl=[];bank=0;best={};seen={};mast={};missed={};saveProg();saveJ('mq3d_weap',unl);saveJ('mq3d_bank',0);saveJ('mq3d_u5_best2',best);buildMap()}else{$('resetProg').dataset.ok=1;$('resetProg').textContent='اضغط مرة أخرى للتأكيد'}};const nMiss=Object.keys(missed).length;$('nodes').innerHTML=MISSIONS.map((m,i)=>{if(m.review&&!nMiss)return '';const b=best[i];return `<div class="node" style="--nc:${m.color}" data-m="${i}"><div class="pin">${m.review?'🔁':ar(i+1)}</div><h3>${m.name}</h3><p><bdi dir="ltr">${m.en}</bdi></p><p>${m.review?ar(nMiss)+' أسئلة أخطأتَ فيها — أجب عنها صحيحًا لتخرج من القائمة':m.desc}</p><div class="best">${b?'✔ منجزة • '+'★'.repeat(b.stars)+'☆'.repeat(3-b.stars)+' • أفضل نتيجة: '+ar(b.score):'لم تُلعب بعد'}</div></div>`}).join('');
   document.querySelectorAll('.node').forEach(n=>n.onclick=()=>{audioInit();const m=+n.dataset.m;if(MISSIONS[m].review)startMission(m);else openBrief(m)})}
@@ -1139,8 +1213,9 @@ $('rRetry').onclick=()=>startMission(mission);$('rMap').onclick=()=>setState('ma
 
 /* ═══════════ [جديد] إضافات الحماس: الفِرق، الهدايا، القصاصات، الموسيقى، لوحة النتائج ═══════════ */
 let teamMode=!!loadJ('mq3d_team',false),turn=0,teamScore=[0,0],pname=loadJ('mq3d_name','')||'',lb=loadJ('mq3d_lb2',{});
-const TEAMS=[{n:'الفريق الأحمر',c:'#f87171'},{n:'الفريق الأزرق',c:'#60a5fa'}];
-function updateTeamBar(){$('teamRow').innerHTML=teamMode?TEAMS.map((t,i)=>`<div class="tm${i===turn?' on':''}" style="--tc:${t.c}">${i===turn?'▶ ':''}${t.n}: <b>${ar(teamScore[i])}</b></div>`).join(''):''}
+const TEAM_DEF=['الفريق الأحمر','الفريق الأزرق'];let tnames=loadJ('mq3d_tnames',['','']);
+const TEAMS=[{n:tnames[0]||TEAM_DEF[0],c:'#f87171'},{n:tnames[1]||TEAM_DEF[1],c:'#60a5fa'}];
+function updateTeamBar(){$('teamRow').innerHTML=teamMode?TEAMS.map((t,i)=>`<div class="tm${i===turn?' on':''}" style="--tc:${t.c}">${i===turn?'▶ ':''}${esc(t.n)}: <b>${ar(teamScore[i])}</b></div>`).join(''):''}
 // هدايا تظهر في الساحة كل فترة — يلتقطها اللاعب بالمشي فوقها
 let gifts=[],giftT=22;
 const GIFT_TYPES=[{i:'💣',c:'#374151',t:'قنبلتان',f:()=>addGrenades(2)},{i:'❤️',c:'#b91c1c',t:'صحة +٢٥',f:()=>heal(25)},{i:'🛡️',c:'#1d4ed8',t:'درع +٢٥',f:()=>addArmor(25)},{i:'🐌',c:'#4d7c0f',t:'تباطؤ الزومبي',f:()=>{slowT=REWARD_CFG.slowSecs}},{i:'🔋',c:'#a16207',t:'ذخيرة كاملة',f:()=>WEAPONS.forEach(w=>w.ammo=w.magSize)}];
