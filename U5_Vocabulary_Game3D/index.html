@@ -451,7 +451,11 @@ const SFX={
 function speak(t,lang='en-US'){try{if(!soundOn||!window.speechSynthesis||!t)return;const vs=speechSynthesis.getVoices(),isAr=/^ar/.test(lang);if(isAr&&vs.length&&!vs.some(v=>/^ar/i.test(v.lang)))return;
   const u=new SpeechSynthesisUtterance(t);u.lang=lang;u.rate=isAr?.95:.85;const v=vs.filter(v=>(isAr?/^ar/i:/^en/i).test(v.lang));const p=(!isAr&&v.find(v=>/Google US|Samantha|Aria|Jenny|Natural/i.test(v.name)))||v[0];if(p)u.voice=p;speechSynthesis.speak(u)}catch(e){}}
 // [جديد] تعليق صوتي: ينطق الإجابة الصحيحة بالإنجليزية ثم معناها بالعربية
-function sayAnswer(q){try{speechSynthesis.cancel()}catch(e){}const en=/[A-Za-z]/.test(q.exp[0])?q.exp[0].replace(/_/g,''):null,arT=q.ar||(/[\u0600-\u06FF]/.test(q.exp[1])?q.exp[1]:null);if(en)speak(en);if(arT)speak(arT.replace(/\//g,'،'),'ar-SA')}
+// [جديد] أثناء اللعب تُنطق الكلمات القصيرة فقط (٣ كلمات أو أقل) ولا تُقرأ الجمل، ويُقطع أي نطق سابق حتى لا يتداخل الصوت
+const shortTerm=t=>{if(!t)return false;const c=String(t).trim().replace(/[.!?؟]+$/,'');return c.length>0&&!/[.?!؛،,؟]/.test(c)&&c.split(/\s+/).length<=3};
+function sayWord(t,lang){try{speechSynthesis.cancel()}catch(e){}if(shortTerm(t))speak(t,lang)}
+function sayAnswer(q){try{speechSynthesis.cancel()}catch(e){}const en=/[A-Za-z]/.test(q.exp[0])?q.exp[0].replace(/_/g,''):null,arT=q.ar||(/[\u0600-\u06FF]/.test(q.exp[1])?q.exp[1]:null);
+  if(en&&!shortTerm(en))return;if(en)speak(en);if(arT&&!/[.?!؛،,؟]/.test(arT.trim().replace(/[.!?؟]+$/,''))&&arT.split(/[\s/]+/).length<=5)speak(arT.replace(/\//g,'،'),'ar-SA')}
 
 /* ═══════════ المشهد ═══════════ */
 const V3=THREE.Vector3;
@@ -1083,7 +1087,7 @@ function showQuestion(){const q=Q[qi],crate=q.crate;document.documentElement.sty
   $('qtext').innerHTML=q.html||`${q.pre}: <bdi class="term" dir="${q.termLtr?'ltr':'rtl'}">${esc(q.term)}</bdi>؟`;
   $('qhint').textContent=crate?'اقترب من الصندوق الصحيح واضغط E (أو أطلق عليه) لتحصل على مكافأة نادرة':'أطلق على لوحة الإجابة الصحيحة';
   if(IS_TOUCH&&crate)$('qhint').textContent='اقترب من الصندوق الصحيح واضغط «✋ اختيار» أو أطلق عليه';
-  qTime=D().qTime;spawnTargets(q,crate);if(q.boss){spawnEnemy('boss');toast('👑 ظهر الزعيم! أجب عن سؤاله لتهزمه','info',2400)}if(q.say)setTimeout(()=>speak(q.say),qi===0?300:1900)}
+  qTime=D().qTime;spawnTargets(q,crate);if(q.boss){spawnEnemy('boss');toast('👑 ظهر الزعيم! أجب عن سؤاله لتهزمه','info',2400)}if(q.say){const myQ=qi;setTimeout(()=>{if(qi===myQ&&state==='play')sayWord(q.say)},qi===0?300:1900)}}
 function nextQuestion(){qi++;if(qi>=Q.length){endMission(true);return}Q[qi].tries=0;Q[qi].crate=qi%3===2&&!Q[qi].boss;if(teamMode&&qi>0){turn=1-turn;toast(`🔁 الدور الآن: ${esc(TEAMS[turn].n)}`,'info',1800)}updateTeamBar();showQuestion()}
 function selectTarget(t,pt){if(t.done||advanceT>0||state!=='play')return;const q=Q[qi];t.done=true;const p=pt||new V3(t.x,t.aimY,t.z);
   if(t.opt.ok){streak++;if(q.tries===0)firstTry++;if(q.src){if(q.tries===0&&!q.retry){mast[q.src]=1;delete missed[q.src]}saveProg()} /* الإعادة داخل نفس المهمة لا تُخرج السؤال من قائمة المراجعة */ const pts=Math.round((q.tries===0?100:q.tries===1?50:20)*comboMult());addScore(pts);SFX.ok();
