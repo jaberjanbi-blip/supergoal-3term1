@@ -427,10 +427,15 @@ function missionWords(m){const M=MISSIONS[m];if(M.words)return VOCAB.slice(M.wor
 
 /* ═══════════ الصوت ═══════════ */
 let AC=null,soundOn=true,master=null;
-function audioInit(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.5;master.connect(AC.destination)}catch(e){}}
-function tone(f,d,type='sine',g=.2,to=null,delay=0){if(!AC||!soundOn)return;const t=AC.currentTime+delay,o=AC.createOscillator(),v=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v);v.connect(master);o.start(t);o.stop(t+d+.02)}
+function audioInit(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.5;master.connect(AC.destination);
+  /* [جديد] إيقاظ الصوت: بعض الأجهزة توقف الصوت بعد النطق أو الإطلاق (suspended/interrupted) فنعيد تشغيله تلقائيًا */
+  ['pointerdown','mousedown','touchstart','keydown'].forEach(ev=>addEventListener(ev,wakeAudio,{capture:true,passive:true}));setInterval(wakeAudio,800)}catch(e){}}
+function wakeAudio(){try{if(AC&&AC.state!=='running'&&AC.state!=='closed')AC.resume()}catch(e){}}
+function tone(f,d,type='sine',g=.2,to=null,delay=0){if(!AC||!soundOn)return;try{toneX(f,d,type,g,to,delay)}catch(e){}}
+function toneX(f,d,type,g,to,delay){const t=AC.currentTime+delay,o=AC.createOscillator(),v=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v);v.connect(master);o.start(t);o.stop(t+d+.02)}
 let noiseBuf=null;
-function noise(d,freq,g=.4,type='lowpass',delay=0){if(!AC||!soundOn)return;if(!noiseBuf){noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const a=noiseBuf.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
+function noise(d,freq,g=.4,type='lowpass',delay=0){if(!AC||!soundOn)return;try{noiseX(d,freq,g,type,delay)}catch(e){}}
+function noiseX(d,freq,g,type,delay){if(!noiseBuf){noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const a=noiseBuf.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
   const t=AC.currentTime+delay,s=AC.createBufferSource(),f=AC.createBiquadFilter(),v=AC.createGain();s.buffer=noiseBuf;f.type=type;f.frequency.setValueAtTime(freq,t);f.frequency.exponentialRampToValueAtTime(Math.max(80,freq*.2),t+d);v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f);f.connect(v);v.connect(master);s.start(t,Math.random()*.5,d+.05)}
 const SFX={
  shot:[()=>{noise(.16,2600,.5);tone(170,.1,'square',.16,60)},()=>{noise(.38,1500,.75);tone(95,.25,'sawtooth',.25,40)},()=>{noise(.5,3400,.8);tone(120,.35,'square',.25,35)},()=>{noise(.07,900,.22);tone(320,.05,'triangle',.07,150)},()=>{noise(.09,3200,.4);tone(260,.06,'square',.14,90)},()=>{tone(1800,.28,'sine',.16,420);tone(900,.3,'triangle',.1,2400);noise(.2,6000,.12,'highpass')},()=>{noise(.6,1600,.7);tone(220,.45,'sawtooth',.16,70)}],
@@ -441,7 +446,7 @@ const SFX={
  laser:()=>tone(1100,.16,'sawtooth',.09,240), hurt:()=>{tone(140,.18,'square',.2,70)}, unlock:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.18,'triangle',.25,null,i*.09))},
  jump:()=>tone(240,.1,'sine',.08,380), gate:()=>{tone(220,.7,'sine',.22,1320);tone(330,.7,'triangle',.14,1760);noise(.6,3000,.2,'highpass')}, brk:()=>{noise(.32,520,.55);tone(95,.25,'square',.18,42)}, combo:n=>{tone(440+n*90,.1,'square',.14);tone(660+n*90,.16,'square',.14,null,.09)}, reward:t=>{const f=t==='rare'?[784,988,1175,1568]:t==='big'?[659,880,1047]:[880,1175];f.forEach((x,i)=>tone(x,.16,'triangle',.2,null,.25+i*.08))}, roll:()=>noise(.3,700,.22), sw:()=>{noise(.06,1800,.15)}, win:()=>{[523,659,784,1047,1319].forEach((f,i)=>tone(f,.3,'triangle',.25,null,i*.12))}};
 function speak(t,lang='en-US'){try{if(!soundOn||!window.speechSynthesis||!t)return;const vs=speechSynthesis.getVoices(),isAr=/^ar/.test(lang);if(isAr&&vs.length&&!vs.some(v=>/^ar/i.test(v.lang)))return;
-  const u=new SpeechSynthesisUtterance(t);u.lang=lang;u.rate=isAr?.95:.85;const v=vs.filter(v=>(isAr?/^ar/i:/^en/i).test(v.lang));const p=(!isAr&&v.find(v=>/Google US|Samantha|Aria|Jenny|Natural/i.test(v.name)))||v[0];if(p)u.voice=p;speechSynthesis.speak(u)}catch(e){}}
+  const u=new SpeechSynthesisUtterance(t);u.lang=lang;u.rate=isAr?.95:.85;const v=vs.filter(v=>(isAr?/^ar/i:/^en/i).test(v.lang));const p=(!isAr&&v.find(v=>/Google US|Samantha|Aria|Jenny|Natural/i.test(v.name)))||v[0];if(p)u.voice=p;u.onend=u.onerror=wakeAudio;speechSynthesis.speak(u);setTimeout(wakeAudio,300)}catch(e){}}
 // [جديد] تعليق صوتي: ينطق الإجابة الصحيحة بالإنجليزية ثم معناها بالعربية
 // [جديد] أثناء اللعب تُنطق الكلمات القصيرة فقط (٣ كلمات أو أقل) ولا تُقرأ الجمل، ويُقطع أي نطق سابق حتى لا يتداخل الصوت
 const shortTerm=t=>{if(!t)return false;const c=String(t).trim().replace(/[.!?؟]+$/,'');return c.length>0&&!/[.?!؛،,؟]/.test(c)&&c.split(/\s+/).length<=3};
