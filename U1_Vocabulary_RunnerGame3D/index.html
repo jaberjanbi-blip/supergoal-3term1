@@ -140,6 +140,7 @@ html.noarr #ctrls{display:none}
 .opt[data-v=normal].sel{border-color:#3b82f6;background:rgba(59,130,246,.22)}
 .opt[data-v=medium].sel{border-color:#f97316;background:rgba(249,115,22,.2)}
 .opt[data-v=hard].sel{border-color:#ef4444;background:rgba(239,68,68,.2)}
+.grow td{background:rgba(34,211,238,.18);color:#a5f3fc;font-weight:900;text-align:right}
 .lvdesc{margin-top:8px;font-size:14px;color:#e0e7ff;background:rgba(0,0,0,.22);border-inline-start:4px solid #3b82f6;border-radius:10px;padding:6px 10px}
 #cd{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:6;font-weight:900;font-size:clamp(90px,22vw,200px);color:#fff;text-shadow:0 6px 0 #9a3412,0 0 40px rgba(253,224,71,.85);opacity:0}
 #cd.go{animation:cdpop .9s ease-out forwards}
@@ -245,6 +246,7 @@ td.en{text-align:left;font-weight:800}
   <div class="sect"><h3>🎚️ اختر المستوى</h3><div class="opts lv" data-set="level">
     <button class="opt" data-v="practice">🟣 تدريب<small id="lvb_practice"></small></button><button class="opt" data-v="easy">🟢 سهل<small id="lvb_easy"></small></button><button class="opt" data-v="normal">🔵 عادي<small id="lvb_normal"></small></button><button class="opt" data-v="medium">🟠 متوسط<small id="lvb_medium"></small></button><button class="opt" data-v="hard">🔴 صعب<small id="lvb_hard"></small></button></div>
     <div class="lvdesc" id="lvDesc"></div></div>
+  <div class="sect" id="grpSect"><h3>📚 اختر مجموعة الكلمات</h3><div class="opts grp" id="grpOpts" data-set="grp"></div><div class="lvdesc" id="grpDesc" style="border-inline-start-color:#22d3ee"></div></div>
   <div class="big"><button class="btn" id="bStart">ابدأ الجري ▶</button><button class="btn alt" id="bShop">🛍️ المتجر</button><button class="btn alt" id="bWords">📖 قائمة الكلمات</button><button class="btn alt" id="bFs2">⛶ ملء الشاشة</button><button class="btn alt" id="bArrows">👆 التحكم بالسحب (الأسهم مخفية)</button><button class="btn alt" id="bLand" style="display:none">🔄 الشاشة: بالعرض دائماً</button></div>
   <div class="sect"><h3>اختر عدّاءك <span class="wal">🪙 <span id="walletTxt">٠</span></span></h3><div class="runners" id="runners"></div></div>
   <div class="sect"><h3>نوع السؤال</h3><div class="opts" data-set="mode">
@@ -291,7 +293,7 @@ td.en{text-align:left;font-weight:800}
 <!-- ── Victory ── -->
 <div class="screen" id="sWin"><div class="panel" style="max-width:560px">
   <h1 style="font-size:40px">🏆 أحسنت!</h1>
-  <div class="sub" style="font-size:20px">أتقنت كل كلمات الوحدة الأولى</div>
+  <div class="sub" style="font-size:20px" id="winSub">أتقنت كل كلمات الوحدة الأولى</div>
   <div class="res" id="winRes"></div>
   <div class="big"><button class="btn" id="bCont">واصل الجري ▶</button><button class="btn alt" id="bWinEnd">إنهاء</button></div>
 </div></div>
@@ -318,12 +320,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 </script>
 <script>
 {
+const UNIT={"no": 1, "ar": "الوحدة الأولى", "en": "Unit 1 · Lifestyles", "words": [{"w": "Download", "ar": "يحمل", "t": "Verb", "full": "يحمل (تنزيل)"}, {"w": "Hate", "ar": "يكره", "t": "Verb"}, {"w": "Overdo", "ar": "يبالغ في العمل", "t": "Verb"}, {"w": "Solve", "ar": "يحل", "t": "Verb"}, {"w": "Enjoy", "ar": "يستمتع", "t": "Verb"}, {"w": "Work out", "ar": "يتمرن", "t": "Verb"}, {"w": "Addict", "ar": "مدمن", "t": "Noun"}, {"w": "Fitness", "ar": "لياقة", "t": "Noun"}, {"w": "Lifestyle", "ar": "نمط حياة", "t": "Noun"}, {"w": "Thumb", "ar": "إبهام", "t": "Noun"}, {"w": "Fanatic", "ar": "متعصب", "t": "Noun"}, {"w": "Herbal tea", "ar": "شاي بالأعشاب", "t": "Noun"}, {"w": "Puzzle", "ar": "أحجية", "t": "Noun"}, {"w": "Vegetarian", "ar": "نباتي", "t": "Noun"}, {"w": "Challenging", "ar": "مثير للتحدي / صعب", "t": "Adjective"}, {"w": "Proud", "ar": "فخور", "t": "Adjective"}, {"w": "Physical", "ar": "جسدي", "t": "Adjective"}, {"w": "Access the Internet", "ar": "دخول الإنترنت", "t": "Phrase"}, {"w": "Chat online", "ar": "يدردش أونلاين", "t": "Phrase"}, {"w": "Get a haircut", "ar": "يحصل على قصة شعر", "t": "Phrase"}, {"w": "Spend money/time", "ar": "ينفق مال/يقضي وقت", "t": "Phrase"}, {"w": "Exercise freak", "ar": "مجنون رياضة", "t": "Real Talk", "full": "مجنون رياضة / شخص مهووس بالتمرين"}, {"w": "Turn (someone) off", "ar": "لا يُثير الاهتمام", "t": "Real Talk", "full": "لا يُثير الاهتمام / يُنفّر الشخص من شيء"}, {"w": "Anyway", "ar": "على كل حال", "t": "Real Talk", "full": "على كل حال (لتغيير الموضوع أو الانتقال لنقطة جديدة)"}, {"w": "You see", "ar": "كما ترى / انظر", "t": "Real Talk", "full": "كما ترى / انظر (لتقديم توضيح أو تفسير)"}], "noPair": [["Addict", "Fanatic"], ["Challenging", "Physical"], ["Exercise freak", "Fanatic"], ["Exercise freak", "Addict"], ["Exercise freak", "Turn (someone) off"]]};
 'use strict';
 /* ═══════════════════════════════════════════════════════════
    سبّاق الكلمات 3D — الإعدادات (كل القيم القابلة للتعديل هنا)
    ═══════════════════════════════════════════════════════════ */
 const CREDIT='تصميم وإعداد المعلم جابر — Teacher Jaber';
-const STORE='wordDash3D_U1_';            // مفتاح الحفظ في المتصفح
+const STORE='wordDash3D_U'+UNIT.no+'_';            // مفتاح الحفظ في المتصفح
 const CFG={
   lives:3,                               // عدد القلوب
   speeds:{slow:[11,17],normal:[14,22],fast:[17,27]}, // [سرعة البداية, أقصى سرعة]
@@ -365,32 +368,16 @@ const LEVELS={
 };
 const LEVEL_IDS=['practice','easy','normal','medium','hard'];
 
-/* ═══════════ كلمات الوحدة الأولى — Lifestyles (من صفحة المفردات) ═══════════ */
-const VOCAB=[
-  {w:'Download',ar:'يحمل (تنزيل)',t:'Verb'},
-  {w:'Hate',ar:'يكره',t:'Verb'},
-  {w:'Overdo',ar:'يبالغ في العمل',t:'Verb'},
-  {w:'Solve',ar:'يحل',t:'Verb'},
-  {w:'Enjoy',ar:'يستمتع',t:'Verb'},
-  {w:'Work out',ar:'يتمرن',t:'Verb'},
-  {w:'Addict',ar:'مدمن',t:'Noun'},
-  {w:'Fitness',ar:'لياقة',t:'Noun'},
-  {w:'Lifestyle',ar:'نمط حياة',t:'Noun'},
-  {w:'Thumb',ar:'إبهام',t:'Noun'},
-  {w:'Fanatic',ar:'متعصب',t:'Noun'},
-  {w:'Herbal tea',ar:'شاي بالأعشاب',t:'Noun'},
-  {w:'Puzzle',ar:'أحجية',t:'Noun'},
-  {w:'Vegetarian',ar:'نباتي',t:'Noun'},
-  {w:'Challenging',ar:'مثير للتحدي / صعب',t:'Adjective'},
-  {w:'Proud',ar:'فخور',t:'Adjective'},
-  {w:'Physical',ar:'جسدي',t:'Adjective'},
-  {w:'Access the Internet',ar:'دخول الإنترنت',t:'Phrase'},
-  {w:'Chat online',ar:'يدردش أونلاين',t:'Phrase'},
-  {w:'Get a haircut',ar:'يحصل على قصة شعر',t:'Phrase'},
-  {w:'Spend money/time',ar:'ينفق مال/يقضي وقت',t:'Phrase'}
-];
-const TYPE_AR={Verb:'فعل',Noun:'اسم',Adjective:'صفة',Phrase:'عبارة'};
-const NO_PAIR=[['Addict','Fanatic'],['Challenging','Physical']];
+/* ═══════════ كلمات الوحدة (من صفحة المفردات) ═══════════ */
+const ALL=UNIT.words;
+const TYPE_AR={Verb:'فعل',Noun:'اسم',Adjective:'صفة',Adverb:'ظرف',Phrase:'عبارة',Expression:'تعبير',Idiom:'تعبير',
+  'Real Talk':'تعبير شائع',Reassure:'تعبير',Partitive:'كمية',Pronoun:'ضمير',Sequence:'ترتيب',Preposition:'حرف جر',Feature:'اسم'};
+const TC=t=>({Feature:'Noun',Expression:'Phrase',Idiom:'Phrase','Real Talk':'Phrase',Reassure:'Phrase',Partitive:'Other',Pronoun:'Other',Sequence:'Other',Preposition:'Other'}[t]||t);
+const NO_PAIR=UNIT.noPair||[];
+/* مجموعات الكلمات: الوحدات الكبيرة تنقسم لمجموعات (حوالي ٢٠ كلمة) */
+const GROUPS=(()=>{const n=ALL.length,k=n<=25?1:Math.ceil(n/20),g=[];let s=0;for(let q=0;q<k;q++){const e=Math.round(n*(q+1)/k);g.push([s,e]);s=e}return g})();
+let VOCAB=ALL;
+const grpWords=id=>{if(GROUPS.length<2||id==='all')return ALL;const g=GROUPS[(+id||1)-1]||GROUPS[0];return ALL.slice(g[0],g[1])};
 
 /* العدّاؤون — شخصيات أصلية */
 const RUNNERS=[
@@ -457,9 +444,12 @@ function speak(text){if(muted||!('speechSynthesis' in window))return;try{speechS
 
 /* ═══════════ الإعدادات المختارة ═══════════ */
 function autoGfx(){try{const touch=('ontouchstart' in window)||(typeof navigator!=='undefined'&&navigator.maxTouchPoints>0);const cores=(typeof navigator!=='undefined'&&navigator.hardwareConcurrency)||4;return touch&&cores<=4?'low':'mid'}catch(e){return 'mid'}}
-const settings={mode:lsGet('mode','ar'),level:LEVELS[lsGet('level','normal')]?lsGet('level','normal'):'normal',runner:lsGet('runner','sahm'),arrows:lsGet('arrows',false),land:lsGet('land','on'),hat:lsGet('hat','none'),color:lsGet('color','base'),gfx:lsGet('gfx',autoGfx())};
+const settings={mode:lsGet('mode','ar'),level:LEVELS[lsGet('level','normal')]?lsGet('level','normal'):'normal',runner:lsGet('runner','sahm'),arrows:lsGet('arrows',false),land:lsGet('land','on'),hat:lsGet('hat','none'),color:lsGet('color','base'),gfx:lsGet('gfx',autoGfx()),grp:String(lsGet('grp','1'))};
+if(!(settings.grp==='all'||(+settings.grp>=1&&+settings.grp<=GROUPS.length)))settings.grp='1';
 const LV=()=>LEVELS[settings.level]||LEVELS.normal;
-const bestKey=()=>'best_'+settings.level;
+const bestKeyFor=lv=>'best_'+lv+(GROUPS.length>1?'_g'+settings.grp:'');
+const bestKey=()=>bestKeyFor(settings.level);
+const grpName=()=>GROUPS.length<2?'':settings.grp==='all'?'كل الكلمات':'المجموعة '+ar(settings.grp);
 const runnerOf=()=>RUNNERS.find(r=>r.id===settings.runner)||RUNNERS[0];
 
 /* ═══════════ المشهد ثلاثي الأبعاد ═══════════ */
@@ -714,7 +704,11 @@ function drawGateFace(o,state){const g=o.c.getContext('2d'),w=o.c.width,h=o.c.he
   const bg=state==='ok'?'#065f46':state==='bad'?'#7f1d1d':'#0f172a',bd=state==='ok'?'#34d399':state==='bad'?'#f87171':'#22d3ee';
   g.fillStyle=bg;g.fillRect(0,0,w,h);g.lineWidth=16;g.strokeStyle=bd;g.strokeRect(8,8,w-16,h-16);
   const en=!hasAr(o.text);g.direction=en?'ltr':'rtl';g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';
-  fitFont(g,o.text,w*.88,en?116:104,en?"'Segoe UI',Arial,sans-serif":"'Cairo',Tahoma,sans-serif");g.fillText(o.text,w/2,h/2+4);
+  const fam=en?"'Segoe UI',Arial,sans-serif":"'Cairo',Tahoma,sans-serif";const fs=fitFont(g,o.text,w*.88,en?116:104,fam);
+  if(fs<70&&o.text.indexOf(' ')>0){const sp=[...o.text.matchAll(/ /g)].map(m=>m.index),mid=o.text.length/2,k=sp.reduce((a,b)=>Math.abs(b-mid)<Math.abs(a-mid)?b:a);
+    const l1=o.text.slice(0,k),l2=o.text.slice(k+1);let f2=en?92:84;do{g.font=`900 ${f2}px ${fam}`;if(Math.max(g.measureText(l1).width,g.measureText(l2).width)<=w*.9)break;f2-=2}while(f2>16);
+    if(f2>fs){g.fillText(l1,w/2,h/2+4-f2*.55);g.fillText(l2,w/2,h/2+4+f2*.55)}else{fitFont(g,o.text,w*.88,en?116:104,fam);g.fillText(o.text,w/2,h/2+4)}}
+  else g.fillText(o.text,w/2,h/2+4);
   o.t.needsUpdate=true;o.glow.material.color.set(bd)}
 
 /* ── جسيمات ── */
@@ -731,6 +725,7 @@ let game={on:false,paused:false,over:false,t:0,dist:0};
 let objs=[];
 
 function newGame(){
+  VOCAB=grpWords(settings.grp);
   const L=LV();const sp=[L.v0,L.vmax];
   clearObjs();
   game={on:true,paused:false,over:false,overT:0,dist:0,t:0,v0:sp[0],vmax:sp[1],sf:1,lives:L.lives,maxLives:L.lives,L,cd:3,cdShown:4,score:0,coins:0,correct:0,wrong:0,streak:0,best:0,
@@ -751,8 +746,8 @@ function refillQueue(){const un=VOCAB.map((v,i)=>i).filter(i=>!game.mastered.has
 function nextWord(){if(game.queue.length<3)refillQueue();let i=game.queue.shift();if(game.lastW===i&&game.queue.length){game.queue.push(i);i=game.queue.shift()}game.lastW=i;return i}
 const isNoPair=(a,b)=>NO_PAIR.some(p=>(p[0]===a&&p[1]===b)||(p[1]===a&&p[0]===b));
 function pickOptions(i){const v=VOCAB[i];
-  const pool=VOCAB.map((o,k)=>k).filter(k=>k!==i&&VOCAB[k].ar!==v.ar&&!isNoPair(v.w,VOCAB[k].w));
-  const same=shuffle(pool.filter(k=>VOCAB[k].t===v.t)),other=shuffle(pool.filter(k=>VOCAB[k].t!==v.t));
+  const pool=VOCAB.map((o,k)=>k).filter(k=>k!==i&&VOCAB[k].ar!==v.ar&&!isNoPair(v.w,VOCAB[k].w));const tc=TC(v.t);
+  const same=shuffle(pool.filter(k=>TC(VOCAB[k].t)===tc)),other=shuffle(pool.filter(k=>TC(VOCAB[k].t)!==tc));
   const picks=[];if(same.length&&Math.random()<.65)picks.push(same.shift());
   let guard=0;while(picks.length<2&&guard++<50){const src=(Math.random()<.5&&same.length)?same:(other.length?other:same);if(!src.length)break;const k=src.shift();if(picks.some(q=>isNoPair(VOCAB[q].w,VOCAB[k].w)))continue;picks.push(k)}
   return shuffle([i,...picks])}
@@ -1005,13 +1000,13 @@ let toastT=0;function toast(msg,cls,ms){const t=$('toast');t.textContent=msg;t.c
 const quick=(msg,cls,ms)=>toast(msg,cls+' mini',ms);
 function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));const sc=document.getElementById(id);if(sc)sc.scrollTop=0}
 setTimeout(()=>{const sc=document.getElementById('sStart');if(sc)sc.scrollTop=0},300);
-function pause(kind){if(!game.on||game.over)return;game.paused=true;musicStop();fpsReset();if(kind==='win'){$('winRes').innerHTML=resHTML();showScreen('sWin')}else showScreen('sPause')}
+function pause(kind){if(!game.on||game.over)return;game.paused=true;musicStop();fpsReset();if(kind==='win'){$('winRes').innerHTML=resHTML();$('winSub').textContent=VOCAB===ALL?'أتقنت كل كلمات '+UNIT.ar:'أتقنت كل كلمات '+grpName()+' من '+UNIT.ar;showScreen('sWin')}else showScreen('sPause')}
 function resume(){if(!game.on)return;game.paused=false;showScreen(null);last=performance.now();if(musicOn&&!(game.cd>0))musicStart()}
 function resHTML(){const tot=game.correct+game.wrong;const acc=tot?Math.round(game.correct/tot*100):0;
   return `<div><b>${ar(game.score)}</b><span>النقاط</span></div><div><b>${ar(game.correct)}</b><span>إجابات صحيحة</span></div><div><b>${ar(game.wrong)}</b><span>أخطاء</span></div><div><b>${ar(acc)}٪</b><span>الدقة</span></div><div><b>${ar(game.coins)}</b><span>العملات</span></div><div><b>${ar(game.best)}</b><span>أطول سلسلة</span></div>`}
 function endGame(){if(game.over)return;game.over=true;bankCoins();game.overT=0;SFX.over();musicStop();hideWarn();$('hud').classList.remove('on')}
 function showOver(){const best=lsGet(bestKey(),0);const nb=game.score>best;if(nb)lsSet(bestKey(),game.score);
-  $('overTitle').textContent=game.won?'🏆 أتقنت الوحدة كاملة!':'انتهى الجري';
+  $('overTitle').textContent=game.won?(VOCAB===ALL?'🏆 أتقنت الوحدة كاملة!':'🏆 أتقنت '+grpName()+'!'):'انتهى الجري';
   $('overRes').innerHTML=resHTML()+`<div><b>${ar(game.mastered.size)}/${ar(VOCAB.length)}</b><span>كلمات أتقنتها</span></div><div><b>${ar(Math.max(best,game.score))}</b><span>أفضل نتيجة (${LV().icon} ${LV().name})</span></div>`;
   $('newBest').style.display=nb&&game.score>0?'':'none';
   $('bankTxt').innerHTML=game.coins?`🪙 +${ar(game.coins)} أُضيفت لمحفظتك (صار عندك ${ar(wallet())}) — اصرفها في 🛍️ المتجر`:'';
@@ -1021,16 +1016,19 @@ function showOver(){const best=lsGet(bestKey(),0);const nb=game.score>best;if(nb
 function toMenu(){hideWarn();if(game&&game.on)bankCoins();game.on=false;game.over=false;game.paused=false;clearObjs();musicStop();$('hud').classList.remove('on');updLevelInfo();buildRunnerRow();showScreen('sStart');updRot();try{speechSynthesis.cancel()}catch(e){}}
 function toggleMute(){muted=!muted;lsSet('muted',muted);$('bMute').textContent=muted?'🔇':'🔊';if(master)master.gain.value=muted?0:1;if(muted)try{speechSynthesis.cancel()}catch(e){}}
 function toggleMusic(){musicOn=!musicOn;lsSet('music',musicOn);$('bMusic').classList.toggle('off',!musicOn);audio();if(musicGain)musicGain.gain.value=musicOn?.22:0;if(musicOn&&game.on&&!game.paused)musicStart();else musicStop()}
-function bindSay(root){root.querySelectorAll('.say').forEach(b=>b.addEventListener('click',()=>{audio();const m=muted;muted=false;speak(VOCAB[+b.dataset.w].w);muted=m}))}
+function bindSay(root){root.querySelectorAll('.say').forEach(b=>b.addEventListener('click',()=>{audio();const m=muted;muted=false;speak((root.id==='wordsBody'?ALL:VOCAB)[+b.dataset.w].w);muted=m}))}
 
+function buildGroups(){const sec=$('grpSect');if(GROUPS.length<2){sec.style.display='none';return}
+  $('grpOpts').innerHTML=GROUPS.map((g,q)=>`<button class="opt" data-v="${q+1}">📘 المجموعة ${ar(q+1)}<small>الكلمات ${ar(g[0]+1)}–${ar(g[1])}</small></button>`).join('')+`<button class="opt" data-v="all">📚 كل الكلمات<small>${ar(ALL.length)} كلمة</small></button>`}
+function updGrpInfo(){const d=$('grpDesc');if(!d||GROUPS.length<2)return;const W=grpWords(settings.grp);d.textContent=grpName()+': '+W.slice(0,6).map(v=>v.w).join('، ')+(W.length>6?' …':'')}
 function buildStart(){
-  buildRunnerRow();
+  buildGroups();buildRunnerRow();
   $('shopTabs').querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{shopTab=b.dataset.tab;renderShop()}));
   document.querySelectorAll('.opts[data-set]').forEach(g=>g.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{settings[g.dataset.set]=b.dataset.v;lsSet(g.dataset.set,b.dataset.v);markSel();if(g.dataset.set==='gfx')applyGfx()})));
-  $('wordsBody').innerHTML=VOCAB.map((v,i)=>`<tr><td class="en">${esc(v.w)}</td><td>${esc(v.ar)}</td><td style="color:#c7d2fe">${TYPE_AR[v.t]}</td><td><button class="say" data-w="${i}">🔊</button></td></tr>`).join('');
+  $('wordsBody').innerHTML=ALL.map((v,i)=>(GROUPS.length>1&&GROUPS.some(g=>g[0]===i)?`<tr class="grow"><td colspan="4">📘 المجموعة ${ar(GROUPS.findIndex(g=>g[0]===i)+1)}</td></tr>`:'')+`<tr><td class="en">${esc(v.w)}</td><td>${esc(v.full||v.ar)}</td><td style="color:#c7d2fe">${TYPE_AR[v.t]}</td><td><button class="say" data-w="${i}">🔊</button></td></tr>`).join('');
   bindSay($('wordsBody'));$('bMute').textContent=muted?'🔇':'🔊';$('bMusic').classList.toggle('off',!musicOn);markSel()}
 function updLevelInfo(){const L=LV();$('bestTxt').textContent=ar(lsGet(bestKey(),0))+' ('+L.name+')';const dsc=$('lvDesc');if(dsc){dsc.textContent=L.icon+' '+L.desc;dsc.style.borderColor=L.col}
-  LEVEL_IDS.forEach(id=>{const b=$('lvb_'+id);if(b)b.textContent='أفضل: '+ar(lsGet('best_'+id,0))})}
+  LEVEL_IDS.forEach(id=>{const b=$('lvb_'+id);if(b)b.textContent='أفضل: '+ar(lsGet(bestKeyFor(id),0))});updGrpInfo()}
 function markSel(){updLevelInfo();document.querySelectorAll('.runner').forEach(b=>b.classList.toggle('sel',b.dataset.id===settings.runner));
   document.querySelectorAll('.opts[data-set]').forEach(g=>g.querySelectorAll('.opt').forEach(b=>b.classList.toggle('sel',settings[g.dataset.set]===b.dataset.v)))}
 function start(){audio();game.dist=0;newGame();last=performance.now()}
