@@ -190,6 +190,27 @@ button.opt:disabled{cursor:default;color:var(--ink)}button.opt:active:disabled{t
 .port .ul{left:auto;right:40px;top:1130px;width:340px;height:88px;line-height:66px}
 .port #bar.cut,.port #pick.cut{left:40px;width:1000px}
 .port .step.lgs{font-size:42px}.port .mean{font-size:38px;line-height:58px}
+
+/* mixed test in ranges and kinds */
+.say.short{height:290px;padding-top:20px}.say.short .eng{margin-top:8px}.tail.up{top:250px}
+.chip.rg{height:106px;font:400 42px/86px Lalezar,LalezarL,Alexandria,sans-serif;padding:0;border-radius:26px;white-space:nowrap}.chip.rg small{font:700 22px/30px Alexandria,sans-serif;margin-top:4px}.chip.rg:has(small){font:700 42px/50px Lexend,sans-serif}
+.num .kd{color:var(--blue)}.fx{text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:.12em;text-underline-offset:.12em;text-decoration-skip-ink:none}.ab{text-decoration:underline;text-decoration-color:var(--blue);text-decoration-thickness:.1em;text-underline-offset:.14em}
+.sheet.one .q{height:120px;margin-top:6px}.sheet.one .opt{height:80px;line-height:60px}.sheet.one button.opt{line-height:60px;box-shadow:0 5px 0 var(--ink)}.sheet.one .opt em{top:3px;width:58px;height:58px;font-size:32px;line-height:46px}.sheet.one .mk{bottom:8px;line-height:56px}
+.port .chip.rg{width:auto;font-size:36px}.port .chip.rg:has(small){font-size:38px}.port .chip.rg small{font-size:19px}.port .say.short{top:250px;height:360px}.port .num{font-size:30px}
+.port .sheet.one .q{height:130px}.port .sheet.one .opt{height:88px;line-height:68px}
+
+/* mixed test: kinds, long test, its result */
+.main.sm{font-size:46px}
+.side.redo{left:660px;width:590px;background:var(--orange);font-size:50px}
+.side.fin{left:660px;width:240px;font-size:44px}.side.fin small{font-size:24px}
+.pts.sp{left:920px;width:330px;font-size:42px;line-height:58px;padding-top:4px}.pts.sp small{display:block;font:700 38px/46px Lexend,sans-serif;color:var(--blue)}
+.pgb{position:absolute;left:0;right:0;top:0;height:16px;border-radius:20px 20px 0 0;overflow:hidden;background:#D5DCEF}.pgb i{display:block;height:16px;background:var(--blue)}
+.qn{left:auto;top:728px;height:112px;font:400 44px/52px Lalezar,LalezarL,Alexandria,sans-serif}.qn small{display:block;font:700 26px/36px Alexandria,Lexend,sans-serif}
+.score .pc{font-size:170px}.score.wide{width:1220px}
+.sum.tl{top:578px}.sum.tl b{font-size:32px;line-height:42px}.sum.tl .mo{background:none;border-color:transparent}
+.port .qn{left:auto;top:918px}.port .side.redo{left:460px;width:580px;bottom:200px}.port .side.fin{left:460px;width:210px;bottom:auto;top:1090px}.port .pts.sp{left:690px;width:350px}.port .score.wide{left:40px;width:1000px}
+.port .sum.tl{top:1230px}
+.port .main.sm{font-size:39px}
 </style></head>
 <body>
 <div id="fit"><div id="stage">
@@ -202,6 +223,7 @@ button.opt:disabled{cursor:default;color:var(--ink)}button.opt:active:disabled{t
 // n = number of the mistake's clips (r<n>a, m, x, y): it never changes when mistakes move. a = first mistake, b = the funnier one after an incomplete explanation.
 // mark = the wrong sentence with [the mistake] underlined, [] = a word is missing there (from marks.js)
 // test = question of his final exam and of the mixed test, quiz = second question, for the mixed test only (ok = right option, bad = his wrong answer)
+// more = the other questions of the mixed test, from bank.txt; k = kind (KIND in app.js). Question j of rule n is saved under n*100+j, so new ones go at the end of a rule
 // ask = how many of the stage's rules come in the whole lesson's exam (20 in all). A stage alone asks all its rules.
 const ROUND = {
   id: 'central-t1-units',
@@ -213,32 +235,88 @@ const ROUND = {
       a: { wrong: "My mother always say I am the best!", mark: "My mother always [say] I am the best!", right: "My mother always *says* I am the best.", line: "وأمي ما تغلط!", mean: "أمي دايمًا تقول إني الأفضل.", why: "【My mother】 مفرد 【(she)】، فنضيف 【s】 للفعل." },
       b: { wrong: "All my friends loves my English!", mark: "All my friends [loves] my English!", right: "All my friends *love* my English.", line: "آها، فهمت! يعني 【s】 مع الكل!", mean: "كل أصدقائي يحبون إنجليزيتي.", why: "【friends】 جمع 【(they)】، فيبقى الفعل بدون 【s】." },
       test: { q: "Khalid ___ football every weekend.", o: ["plays", "play", "playing", "to play"], ok: 0, bad: 1, why: "【Khalid】 مفرد 【(he)】، فنضيف 【s】 للفعل." },
-      quiz: { q: "My brother ___ fish. He hates it.", o: ["don't like", "doesn't like", "doesn't likes", "not like"], ok: 1, bad: 0, why: "【My brother】 مفرد: 【doesn't】 والفعل بدون 【s】." } },
+      quiz: { q: "My brother ___ fish. He hates it.", o: ["don't like", "doesn't like", "doesn't likes", "not like"], ok: 1, bad: 0, why: "【My brother】 مفرد: 【doesn't】 والفعل بدون 【s】." },
+      more: [
+        { k: "c", q: "My father ___ to work by car every morning.", o: ["is drive", "drive", "driving", "drives"], ok: 3, why: "【My father】 مفرد 【(he)】، فنضيف 【s】 للفعل." },
+        { k: "c", q: "Water ___ at 100 degrees.", o: ["boil", "are boil", "boiling", "boils"], ok: 3, why: "حقيقة ثابتة، و【Water】 مفرد: 【boils】." },
+        { k: "n", q: "Rakan eats breakfast at home.", o: ["Rakan doesn't eat breakfast at home.", "Rakan doesn't eats breakfast at home.", "Rakan don't eat breakfast at home.", "Rakan not eats breakfast at home."], ok: 0, why: "بعد 【doesn't】 يرجع الفعل بدون 【s】." },
+        { k: "n", q: "My parents work on Fridays.", o: ["My parents don't works on Fridays.", "My parents doesn't work on Fridays.", "My parents don't work on Fridays.", "My parents not work on Fridays."], ok: 2, why: "【My parents】 جمع 【(they)】، فالنفي 【don't】." },
+        { k: "x", q: "My little sister [study] in the evening.", o: ["studies", "studys", "to study", "studying"], ok: 0, why: "قبل حرف 【y】 حرف ساكن، فيصير 【ies】." },
+        { k: "x", q: "The shop doesn't [opens] before nine.", o: ["opening", "to open", "opened", "open"], ok: 3, why: "بعد 【doesn't】 يجي الفعل في المصدر." },
+        { k: "d", q: "A: Does your uncle live in Riyadh? B: No, he ___.", o: ["isn't", "didn't", "doesn't", "don't"], ok: 2, why: "السؤال بـ 【Does】، والجواب بـ 【doesn't】." },
+        { k: "d", q: "A: What do you do after school? B: I ___ my grandmother.", o: ["am visit", "visiting", "visits", "visit"], ok: 3, why: "مع 【I】 يبقى الفعل بدون 【s】." },
+        { k: "c", q: "Cats ___ fish, but they hate water.", o: ["love", "is love", "loves", "loving"], ok: 0, why: "【Cats】 جمع 【(they)】، فالفعل بدون 【s】." },
+        { k: "x", q: "My brother [haves] two bikes.", o: ["having", "have", "has", "to have"], ok: 2, why: "مع المفرد 【have】 تصير 【has】." } ] },
     { n: 20, rule: "ظروف التكرار",
       a: { wrong: "I forget always my books!", mark: "I [forget always] my books!", right: "I *always forget* my books.", line: "بس ما أنسى الغدا!", mean: "دايمًا أنسى كتبي.", why: "【always】 تجي قبل الفعل الأساسي 【forget】." },
       b: { wrong: "I always am right!", mark: "I [always am] right!", right: "I *am always* right.", line: "آها، فهمت! يعني 【always】 قبل كل فعل!", mean: "أنا دايمًا على حق.", why: "مع 【am / is / are】 تجي 【always】 بعدها." },
       test: { q: "Huda ___ late for school.", o: ["never is", "is never", "never be", "never"], ok: 1, bad: 0, why: "【never】 تجي بعد 【is】: 【is never】." },
-      quiz: { q: "I ___ my homework before dinner.", o: ["do usually", "usually do", "do usual", "usually doing"], ok: 1, bad: 0, why: "【usually】 تجي قبل الفعل الأساسي 【do】." } },
+      quiz: { q: "I ___ my homework before dinner.", o: ["do usually", "usually do", "do usual", "usually doing"], ok: 1, bad: 0, why: "【usually】 تجي قبل الفعل الأساسي 【do】." },
+      more: [
+        { k: "o", q: "always / on time / the bus / is", o: ["The bus always is on time.", "The bus always on time is.", "Always the bus on time is.", "The bus is always on time."], ok: 3, why: "【always】 تجي بعد 【is】." },
+        { k: "o", q: "never / my uncle / tea / drinks", o: ["My uncle never drinks tea.", "Never my uncle drinks tea.", "My uncle drinks tea never.", "My uncle drinks never tea."], ok: 0, why: "【never】 تجي قبل الفعل الأساسي 【drinks】." },
+        { k: "c", q: "They ___ their homework in the library.", o: ["are often do", "do often", "often does", "often do"], ok: 3, why: "【often】 قبل الفعل 【do】، ومع 【They】 بدون 【s】." },
+        { k: "x", q: "Reem [eats always] fruit at night.", o: ["eats never", "always eat", "always eats", "is always eat"], ok: 2, why: "【always】 قبل الفعل، و【Reem】 مفرد: 【eats】." },
+        { k: "x", q: "I [am tired never] in the morning.", o: ["am never tired", "tired am never", "never tired am", "never am tired"], ok: 0, why: "【never】 تجي بعد 【am】." },
+        { k: "c", q: "I always do my homework. I ___ forget it.", o: ["always", "usually", "often", "never"], ok: 3, why: "اللي يسوي واجبه دايمًا ما ينساه أبدًا: 【never】." },
+        { k: "w", q: "Majed is busy on Sundays. (usually)", o: ["Majed usually is busy on Sundays.", "Majed is busy usually Sundays on.", "Majed is usually busy on Sundays.", "Majed is busy on usually Sundays."], ok: 2, why: "【usually】 تجي بعد 【is】." },
+        { k: "c", q: "My friends go swimming ___.", o: ["three times a week", "a week three times", "three time a week", "three times week"], ok: 0, why: "العدد أول، ثم 【times】، ثم 【a week】." } ] },
     { n: 21, rule: "【How often / How long】",
       a: { wrong: "How long do you brush your teeth? Once a year!", mark: "[How long] do you brush your teeth? Once a year!", right: "*How often* do you brush your teeth? Once a year.", line: "وأسناني تلمع!", mean: "كم مرة تفرش أسنانك؟ مرة في السنة!", why: "【Once a year】 عدد مرات، فنسأل بـ 【How often】." },
       b: { wrong: "How often does your lunch take? Three hours!", mark: "[How often] does your lunch take? Three hours!", right: "*How long* does your lunch take? Three hours.", line: "آها، فهمت! يعني 【How often】 مع كل سؤال!", mean: "كم ياخذ غداك من الوقت؟ ثلاث ساعات!", why: "【Three hours】 مدة، فنسأل بـ 【How long】." },
       test: { q: "___ do you visit your uncle? Once a month.", o: ["How long", "How old", "How much", "How often"], ok: 3, bad: 0, why: "【Once a month】 عدد مرات: 【How often】." },
-      quiz: { q: "___ does the movie last? Two hours.", o: ["How often", "How many", "How long", "How old"], ok: 2, bad: 0, why: "【Two hours】 مدة: 【How long】." } },
+      quiz: { q: "___ does the movie last? Two hours.", o: ["How often", "How many", "How long", "How old"], ok: 2, bad: 0, why: "【Two hours】 مدة: 【How long】." },
+      more: [
+        { k: "d", q: "A: ___ do you play video games? B: Twice a week.", o: ["How long", "How far", "How many", "How often"], ok: 3, why: "【Twice a week】 عدد مرات: 【How often】." },
+        { k: "d", q: "A: ___ is the flight to Cairo? B: About three hours.", o: ["How long", "How often", "How much", "How many"], ok: 0, why: "【three hours】 مدة: 【How long】." },
+        { k: "c", q: "___ does your father go to the dentist? Twice a year.", o: ["How many", "How old", "How often", "How long"], ok: 2, why: "【Twice a year】 عدد مرات: 【How often】." },
+        { k: "a", q: "She studies for [two hours].", o: ["How long she studies?", "How often does she study?", "How long does she studies?", "How long does she study?"], ok: 3, why: "【two hours】 مدة، وبعد 【does】 الفعل بدون 【s】." },
+        { k: "a", q: "Fahad calls his mother [every day].", o: ["How often does Fahad call his mother?", "How long does Fahad call his mother?", "How often Fahad calls his mother?", "How often does Fahad calls his mother?"], ok: 0, why: "【every day】 عدد مرات، وبعد 【does】 الفعل بدون 【s】." },
+        { k: "o", q: "the gym / how often / you / go to / do", o: ["Do how often you go to the gym?", "How do you often go to the gym?", "How often you do go to the gym?", "How often do you go to the gym?"], ok: 3, why: "【How often】 أول، ثم 【do】، ثم 【you】." },
+        { k: "x", q: "How often does he [washes] his car?", o: ["washing", "to wash", "wash", "washed"], ok: 2, why: "بعد 【does】 يرجع الفعل بدون 【es】." },
+        { k: "d", q: "A: How long does it take to walk to school? B: ___", o: ["Ten minutes.", "Every morning.", "Ten years old.", "Ten times."], ok: 0, why: "【How long】 تسأل عن المدة: 【Ten minutes】." } ] },
     { n: 15, rule: "تكوين السؤال",
       a: { wrong: "What time you wake up every day?", mark: "What time []you wake up every day?", right: "What time *do* you wake up every day?", line: "أنا ما أنام أصلًا!", mean: "أي ساعة تصحى كل يوم؟", why: "في السؤال نحط 【do】 قبل الفاعل 【you】." },
       b: { wrong: "Do your teacher speak English?", mark: "[Do] your teacher speak English?", right: "*Does* your teacher speak English?", line: "آها، فهمت! يعني 【do】 مع الكل!", mean: "معلمكم يتكلم إنجليزي؟", why: "【your teacher】 مفرد 【(he)】، ومعه 【does】." },
       test: { q: "___ Faisal play tennis on Fridays?", o: ["Do", "Is", "Does", "Has"], ok: 2, bad: 0, why: "【Faisal】 مفرد 【(he)】، ومعه 【does】." },
-      quiz: { q: "Where ___ your cousins live?", o: ["do", "does", "are", "is"], ok: 0, bad: 1, why: "【cousins】 جمع 【(they)】، ومعهم 【do】." } },
+      quiz: { q: "Where ___ your cousins live?", o: ["do", "does", "are", "is"], ok: 0, bad: 1, why: "【cousins】 جمع 【(they)】، ومعهم 【do】." },
+      more: [
+        { k: "q", q: "They play chess after dinner.", o: ["Does they play chess after dinner?", "Are they play chess after dinner?", "Do they plays chess after dinner?", "Do they play chess after dinner?"], ok: 3, why: "مع 【they】 نبدأ بـ 【Do】." },
+        { k: "q", q: "Your brother speaks French.", o: ["Do your brother speak French?", "Is your brother speak French?", "Does your brother speak French?", "Does your brother speaks French?"], ok: 2, why: "【Does】 تاخذ حرف 【s】، فيرجع الفعل 【speak】." },
+        { k: "q", q: "The students are ready.", o: ["Are the students ready?", "Are ready the students?", "Do the students are ready?", "Is the students ready?"], ok: 0, why: "مع 【are】 نقدّمها قبل الفاعل، بدون 【do】." },
+        { k: "o", q: "does / where / your aunt / work", o: ["Where your aunt does work?", "Where does work your aunt?", "Does where your aunt work?", "Where does your aunt work?"], ok: 3, why: "كلمة السؤال، ثم 【does】، ثم الفاعل، ثم الفعل." },
+        { k: "d", q: "A: ___? B: I get up at six.", o: ["What time are you get up", "What time does you get up", "What time do you get up", "What time you get up"], ok: 2, why: "مع 【you】 نستخدم 【do】 قبل الفاعل." },
+        { k: "c", q: "___ do you like better, tea or coffee?", o: ["Which", "Where", "Who", "When"], ok: 0, why: "نختار بين شيئين: 【Which】." },
+        { k: "c", q: "___ you hungry? There is pizza in the kitchen.", o: ["Does", "Do", "Is", "Are"], ok: 3, why: "【hungry】 صفة، ومع 【you】 نسأل بـ 【Are】." },
+        { k: "x", q: "[Is] your friends like football?", o: ["Has", "Do", "Does", "Are"], ok: 1, why: "فيه فعل 【like】 والفاعل جمع: 【Do】." } ] },
     { n: 13, rule: "【neither / none】",
       a: { wrong: "I have two brothers. None of them can beat me!", mark: "I have two brothers. [None] of them can beat me!", right: "I have two brothers. *Neither* of them can beat me.", line: "لا في الكورة ولا في الجري!", mean: "عندي أخوين، ولا واحد منهم يقدر يغلبني.", why: "اثنين بس، ومع النفي نستخدم 【neither】." },
       b: { wrong: "I have ten cats. Neither of them can speak Arabic!", mark: "I have ten cats. [Neither] of them can speak Arabic!", right: "I have ten cats. *None* of them can speak Arabic.", line: "آها، فهمت! يعني 【neither】 مع أي عدد!", mean: "عندي عشر قطاوة، ولا وحدة تتكلم عربي.", why: "عشر أكثر من اثنين، فنستخدم 【none】." },
       test: { q: "Omar and Saad were sick. ___ of them came to school.", o: ["None", "Both", "All", "Neither"], ok: 3, bad: 0, why: "اثنين مرضى، يعني ولا واحد جاء: 【Neither】." },
-      quiz: { q: "My five friends hate tea. ___ of them drink it.", o: ["None", "Neither", "Both", "All"], ok: 0, bad: 1, why: "خمسة أكثر من اثنين، ومع النفي 【None】." } },
+      quiz: { q: "My five friends hate tea. ___ of them drink it.", o: ["None", "Neither", "Both", "All"], ok: 0, bad: 1, why: "خمسة أكثر من اثنين، ومع النفي 【None】." },
+      more: [
+        { k: "c", q: "Ali likes tea, and Omar likes tea. ___ of them like tea.", o: ["Neither", "None", "All", "Both"], ok: 3, why: "اثنين، والجملة مثبتة: 【Both】." },
+        { k: "c", q: "The three shops were closed. ___ of them was open.", o: ["None", "Both", "All", "Neither"], ok: 0, why: "ثلاثة، والمعنى نفي: 【None】." },
+        { k: "c", q: "I have four uncles, and they live in Taif. So ___ of them live in Taif.", o: ["neither", "none", "all", "both"], ok: 2, why: "أربعة، والجملة مثبتة: 【all】." },
+        { k: "x", q: "I called Saad and Nasser, but [none] of them answered.", o: ["every", "no", "all", "neither"], ok: 3, why: "اثنين بس، والمعنى نفي: 【neither】." },
+        { k: "x", q: "There are ten players in the team, and [both] of them are tall.", o: ["all", "much", "every", "neither"], ok: 0, why: "عشرة أكثر من اثنين: 【all】." },
+        { k: "c", q: "Neither of the two phones ___ cheap.", o: ["be", "am", "is", "being"], ok: 2, why: "【Neither】 نعاملها مفرد: 【is】." },
+        { k: "d", q: "A: Do you want the red shirt or the blue one? B: ___. I don't like red or blue.", o: ["All", "Both", "None", "Neither"], ok: 3, why: "ما يبغى ولا واحد من الاثنين: 【Neither】." },
+        { k: "d", q: "A: Did any of your five cousins come? B: No, ___ of them came.", o: ["both", "none", "all", "neither"], ok: 1, why: "خمسة، والجواب 【No】: 【none】." } ] },
     { n: 22, rule: "مكان 【both / all】",
       a: { wrong: "We can sing all in class!", mark: "We can [sing all] in class!", right: "We can *all* sing in class.", line: "والمدير معنا!", mean: "كلنا نقدر نغني في الفصل.", why: "【all】 تجي بعد الفعل المساعد 【can】." },
       b: { wrong: "My shoes smell both bad!", mark: "My shoes [smell both] bad!", right: "My shoes *both smell* bad.", line: "آها، فهمت! يعني 【both】 بعد كل فعل!", mean: "جزمتي الثنتين ريحتهم مو حلوة.", why: "ما فيه فعل مساعد، فتجي 【both】 قبل 【smell】." },
       test: { q: "My two aunts ___ in Dammam.", o: ["live both", "both live", "both lives", "live all"], ok: 1, bad: 0, why: "【both】 تجي قبل الفعل الأساسي 【live】." },
-      quiz: { q: "Ali and Saad are ___ engineers.", o: ["both", "all", "none", "neither"], ok: 0, bad: 1, why: "اثنين بس، و【both】 تجي بعد 【are】." } }
+      quiz: { q: "Ali and Saad are ___ engineers.", o: ["both", "all", "none", "neither"], ok: 0, bad: 1, why: "اثنين بس، و【both】 تجي بعد 【are】." },
+      more: [
+        { k: "w", q: "We are ready for the trip. (all)", o: ["We ready are all for the trip.", "We are ready all for the trip.", "We are all ready for the trip.", "All we are ready for the trip."], ok: 2, why: "【all】 تجي بعد 【are】." },
+        { k: "w", q: "My brothers play tennis. (both)", o: ["My brothers both play tennis.", "My brothers play both tennis.", "Both play my brothers tennis.", "My both brothers play tennis."], ok: 0, why: "ما فيه فعل مساعد، فتجي 【both】 قبل 【play】." },
+        { k: "o", q: "all / can / the girls / cook", o: ["The girls can cook all.", "Can the girls cook all.", "All can the girls cook.", "The girls can all cook."], ok: 3, why: "【all】 تجي بعد 【can】." },
+        { k: "o", q: "both / are / my parents / teachers", o: ["My both parents are teachers.", "Both are my parents teachers.", "My parents are both teachers.", "My parents are teachers both."], ok: 2, why: "【both】 تجي بعد 【are】." },
+        { k: "x", q: "We will [study all] tonight.", o: ["all studying", "to all study", "studied all", "all study"], ok: 3, why: "【all】 بعد 【will】، ثم الفعل في المصدر." },
+        { k: "c", q: "The boys ___ finish the race.", o: ["will all", "will every", "are all", "all to"], ok: 0, why: "【all】 بعد 【will】، والفعل 【finish】 مصدر." },
+        { k: "c", q: "My friends and I ___ late yesterday.", o: ["all be", "were all", "did all", "was all"], ok: 1, why: "【My friends and I】 يعني 【we】: 【were】، وبعدها 【all】." },
+        { k: "c", q: "Huda and Reem ___ in the same school.", o: ["both studies", "study both", "both study", "are both study"], ok: 2, why: "【both】 قبل الفعل، ومع الجمع بدون 【s】." } ] }
     ],
     paper: [
       "My friend ___ coffee. (doesn't drink / don't drink)|doesn't drink",
@@ -252,22 +330,58 @@ const ROUND = {
       a: { wrong: "Yesterday I go to the mall!", mark: "Yesterday I [go] to the mall!", right: "Yesterday I *went* to the mall.", line: "واشتريت المول كله!", mean: "أمس رحت المول.", why: "【Yesterday】 ماضي، وماضي 【go】 هو 【went】." },
       b: { wrong: "I sleeped for two days last week!", mark: "I [sleeped] for two days last week!", right: "I *slept* for two days last week.", line: "آها، فهمت! يعني 【ed】 مع كل فعل!", mean: "نمت يومين الأسبوع اللي راح.", why: "【sleep】 فعل شاذ، وماضيه 【slept】 بدون 【ed】." },
       test: { q: "We ___ a great movie last night.", o: ["see", "saw", "seeing", "sees"], ok: 1, bad: 0, why: "【last night】 ماضي، وماضي 【see】 هو 【saw】." },
-      quiz: { q: "Fatimah didn't ___ the bus this morning.", o: ["caught", "catch", "catches", "catching"], ok: 1, bad: 0, why: "بعد 【didn't】 يرجع الفعل للمصدر: 【catch】." } },
+      quiz: { q: "Fatimah didn't ___ the bus this morning.", o: ["caught", "catch", "catches", "catching"], ok: 1, bad: 0, why: "بعد 【didn't】 يرجع الفعل للمصدر: 【catch】." },
+      more: [
+        { k: "c", q: "My grandfather ___ us a funny story last night.", o: ["told", "telled", "tells", "telling"], ok: 0, why: "【last night】 ماضي، وماضي 【tell】 هو 【told】." },
+        { k: "x", q: "Salma [buyed] a new dress yesterday.", o: ["buys", "boughted", "buying", "bought"], ok: 3, why: "【buy】 فعل شاذ، وماضيه 【bought】." },
+        { k: "n", q: "We went to the beach last weekend.", o: ["We don't went to the beach last weekend.", "We didn't went to the beach last weekend.", "We didn't go to the beach last weekend.", "We not went to the beach last weekend."], ok: 2, why: "بعد 【didn't】 يرجع الفعل للمصدر: 【go】." },
+        { k: "q", q: "He finished the race.", o: ["Did he finished the race?", "Did he finish the race?", "Does he finished the race?", "Was he finish the race?"], ok: 1, why: "بعد 【Did】 يرجع الفعل للمصدر: 【finish】." },
+        { k: "d", q: "A: Where did you spend the holiday? B: We ___ in Abha for a week.", o: ["stayed", "stay", "stays", "staying"], ok: 0, why: "السؤال بـ 【did】، فالجواب ماضي: 【stayed】." },
+        { k: "c", q: "The boys didn't ___ their umbrellas, so they got wet.", o: ["taking", "took", "taken", "take"], ok: 3, why: "بعد 【didn't】 يجي المصدر: 【take】." },
+        { k: "x", q: "The train [stoped] near the station.", o: ["stopping", "stoppied", "stopped", "stopd"], ok: 2, why: "نكرر آخر حرف قبل 【ed】: 【stopped】." },
+        { k: "o", q: "did / what / eat / you / last night", o: ["What ate you did last night?", "What did eat you last night?", "What you did eat last night?", "What did you eat last night?"], ok: 3, why: "【What】 ثم 【did】 ثم الفاعل ثم المصدر." } ] },
     { n: 23, rule: "تعبيرات الماضي",
       a: { wrong: "I finished my homework ago two years!", mark: "I finished my homework [ago two years]!", right: "I finished my homework *two years ago*.", line: "والمعلم للحين ينتظر!", mean: "خلصت واجبي قبل سنتين.", why: "【ago】 تجي بعد المدة: 【two years ago】." },
       b: { wrong: "I slept in class week last!", mark: "I slept in class [week last]!", right: "I slept in class *last week*.", line: "آها، فهمت! يعني الكلمة بعد الوقت!", mean: "نمت في الفصل الأسبوع اللي راح.", why: "【last】 تجي قبل الوقت: 【last week】." },
       test: { q: "Our team won the cup two years ___.", o: ["last", "since", "ago", "for"], ok: 2, bad: 0, why: "المدة أول، وبعدها 【ago】." },
-      quiz: { q: "The match was ___ Friday.", o: ["last", "ago", "the last", "in"], ok: 0, bad: 2, why: "نقول 【last Friday】 بدون 【the】." } },
+      quiz: { q: "The match was ___ Friday.", o: ["last", "ago", "the last", "in"], ok: 0, bad: 2, why: "نقول 【last Friday】 بدون 【the】." },
+      more: [
+        { k: "c", q: "My cousin got married three months ___.", o: ["ago", "last", "for", "since"], ok: 0, why: "المدة أول، وبعدها 【ago】." },
+        { k: "c", q: "We moved to Jubail ___ year.", o: ["since", "in", "ago", "last"], ok: 3, why: "【last】 تجي قبل الوقت: 【last year】." },
+        { k: "x", q: "Hamad called me [ago one hour].", o: ["ago an hour", "hour one ago", "one hour ago", "one ago hour"], ok: 2, why: "【ago】 تجي بعد المدة." },
+        { k: "x", q: "I saw a snake [the last night].", o: ["the night last", "last night", "ago night", "night last"], ok: 1, why: "قبل 【last night】 ما نحط 【the】." },
+        { k: "o", q: "ago / my bike / two days / I sold", o: ["I sold my bike two days ago.", "I sold my bike ago two days.", "I sold two days my bike ago.", "Ago two days I sold my bike."], ok: 0, why: "المدة ثم 【ago】: 【two days ago】." },
+        { k: "c", q: "The school opened ___ 1998.", o: ["ago", "at", "in", "on"], ok: 2, why: "مع السنة نستخدم 【in】." },
+        { k: "c", q: "The match finished ___ ten o'clock last night.", o: ["in", "on", "ago", "at"], ok: 3, why: "مع الساعة نستخدم 【at】." },
+        { k: "d", q: "A: When did you visit Makkah? B: ___", o: ["Next week.", "Two weeks ago.", "Since two weeks.", "Every week."], ok: 1, why: "السؤال ماضي 【(did)】، والجواب 【Two weeks ago】." } ] },
     { n: 8, rule: "【was / were born】",
       a: { wrong: "I am born in 2012!", mark: "I [am] born in 2012!", right: "I *was* born in 2012.", line: "والدنيا نوّرت!", mean: "انولدت في 【2012】.", why: "الولادة شي صار وانتهى، فنستخدم 【was】." },
       b: { wrong: "My parents was born in a factory!", mark: "My parents [was] born in a factory!", right: "My parents *were* born in a factory.", line: "آها، فهمت! يعني 【was】 مع الكل!", mean: "أمي وأبوي انولدوا في مصنع.", why: "【My parents】 جمع 【(they)】، ومعها 【were】." },
       test: { q: "The twins ___ born in Dammam in 2015.", o: ["are", "was", "is", "were"], ok: 3, bad: 1, why: "【The twins】 اثنين، فنستخدم 【were】." },
-      quiz: { q: "Where ___ you born?", o: ["were", "did", "are", "do"], ok: 0, bad: 1, why: "الولادة معها 【was / were】، ومع 【you】 نستخدم 【were】." } },
+      quiz: { q: "Where ___ you born?", o: ["were", "did", "are", "do"], ok: 0, bad: 1, why: "الولادة معها 【was / were】، ومع 【you】 نستخدم 【were】." },
+      more: [
+        { k: "c", q: "My mother ___ born in Hail.", o: ["was", "is", "did", "were"], ok: 0, why: "الولادة ماضي، و【My mother】 مفرد: 【was】." },
+        { k: "d", q: "A: When ___ your sisters born? B: In 2010 and 2013.", o: ["are", "was", "did", "were"], ok: 3, why: "【your sisters】 جمع: 【were】." },
+        { k: "c", q: "Faisal was born in Egypt, but he was ___ in Riyadh.", o: ["raise", "raising", "raised", "raises"], ok: 2, why: "بعد 【was】 التصريف الثالث: 【raised】." },
+        { k: "x", q: "My grandparents [was] married in 1970.", o: ["be", "were", "did", "are"], ok: 1, why: "【My grandparents】 جمع، والوقت ماضي: 【were】." },
+        { k: "x", q: "Yousef was [name] after his grandfather.", o: ["named", "naming", "names", "to name"], ok: 0, why: "بعد 【was】 التصريف الثالث: 【named】." },
+        { k: "o", q: "born / were / the twins / where", o: ["Where did the twins born?", "Where the twins were born?", "Where were the twins born?", "Where were born the twins?"], ok: 2, why: "【Where】 ثم 【were】 ثم الفاعل ثم 【born】." },
+        { k: "q", q: "Nouf was born in Tabuk.", o: ["Were Nouf born in Tabuk?", "Did Nouf born in Tabuk?", "Is Nouf born in Tabuk?", "Was Nouf born in Tabuk?"], ok: 3, why: "نقدّم 【was】 قبل الفاعل، وما نحتاج 【did】." },
+        { k: "c", q: "I was born ___ August 14th, 2012.", o: ["from", "on", "at", "in"], ok: 1, why: "مع التاريخ الكامل نستخدم 【on】." } ] },
     { n: 9, rule: "【used to】",
       a: { wrong: "I used to lived on the moon!", mark: "I used to [lived] on the moon!", right: "I used to *live* on the moon.", line: "وكان جاري رائد فضاء!", mean: "كنت أعيش على القمر.", why: "بعد 【used to】 يجي الفعل في المصدر: 【live】." },
       b: { wrong: "I used fly to school when I was little!", mark: "I used []fly to school when I was little!", right: "I *used to* fly to school when I was little.", line: "آها، فهمت! يعني 【used】 لحالها تكفي!", mean: "كنت أطير للمدرسة وأنا صغير.", why: "【used】 لحالها ما تكفي، لازم بعدها 【to】." },
       test: { q: "My aunt used to ___ as a nurse.", o: ["work", "worked", "working", "works"], ok: 0, bad: 1, why: "بعد 【used to】 يجي الفعل في المصدر: 【work】." },
-      quiz: { q: "Did your dad ___ have a beard?", o: ["used to", "use to", "using to", "uses to"], ok: 1, bad: 0, why: "بعد 【Did】 يروح حرف 【d】: 【use to】." } }
+      quiz: { q: "Did your dad ___ have a beard?", o: ["used to", "use to", "using to", "uses to"], ok: 1, bad: 0, why: "بعد 【Did】 يروح حرف 【d】: 【use to】." },
+      more: [
+        { k: "c", q: "When I was six, I used to ___ a red bike.", o: ["ride", "rides", "riding", "rode"], ok: 0, why: "بعد 【used to】 يجي المصدر: 【ride】." },
+        { k: "n", q: "She used to live in a village.", o: ["She doesn't used to live in a village.", "She not used to live in a village.", "She didn't use to live in a village.", "She didn't used to live in a village."], ok: 2, why: "بعد 【didn't】 يروح حرف 【d】: 【use to】." },
+        { k: "q", q: "They used to walk to school.", o: ["Were they use to walk to school?", "Did they used to walk to school?", "Do they used to walk to school?", "Did they use to walk to school?"], ok: 3, why: "بعد 【Did】 يروح حرف 【d】: 【use to】." },
+        { k: "x", q: "My father [use to] play the drums, but he stopped.", o: ["uses to", "used to", "is use to", "using to"], ok: 1, why: "في الجملة المثبتة نكتبها 【used to】." },
+        { k: "d", q: "A: Did you use to have long hair? B: Yes, I ___.", o: ["did", "used", "was", "do"], ok: 0, why: "السؤال بـ 【Did】، والجواب القصير 【did】." },
+        { k: "c", q: "There ___ be a garden here, but now it's a parking lot.", o: ["using to", "uses to", "is used to", "used to"], ok: 3, why: "شي كان موجود وانتهى: 【used to】." },
+        { k: "o", q: "my aunt / to / in a bank / used / work", o: ["My aunt used work to in a bank.", "My aunt to used work in a bank.", "My aunt used to work in a bank.", "My aunt work used to in a bank."], ok: 2, why: "【used to】 وبعدها المصدر 【work】." },
+        { k: "c", q: "I ___ like fish. I hated it! But now I eat it every week.", o: ["used to", "didn't use to", "didn't used", "don't use to"], ok: 1, why: "كان ما يحبه، فالنفي 【didn't use to】." } ] }
     ],
     paper: [
       "We didn't ___ the match last night. (watch / watched)|watch",
@@ -281,27 +395,72 @@ const ROUND = {
       a: { wrong: "I reading three books now!", mark: "I []reading three books now!", right: "I *am reading* three books now.", line: "وبعين وحدة!", mean: "أنا أقرأ ثلاثة كتب الحين.", why: "【now】 يعني الحين، فنحط 【am】 قبل 【reading】." },
       b: { wrong: "You am laughing at me now!", mark: "You [am] laughing at me now!", right: "You *are* laughing at me now.", line: "آها، فهمت! يعني 【am】 مع الكل!", mean: "أنتم تضحكون عليّ الحين.", why: "【am】 مع 【I】 بس، أما 【You】 فتاخذ 【are】." },
       test: { q: "Please be quiet. The baby is ___ now.", o: ["sleep", "slept", "sleeping", "sleeps"], ok: 2, bad: 0, why: "بعد 【is】 ومع 【now】 نضيف 【ing】 للفعل." },
-      quiz: { q: "What ___ you doing this weekend?", o: ["do", "are", "is", "did"], ok: 1, bad: 0, why: "【doing】 فيها 【ing】، ومع 【you】 نستخدم 【are】." } },
+      quiz: { q: "What ___ you doing this weekend?", o: ["do", "are", "is", "did"], ok: 1, bad: 0, why: "【doing】 فيها 【ing】، ومع 【you】 نستخدم 【are】." },
+      more: [
+        { k: "c", q: "Listen! Somebody ___ at the door.", o: ["is knocking", "is knock", "knocks", "are knocking"], ok: 0, why: "【Listen】 يعني الحين، و【Somebody】 مفرد: 【is】." },
+        { k: "x", q: "My cousins are [stay] with us this week.", o: ["stayed", "stays", "stayes", "staying"], ok: 3, why: "بعد 【are】 نضيف 【ing】 للفعل." },
+        { k: "n", q: "She is watching the news now.", o: ["She doesn't watching the news now.", "She not is watching the news now.", "She isn't watching the news now.", "She isn't watch the news now."], ok: 2, why: "ننفي 【is】 وتبقى 【ing】." },
+        { k: "q", q: "You are using the computer now.", o: ["Are you use the computer now?", "Are you using the computer now?", "Do you using the computer now?", "Is you using the computer now?"], ok: 1, why: "نقدّم 【are】 قبل 【you】 وتبقى 【ing】." },
+        { k: "d", q: "A: What is your mother doing? B: She ___ on the phone.", o: ["is talking", "is talk", "are talking", "talk"], ok: 0, why: "مع 【She】 نستخدم 【is】 والفعل بـ 【ing】." },
+        { k: "c", q: "I can't come out now. I ___ my room.", o: ["cleaning", "cleaned", "clean", "am cleaning"], ok: 3, why: "شي يصير الحين: 【am】 والفعل بـ 【ing】." },
+        { k: "c", q: "We ___ to Dubai tomorrow morning. The tickets are in my bag.", o: ["flying", "flew", "are flying", "is flying"], ok: 2, why: "ترتيب مؤكد في المستقبل: 【are flying】." },
+        { k: "o", q: "is / right now / the baby / crying", o: ["Is crying the baby right now.", "The baby is crying right now.", "The baby right is now crying.", "The baby crying is right now."], ok: 1, why: "الفاعل، ثم 【is】، ثم الفعل بـ 【ing】." } ] },
     { n: 10, rule: "المستقبل",
       a: { wrong: "I will wins the World Cup one day!", mark: "I will [wins] the World Cup one day!", right: "I will *win* the World Cup one day.", line: "وبرجل وحدة!", mean: "بفوز بكأس العالم في يوم من الأيام.", why: "بعد 【will】 يجي الفعل في المصدر بدون 【s】." },
       b: { wrong: "I am going teach your teacher tomorrow!", mark: "I am going []teach your teacher tomorrow!", right: "I am going *to* teach your teacher tomorrow.", line: "آها، فهمت! يعني المصدر على طول!", mean: "بكرة بدرّس معلمكم.", why: "مع 【going】 لازم 【to】 قبل المصدر: 【going to teach】." },
       test: { q: "Don't worry. I will ___ you with your bags.", o: ["helps", "helping", "help", "helped"], ok: 2, bad: 0, why: "بعد 【will】 يجي الفعل في المصدر: 【help】." },
-      quiz: { q: "Look at that boy on the wall! He ___ fall.", o: ["will to", "is going to", "going to", "goes to"], ok: 1, bad: 2, why: "الدليل قدامنا، فنتوقع بـ 【is going to】." } },
+      quiz: { q: "Look at that boy on the wall! He ___ fall.", o: ["will to", "is going to", "going to", "goes to"], ok: 1, bad: 2, why: "الدليل قدامنا، فنتوقع بـ 【is going to】." },
+      more: [
+        { k: "c", q: "We have tickets. We ___ watch the match tonight.", o: ["are going to", "is going to", "are go to", "going to"], ok: 0, why: "خطة مؤكدة، ومع 【We】: 【are going to】." },
+        { k: "x", q: "Maybe I will [to buy] a new phone.", o: ["buys", "buying", "bought", "buy"], ok: 3, why: "بعد 【will】 يجي الفعل بدون 【to】." },
+        { k: "n", q: "Hassan will come to the party.", o: ["Hassan doesn't will come to the party.", "Hassan willn't come to the party.", "Hassan won't come to the party.", "Hassan won't comes to the party."], ok: 2, why: "نفي 【will】 هو 【won't】، وبعدها المصدر." },
+        { k: "q", q: "They are going to paint the house.", o: ["Are they going paint the house?", "Are they going to paint the house?", "Do they going to paint the house?", "Will they going to paint the house?"], ok: 1, why: "نقدّم 【are】 قبل 【they】 وتبقى 【going to】." },
+        { k: "d", q: "A: What are your plans for Friday? B: I ___ my grandparents.", o: ["am going to visit", "am going visit", "will to visit", "going to visit"], ok: 0, why: "خطة: 【am going to】 وبعدها المصدر." },
+        { k: "c", q: "I'm not sure. I'll ___ stay home tomorrow.", o: ["am", "to", "going", "probably"], ok: 3, why: "مو متأكد، فنستخدم 【probably】 بعد 【will】." },
+        { k: "x", q: "Be careful! The glass [will to] fall.", o: ["is going", "are going to", "is going to", "goes to"], ok: 2, why: "الدليل قدامنا: 【is going to】." },
+        { k: "o", q: "probably / he / late / will / be", o: ["He probably late will be.", "He will probably be late.", "Will he probably late be.", "He be will probably late."], ok: 1, why: "【probably】 تجي بعد 【will】 وقبل 【be】." } ] },
     { n: 16, rule: "المصدر للسبب",
       a: { wrong: "I opened the fridge for see my future!", mark: "I opened the fridge [for] see my future!", right: "I opened the fridge *to see* my future.", line: "ولقيت بيضة!", mean: "فتحت الثلاجة عشان أشوف مستقبلي.", why: "ليش فتحها؟ السبب نقوله بـ 【to】 وبعدها المصدر." },
       b: { wrong: "I called my mom to asked for the answer!", mark: "I called my mom to [asked] for the answer!", right: "I called my mom *to ask* for the answer.", line: "آها، فهمت! يعني كل شي ماضي!", mean: "اتصلت على أمي عشان أسألها عن الجواب.", why: "بعد 【to】 يجي المصدر، حتى لو الجملة ماضي." },
       test: { q: "Huda went to the library ___ a book.", o: ["for borrow", "borrowed", "to borrow", "to borrowed"], ok: 2, bad: 0, why: "ليش راحت؟ السبب 【to】 والمصدر: 【to borrow】." },
-      quiz: { q: "I turned on the light ___ better.", o: ["to see", "for see", "see", "to saw"], ok: 0, bad: 1, why: "السبب نقوله بـ 【to】 والمصدر: 【to see】." } },
+      quiz: { q: "I turned on the light ___ better.", o: ["to see", "for see", "see", "to saw"], ok: 0, bad: 1, why: "السبب نقوله بـ 【to】 والمصدر: 【to see】." },
+      more: [
+        { k: "c", q: "Nasser went to the bakery ___ bread.", o: ["to buy", "for buy", "to bought", "buying"], ok: 0, why: "السبب نقوله بـ 【to】 والمصدر: 【to buy】." },
+        { k: "x", q: "We stopped [for to eat] lunch.", o: ["to ate", "for eat", "to eat", "eat"], ok: 2, why: "نقول 【to eat】 بدون 【for】." },
+        { k: "j", q: "Lina turned on the fan. She wanted to cool the room.", o: ["Lina turned on the fan for cool the room.", "Lina turned on the fan because to cool the room.", "Lina turned on the fan to cooled the room.", "Lina turned on the fan to cool the room."], ok: 3, why: "السبب نربطه بـ 【to】 والمصدر: 【to cool】." },
+        { k: "j", q: "I called the doctor. I wanted to ask a question.", o: ["I called the doctor so ask a question.", "I called the doctor to ask a question.", "I called the doctor for ask a question.", "I called the doctor to asked a question."], ok: 1, why: "بعد 【to】 يجي المصدر: 【ask】." },
+        { k: "d", q: "A: Why did you go to the airport? B: ___ my brother.", o: ["To meet", "To met", "Meet", "For meet"], ok: 0, why: "جواب 【Why】 يبدأ بـ 【To】 والمصدر." },
+        { k: "c", q: "My sister drinks milk to ___ strong.", o: ["stayed", "staying", "stays", "stay"], ok: 3, why: "بعد 【to】 يجي المصدر: 【stay】." },
+        { k: "o", q: "to / he / English / travel / is learning", o: ["To English he is learning travel.", "He is learning to English travel.", "He is learning English to travel.", "He to travel English is learning."], ok: 2, why: "الجملة أول، ثم السبب: 【to travel】." },
+        { k: "c", q: "You need a key ___ this door.", o: ["opens", "to open", "for open", "open to"], ok: 1, why: "ليش نحتاج المفتاح؟ 【to open】." } ] },
     { n: 24, rule: "الجمل الزمنية",
       a: { wrong: "I will do my homework when I will be forty!", mark: "I will do my homework when I [will be] forty!", right: "I will do my homework when I *am* forty.", line: "ليش العجلة؟", mean: "بحل واجبي إذا صار عمري أربعين.", why: "بعد 【when】 ما نحط 【will】، نستخدم المضارع." },
       b: { wrong: "I was asleep when the teacher comes in!", mark: "I was asleep when the teacher [comes] in!", right: "I was asleep when the teacher *came* in.", line: "آها، فهمت! يعني المضارع بعد 【when】 دايمًا!", mean: "كنت نايم يوم دخل المعلم.", why: "الجملة ماضي 【(was)】، فالفعل بعد 【when】 ماضي." },
       test: { q: "I will text you before I ___ the house.", o: ["will leave", "leave", "left", "leaves"], ok: 1, bad: 0, why: "بعد 【before】 ما نحط 【will】: 【leave】." },
-      quiz: { q: "Wash your hands before you ___.", o: ["will eat", "eat", "ate", "eating"], ok: 1, bad: 0, why: "بعد 【before】 ما نحط 【will】: 【eat】." } },
+      quiz: { q: "Wash your hands before you ___.", o: ["will eat", "eat", "ate", "eating"], ok: 1, bad: 0, why: "بعد 【before】 ما نحط 【will】: 【eat】." },
+      more: [
+        { k: "c", q: "We will start dinner when Dad ___ home.", o: ["gets", "getting", "got", "will get"], ok: 0, why: "بعد 【when】 ما نحط 【will】: 【gets】." },
+        { k: "x", q: "I'll call you as soon as I [will arrive].", o: ["am arrive", "arrived", "arriving", "arrive"], ok: 3, why: "بعد 【as soon as】 ما نحط 【will】." },
+        { k: "c", q: "She was cooking when the lights ___ off.", o: ["go", "going", "went", "goes"], ok: 2, why: "الجملة ماضي 【(was)】: 【went】." },
+        { k: "x", q: "After we [will finish] the exam, we'll play.", o: ["finishing", "finish", "finishes", "finished"], ok: 1, why: "بعد 【After】 ما نحط 【will】: 【finish】." },
+        { k: "c", q: "We will wait here ___ the rain stops.", o: ["until", "so", "before", "since"], ok: 0, why: "ننتظر لين يوقف المطر: 【until】." },
+        { k: "j", q: "First, I brush my teeth. Then I go to bed.", o: ["I brush my teeth until I go to bed.", "I brush my teeth after I go to bed.", "I brush my teeth before I go to bed.", "I go to bed before I brush my teeth."], ok: 2, why: "التفريش أول، فنقول 【before I go to bed】." },
+        { k: "c", q: "I listened to music ___ I was waiting for the bus.", o: ["before", "until", "as soon as", "while"], ok: 3, why: "شيئين في نفس الوقت: 【while】." },
+        { k: "d", q: "A: When will you do your homework? B: After I ___ my snack.", o: ["will eat", "eat", "eating", "ate"], ok: 1, why: "بعد 【After】 ما نحط 【will】: 【eat】." } ] },
     { n: 25, rule: "حروف الجر للحركة",
       a: { wrong: "My camel ran across the tunnel!", mark: "My camel ran [across] the tunnel!", right: "My camel ran *through* the tunnel.", line: "أسرع من القطار!", mean: "جملي ركض من داخل النفق.", why: "النفق مغلق ونمر من داخله: 【through】." },
       b: { wrong: "My camel ran through the bridge!", mark: "My camel ran [through] the bridge!", right: "My camel ran *across* the bridge.", line: "آها، فهمت! يعني 【through】 مع كل شي!", mean: "جملي ركض على الجسر للجهة الثانية.", why: "الجسر من جهة لجهة: 【across】." },
       test: { q: "She took the keys ___ her bag.", o: ["into", "along", "across", "out of"], ok: 3, bad: 0, why: "طلّعت المفاتيح من الشنطة: 【out of】." },
-      quiz: { q: "It was cold outside, so the cat ran ___ the house.", o: ["into", "out of", "over", "along"], ok: 0, bad: 1, why: "دخلت البيت من البرد: 【into】." } }
+      quiz: { q: "It was cold outside, so the cat ran ___ the house.", o: ["into", "out of", "over", "along"], ok: 0, bad: 1, why: "دخلت البيت من البرد: 【into】." },
+      more: [
+        { k: "c", q: "The cat ran ___ the street to the other side.", o: ["across", "out of", "into", "around"], ok: 0, why: "من جهة للجهة الثانية: 【across】." },
+        { k: "c", q: "We walked ___ the beach for an hour.", o: ["under", "out of", "along", "into"], ok: 2, why: "مشينا على طول الشاطئ: 【along】." },
+        { k: "c", q: "The plane flew high ___ our house.", o: ["into", "under", "out of", "over"], ok: 3, why: "الطيارة مرّت من فوق: 【over】." },
+        { k: "x", q: "He got [out of] the car and drove to work.", o: ["through", "into", "along", "across"], ok: 1, why: "ساق السيارة، يعني دخلها: 【into】." },
+        { k: "x", q: "The ball went [under] the open window and landed on my bed.", o: ["through", "along", "across", "around"], ok: 0, why: "دخلت من فتحة الشباك: 【through】." },
+        { k: "c", q: "The children ran ___ the tree in a circle.", o: ["through", "into", "around", "out of"], ok: 2, why: "【in a circle】 يعني حولها: 【around】." },
+        { k: "c", q: "The dog was scared, so it ran ___ the fire.", o: ["into", "through", "towards", "away from"], ok: 3, why: "خايف، فراح بعيد عنها: 【away from】." },
+        { k: "d", q: "A: Where is the mouse? B: Look down! It ran ___ the bed.", o: ["over", "under", "across", "along"], ok: 1, why: "【Look down】 يعني تحت السرير: 【under】." } ] }
     ],
     paper: [
       "Maybe we ___ at home tonight. (will stay / are going to stay)|will stay",
@@ -315,32 +474,90 @@ const ROUND = {
       a: { wrong: "How much goals did you score?", mark: "How [much] goals did you score?", right: "How *many* goals did you score?", line: "أنا سجّلت خمسين!", mean: "كم هدف سجلت؟", why: "【goals】 جمع ينعدّ، فنسأل بـ 【How many】." },
       b: { wrong: "How many homework do you want?", mark: "How [many] homework do you want?", right: "How *much* homework do you want?", line: "آها، فهمت! يعني 【many】 مع كل شي!", mean: "كم تبي واجب؟", why: "【homework】 ما ينعدّ في الإنجليزي، فنسأل بـ 【How much】." },
       test: { q: "How ___ sugar do you want in your tea?", o: ["many", "long", "often", "much"], ok: 3, bad: 0, why: "【sugar】 ما ينعدّ، فنسأل بـ 【How much】." },
-      quiz: { q: "How ___ languages can you speak?", o: ["much", "many", "long", "often"], ok: 1, bad: 0, why: "【languages】 جمع ينعدّ: 【How many】." } },
+      quiz: { q: "How ___ languages can you speak?", o: ["much", "many", "long", "often"], ok: 1, bad: 0, why: "【languages】 جمع ينعدّ: 【How many】." },
+      more: [
+        { k: "c", q: "How ___ time do we have before the exam?", o: ["much", "many", "few", "often"], ok: 0, why: "【time】 هنا ما ينعدّ: 【How much】." },
+        { k: "c", q: "There weren't ___ people at the beach.", o: ["an", "a little", "many", "much"], ok: 2, why: "【people】 جمع: 【many】." },
+        { k: "x", q: "We don't have [many] bread.", o: ["an", "a few", "few", "much"], ok: 3, why: "【bread】 ما ينعدّ: 【much】." },
+        { k: "x", q: "How [much] chairs are in the room?", o: ["long", "many", "a lot", "any"], ok: 1, why: "【chairs】 جمع ينعدّ: 【How many】." },
+        { k: "d", q: "A: How much is this jacket? B: ___", o: ["It's 90 riyals.", "I have two.", "There are 90.", "It's size 90."], ok: 0, why: "【How much is】 تسأل عن السعر." },
+        { k: "c", q: "We have ___ rice for everyone. No one will be hungry.", o: ["a few", "many", "enough", "an"], ok: 2, why: "الرز يكفي الكل: 【enough】." },
+        { k: "c", q: "My school has ___ of computers.", o: ["many", "enough", "much", "a lot"], ok: 3, why: "قبل 【of】 نقول 【a lot】." },
+        { k: "d", q: "A: How ___ brothers do you have? B: Three.", o: ["long", "many", "much", "old"], ok: 1, why: "【brothers】 جمع ينعدّ: 【How many】." },
+        { k: "a", q: "She bought [six] apples.", o: ["How many apples did she buy?", "How many did she buy apples?", "How many apples she bought?", "How much apples did she buy?"], ok: 0, why: "【apples】 جمع، فنسأل بـ 【How many】 ثم 【did】." },
+        { k: "c", q: "I can't buy it. It costs too ___ money.", o: ["few", "lot", "much", "many"], ok: 2, why: "【money】 ما تنعدّ: 【too much】." } ] },
     { n: 26, rule: "【a few / a little】",
       a: { wrong: "I have a few money in my shoe!", mark: "I have a [few] money in my shoe!", right: "I have a *little* money in my shoe.", line: "احتياط للطوارئ!", mean: "عندي شوية فلوس في جزمتي.", why: "【money】 ما تنعدّ، فنستخدم 【a little】." },
       b: { wrong: "I have a little friends on Mars!", mark: "I have a [little] friends on Mars!", right: "I have a *few* friends on Mars.", line: "آها، فهمت! يعني 【a little】 مع كل شي!", mean: "عندي كم صديق على المريخ.", why: "【friends】 جمع ينعدّ، فنستخدم 【a few】." },
       test: { q: "Can I have ___ water, please?", o: ["a few", "many", "a little", "a"], ok: 2, bad: 0, why: "【water】 ما ينعدّ، فنستخدم 【a little】." },
-      quiz: { q: "Only ___ students were absent today.", o: ["a little", "a few", "much", "a"], ok: 1, bad: 0, why: "【students】 جمع ينعدّ: 【a few】." } },
+      quiz: { q: "Only ___ students were absent today.", o: ["a little", "a few", "much", "a"], ok: 1, bad: 0, why: "【students】 جمع ينعدّ: 【a few】." },
+      more: [
+        { k: "c", q: "Put ___ salt in the soup, not a lot.", o: ["a little", "a few", "an", "many"], ok: 0, why: "【salt】 ما ينعدّ: 【a little】." },
+        { k: "c", q: "I have ___ questions for you.", o: ["much", "a", "a little", "a few"], ok: 3, why: "【questions】 جمع ينعدّ: 【a few】." },
+        { k: "x", q: "There is [a few] juice in the bottle.", o: ["many", "a little", "few", "an"], ok: 1, why: "【juice】 ما ينعدّ: 【a little】." },
+        { k: "x", q: "We stayed there for [a little] days.", o: ["a", "much", "a few", "little"], ok: 2, why: "【days】 جمع ينعدّ: 【a few】." },
+        { k: "d", q: "A: Do you speak Spanish? B: Just ___.", o: ["many", "a few", "a lot of", "a little"], ok: 3, why: "اللغة ما تنعدّ: 【a little】." },
+        { k: "d", q: "A: Do we have any oranges? B: Yes, but only ___.", o: ["a few", "any", "a little", "much"], ok: 0, why: "【oranges】 جمع ينعدّ: 【a few】." },
+        { k: "c", q: "My father knows ___ French words.", o: ["a little", "much", "a few", "a"], ok: 2, why: "【words】 جمع ينعدّ: 【a few】." },
+        { k: "c", q: "Can I borrow ___ money? I only need ten riyals.", o: ["a few", "a little", "many", "a"], ok: 1, why: "【money】 ما تنعدّ: 【a little】." } ] },
     { n: 14, rule: "【something / anything】",
       a: { wrong: "I don't need something to pass the exam!", mark: "I don't need [something] to pass the exam!", right: "I don't need *anything* to pass the exam.", line: "ولا حتى كتاب!", mean: "ما أحتاج أي شي عشان أنجح.", why: "【don't】 نفي، ومع النفي نستخدم 【anything】." },
       b: { wrong: "There is anything strange in my bag!", mark: "There is [anything] strange in my bag!", right: "There is *something* strange in my bag.", line: "آها، فهمت! يعني 【anything】 مع كل شي!", mean: "فيه شي غريب في شنطتي.", why: "الجملة مثبتة بدون نفي، فنستخدم 【something】." },
       test: { q: "I can't see ___ without my glasses.", o: ["anything", "something", "nothing", "no one"], ok: 0, bad: 1, why: "【can't】 نفي، ومع النفي نستخدم 【anything】." },
-      quiz: { q: "We had no plans, so we did ___ all day.", o: ["anything", "nothing", "no one", "none"], ok: 1, bad: 0, why: "【nothing】 منفية بنفسها، وما قبلها نفي." } },
+      quiz: { q: "We had no plans, so we did ___ all day.", o: ["anything", "nothing", "no one", "none"], ok: 1, bad: 0, why: "【nothing】 منفية بنفسها، وما قبلها نفي." },
+      more: [
+        { k: "c", q: "Is there ___ in that box?", o: ["anything", "any", "every", "no"], ok: 0, why: "في السؤال نستخدم 【anything】." },
+        { k: "c", q: "I'm bored. I have ___ to do.", o: ["no one", "anything", "any", "nothing"], ok: 3, why: "ما عنده شي، وما فيه 【don't】: 【nothing】." },
+        { k: "x", q: "She doesn't know [nothing] about cars.", o: ["none", "anything", "no one", "something"], ok: 1, why: "مع 【doesn't】 نستخدم 【anything】." },
+        { k: "x", q: "Sami didn't say [something] all day.", o: ["none", "no one", "anything", "nothing"], ok: 2, why: "مع 【didn't】 نستخدم 【anything】." },
+        { k: "d", q: "A: Would you like ___ to drink? B: Yes, please. Orange juice.", o: ["something", "somewhere", "nothing", "no one"], ok: 0, why: "في العرض نستخدم 【something】 حتى في السؤال." },
+        { k: "c", q: "There is ___ wrong with my phone. It won't turn on.", o: ["anything", "nothing", "any", "something"], ok: 3, why: "الجملة مثبتة وفيه مشكلة: 【something】." },
+        { k: "n", q: "Huda bought something at the mall.", o: ["Huda didn't buy nothing at the mall.", "Huda don't buy anything at the mall.", "Huda didn't buy anything at the mall.", "Huda didn't bought anything at the mall."], ok: 2, why: "في النفي 【something】 تصير 【anything】، والفعل مصدر." },
+        { k: "d", q: "A: What's in your pocket? B: ___. It's empty.", o: ["Something", "Nothing", "Everything", "Anything"], ok: 1, why: "الجيب فاضي: 【Nothing】." } ] },
     { n: 27, rule: "كلمات التسلسل",
       a: { wrong: "Finally, I opened my eyes. Then I went to school!", mark: "[Finally], I opened my eyes. Then I went to school!", right: "*First,* I opened my eyes. Then I went to school.", line: "وأحيانًا أنسى أفتحها!", mean: "أول شي فتحت عيوني، ثم رحت المدرسة.", why: "الخطوة الأولى تبدأ بـ 【First】 وبعدها فاصلة." },
       b: { wrong: "First, I ate all the pizza. First, I said sorry!", mark: "First, I ate all the pizza. [First], I said sorry!", right: "First, I ate all the pizza. *Then* I said sorry.", line: "آها، فهمت! يعني 【First】 مع كل خطوة!", mean: "أول شي أكلت البيتزا كلها، ثم اعتذرت.", why: "الخطوة الثانية 【Then】، وما بعدها فاصلة." },
       test: { q: "First, boil the water. ___ add the pasta. Finally, eat it.", o: ["First", "Finally", "Last", "Then"], ok: 3, bad: 1, why: "الخطوة اللي في الوسط: 【Then】." },
-      quiz: { q: "First, wash the rice. Then cook it. ___, serve it hot.", o: ["First", "Finally", "Before", "Until"], ok: 1, bad: 0, why: "آخر خطوة تبدأ بـ 【Finally】 وبعدها فاصلة." } },
+      quiz: { q: "First, wash the rice. Then cook it. ___, serve it hot.", o: ["First", "Finally", "Before", "Until"], ok: 1, bad: 0, why: "آخر خطوة تبدأ بـ 【Finally】 وبعدها فاصلة." },
+      more: [
+        { k: "c", q: "___, take off your shoes. Then come in.", o: ["Finally", "Until", "After that", "First"], ok: 3, why: "هذي أول خطوة: 【First】." },
+        { k: "c", q: "First, cut the potatoes. ___, fry them in oil. Finally, add salt.", o: ["After that", "First", "Before", "Because"], ok: 0, why: "خطوة في الوسط: 【After that】 وبعدها فاصلة." },
+        { k: "c", q: "First, we parked the car. Then we bought tickets. ___, we saw the lions.", o: ["First", "Finally", "Before", "Until"], ok: 1, why: "آخر خطوة: 【Finally】." },
+        { k: "s", q: "1. Eat it.  2. Buy the food.  3. Cook it.", o: ["2, 1, 3", "1, 2, 3", "2, 3, 1", "3, 1, 2"], ok: 2, why: "نشتري، ثم نطبخ، وآخر شي ناكل." },
+        { k: "s", q: "1. Get dressed.  2. Wake up.  3. Go to school.", o: ["2, 1, 3", "1, 2, 3", "2, 3, 1", "3, 2, 1"], ok: 0, why: "نصحى، ثم نلبس، وآخر شي نروح المدرسة." },
+        { k: "x", q: "First, open the book. Then read page ten. [First], close it.", o: ["Because", "Until", "Before", "Finally"], ok: 3, why: "هذي آخر خطوة: 【Finally】." },
+        { k: "k", q: "Which sentence is correct?", o: ["First add two cups, of milk.", "First add two, cups of milk.", "First, add two cups of milk.", "First add, two cups of milk."], ok: 2, why: "الفاصلة تجي بعد 【First】 مباشرة." },
+        { k: "d", q: "A: How do I make tea? B: ___, boil some water.", o: ["Last", "First", "After", "Finally"], ok: 1, why: "غلي الماء أول خطوة: 【First】." } ] },
     { n: 4, rule: "الضمائر الانعكاسية",
       a: { wrong: "I taught himself English!", mark: "I taught [himself] English!", right: "I taught *myself* English.", line: "وبدون معلم بعد!", mean: "علّمت نفسي الإنجليزي.", why: "الفاعل 【I】، والضمير منه 【myself】." },
       b: { wrong: "My brother looks at myself in the mirror!", mark: "My brother looks at [myself] in the mirror!", right: "My brother looks at *himself* in the mirror.", line: "آها، فهمت! يعني 【myself】 مع كل الناس!", mean: "أخوي يطالع نفسه في المراية.", why: "الفاعل 【My brother】، والضمير منه 【himself】." },
       test: { q: "The children made the cake ___.", o: ["himself", "herself", "themselves", "ourselves"], ok: 2, bad: 0, why: "【children】 جمع، والضمير منه 【themselves】." },
-      quiz: { q: "Be careful, Sami! Don't cut ___.", o: ["yourself", "himself", "myself", "you"], ok: 0, bad: 1, why: "نكلّم سامي 【(you)】، والضمير 【yourself】." } },
+      quiz: { q: "Be careful, Sami! Don't cut ___.", o: ["yourself", "himself", "myself", "you"], ok: 0, bad: 1, why: "نكلّم سامي 【(you)】، والضمير 【yourself】." },
+      more: [
+        { k: "c", q: "My aunt lives alone, but she enjoys ___.", o: ["herself", "themselves", "itself", "himself"], ok: 0, why: "الفاعل 【she】: 【herself】." },
+        { k: "c", q: "My friends and I built this boat ___.", o: ["themselves", "myself", "yourselves", "ourselves"], ok: 3, why: "【My friends and I】 يعني 【we】: 【ourselves】." },
+        { k: "x", q: "The boys hurt [theirselves] in the match.", o: ["themself", "ourselves", "themselves", "himself"], ok: 2, why: "مع 【they】 نكتبها 【themselves】." },
+        { k: "x", q: "I looked at [me] in the mirror.", o: ["yourself", "myself", "himself", "itself"], ok: 1, why: "الفاعل والمفعول نفس الشخص 【(I)】: 【myself】." },
+        { k: "c", q: "The computer turned ___ off.", o: ["yourself", "himself", "themselves", "itself"], ok: 3, why: "الكمبيوتر غير عاقل: 【itself】." },
+        { k: "d", q: "A: Who helped you with the cake? B: Nobody. I made it ___.", o: ["myself", "himself", "yourself", "me"], ok: 0, why: "سوّيتها بنفسي 【(I)】: 【myself】." },
+        { k: "d", q: "A: Can we have more juice, Mom? B: Sure, kids. Help ___.", o: ["themselves", "yourselves", "yourself", "ourselves"], ok: 1, why: "تكلّم أكثر من واحد 【(kids)】: 【yourselves】." },
+        { k: "c", q: "The little boy can dress ___ now.", o: ["itself", "yourself", "himself", "herself"], ok: 2, why: "الفاعل 【The little boy】: 【himself】." },
+        { k: "x", q: "Sara taught [himself] to drive.", o: ["myself", "themselves", "itself", "herself"], ok: 3, why: "الفاعل 【Sara】: 【herself】." },
+        { k: "k", q: "Which sentence is correct?", o: ["The girls bought themselves new shoes.", "The girls bought herself new shoes.", "The girls bought theirself new shoes.", "The girls bought ourselves new shoes."], ok: 0, why: "【The girls】 جمع 【(they)】: 【themselves】." } ] },
     { n: 11, rule: "【so / because】",
       a: { wrong: "It was raining because I took an umbrella!", mark: "It was raining [because] I took an umbrella!", right: "It was raining, *so* I took an umbrella.", line: "تخطيط عباقرة!", mean: "كانت تمطر، فأخذت مظلة.", why: "أخذ المظلة نتيجة المطر، والنتيجة قبلها 【so】." },
       b: { wrong: "I don't have my homework, so my cat ate it!", mark: "I don't have my homework, [so] my cat ate it!", right: "I don't have my homework *because* my cat ate it.", line: "آها، فهمت! يعني 【so】 مع كل شي!", mean: "واجبي مو معي لأن القطوة أكلته.", why: "القطوة هي السبب، والسبب قبله 【because】." },
       test: { q: "Nasser stayed home ___ he had a fever.", o: ["so", "or", "because", "but"], ok: 2, bad: 0, why: "الحرارة هي السبب، والسبب قبله 【because】." },
-      quiz: { q: "My phone died, ___ I couldn't call you.", o: ["because", "so", "or", "but"], ok: 1, bad: 0, why: "عدم الاتصال نتيجة، والنتيجة قبلها 【so】." } }
+      quiz: { q: "My phone died, ___ I couldn't call you.", o: ["because", "so", "or", "but"], ok: 1, bad: 0, why: "عدم الاتصال نتيجة، والنتيجة قبلها 【so】." },
+      more: [
+        { k: "c", q: "The park was full, ___ we went to the beach.", o: ["because", "if", "so", "or"], ok: 2, why: "روحة البحر نتيجة، والنتيجة قبلها 【so】." },
+        { k: "c", q: "I like this game ___ it is easy.", o: ["so", "because", "but", "or"], ok: 1, why: "سهولتها هي السبب: 【because】." },
+        { k: "x", q: "She was thirsty, [because] she drank a glass of water.", o: ["so", "if", "or", "but"], ok: 0, why: "شربت الماء نتيجة العطش: 【so】." },
+        { k: "x", q: "He is happy [so] he won the prize.", o: ["but", "until", "or", "because"], ok: 3, why: "الفوز هو السبب: 【because】." },
+        { k: "j", q: "It was very hot. We stayed inside.", o: ["So it was very hot, we stayed inside.", "It was very hot because we stayed inside.", "It was very hot, or we stayed inside.", "It was very hot, so we stayed inside."], ok: 3, why: "جلوسنا داخل نتيجة الحر: 【so】." },
+        { k: "j", q: "Ali missed the exam. He was in the hospital.", o: ["Ali missed the exam, so he was in the hospital.", "Ali was in the hospital because he missed the exam.", "Ali missed the exam because he was in the hospital.", "Because Ali missed the exam, he was in the hospital."], ok: 2, why: "المستشفى هو السبب، والسبب بعد 【because】." },
+        { k: "d", q: "A: Why are you wearing a coat? B: ___ I'm cold.", o: ["Because", "So", "Or", "But"], ok: 0, why: "جواب 【Why】 يبدأ بـ 【Because】." },
+        { k: "c", q: "He studied all night, so ___.", o: ["his friend is tall", "he was tired in the morning", "he doesn't have a book", "because he had an exam"], ok: 1, why: "بعد 【so】 تجي النتيجة: صار تعبان." } ] }
     ],
     paper: [
       "How ___ rice do we need? (much / many)|much",
@@ -354,17 +571,46 @@ const ROUND = {
       a: { wrong: "I have met an alien last week!", mark: "I [have met] an alien last week!", right: "I *met* an alien last week.", line: "وطلب رقمي!", mean: "قابلت كائن فضائي الأسبوع اللي راح.", why: "【last week】 وقت محدد، فنستخدم الماضي البسيط." },
       b: { wrong: "I have never ate vegetables!", mark: "I have never [ate] vegetables!", right: "I have never *eaten* vegetables.", line: "آها، فهمت! يعني الماضي مع كل شي!", mean: "عمري ما أكلت خضار.", why: "بعد 【have】 نحتاج التصريف الثالث: 【eaten】." },
       test: { q: "Nawaf ___ his first car in 2022.", o: ["has bought", "buys", "bought", "buy"], ok: 2, bad: 0, why: "【in 2022】 وقت محدد: 【bought】." },
-      quiz: { q: "___ you ever ridden a horse?", o: ["Did", "Have", "Has", "Do"], ok: 1, bad: 0, why: "【ever】 والتصريف الثالث 【ridden】: 【Have】." } },
+      quiz: { q: "___ you ever ridden a horse?", o: ["Did", "Have", "Has", "Do"], ok: 1, bad: 0, why: "【ever】 والتصريف الثالث 【ridden】: 【Have】." },
+      more: [
+        { k: "c", q: "I ___ this movie three times. It's my favorite.", o: ["have seen", "have saw", "has seen", "seeing"], ok: 0, why: "مع 【I】 نستخدم 【have】 والتصريف الثالث 【seen】." },
+        { k: "c", q: "We ___ a giraffe at the zoo yesterday.", o: ["have seen", "seen", "saw", "has seen"], ok: 2, why: "【yesterday】 وقت محدد: الماضي البسيط 【saw】." },
+        { k: "x", q: "Have you ever [flew] in a helicopter?", o: ["flies", "fly", "flying", "flown"], ok: 3, why: "بعد 【Have you ever】 التصريف الثالث: 【flown】." },
+        { k: "x", q: "She has [go] to the supermarket. She'll be back soon.", o: ["going", "gone", "went", "goes"], ok: 1, why: "بعد 【has】 التصريف الثالث: 【gone】." },
+        { k: "q", q: "Ahmed has finished his lunch.", o: ["Has Ahmed finish his lunch?", "Have Ahmed finished his lunch?", "Has Ahmed finished his lunch?", "Did Ahmed finished his lunch?"], ok: 2, why: "نقدّم 【has】 قبل الفاعل ويبقى 【finished】." },
+        { k: "n", q: "They have cleaned the garage.", o: ["They didn't cleaned the garage.", "They hasn't cleaned the garage.", "They haven't clean the garage.", "They haven't cleaned the garage."], ok: 3, why: "ننفي 【have】 ويبقى التصريف الثالث." },
+        { k: "d", q: "A: Have you done your homework? B: Yes, I've ___ done it.", o: ["already", "last", "ever", "yet"], ok: 0, why: "خلّصه من قبل: 【already】." },
+        { k: "d", q: "A: Is dinner ready? B: No, I haven't cooked it ___.", o: ["just", "yet", "never", "already"], ok: 1, why: "في النفي وآخر الجملة: 【yet】." } ] },
     { n: 1, rule: "【for / since】",
       a: { wrong: "I have studied English since ten years!", mark: "I have studied English [since] ten years!", right: "I have studied English *for* ten years.", line: "عشر سنين، وما غلطت ولا مرة!", mean: "أدرس إنجليزي من عشر سنين.", why: "【ten years】 مدة، والمدة تاخذ 【for】." },
       b: { wrong: "I have been a genius for 2012!", mark: "I have been a genius [for] 2012!", right: "I have been a genius *since* 2012.", line: "آها، فهمت! يعني 【for】 مع كل شي!", mean: "أنا عبقري من سنة 【2012】.", why: "【2012】 بداية الوقت، والبداية تاخذ 【since】." },
       test: { q: "Sara has been sick ___ three days.", o: ["since", "for", "ago", "in"], ok: 1, bad: 0, why: "【three days】 مدة، فنستخدم 【for】." },
-      quiz: { q: "I haven't eaten ___ this morning.", o: ["for", "since", "ago", "in"], ok: 1, bad: 0, why: "【this morning】 بداية الوقت: 【since】." } },
+      quiz: { q: "I haven't eaten ___ this morning.", o: ["for", "since", "ago", "in"], ok: 1, bad: 0, why: "【this morning】 بداية الوقت: 【since】." },
+      more: [
+        { k: "c", q: "My father has had this car ___ 2019.", o: ["since", "for", "ago", "in"], ok: 0, why: "【2019】 بداية الوقت: 【since】." },
+        { k: "c", q: "Huda has been my friend ___ we were five.", o: ["until", "for", "ago", "since"], ok: 3, why: "【we were five】 بداية الوقت: 【since】." },
+        { k: "c", q: "They have waited ___ half an hour.", o: ["at", "ago", "for", "since"], ok: 2, why: "【half an hour】 مدة: 【for】." },
+        { k: "x", q: "I haven't seen Omar [since] two weeks.", o: ["ago", "for", "at", "from"], ok: 1, why: "【two weeks】 مدة: 【for】." },
+        { k: "x", q: "Nora has worked in this bank [for] last June.", o: ["ago", "on", "at", "since"], ok: 3, why: "【last June】 بداية الوقت: 【since】." },
+        { k: "d", q: "A: How long have you had this phone? B: ___", o: ["Six months ago.", "For six months.", "In six months.", "Since six months."], ok: 1, why: "【How long】 تسأل عن المدة، والمدة معها 【For】." },
+        { k: "d", q: "A: ___ have you lived in Dammam? B: Since 2015.", o: ["How long", "How often", "How far", "How many"], ok: 0, why: "【Since 2015】 جواب عن المدة: 【How long】." },
+        { k: "j", q: "My aunt moved to Yanbu in 2020. She still lives there.", o: ["My aunt has lived in Yanbu for 2020.", "My aunt lived in Yanbu since 2020.", "My aunt has lived in Yanbu since 2020.", "My aunt have lived in Yanbu since 2020."], ok: 2, why: "بدأ وما زال مستمر: 【has lived】، والبداية 【since】." },
+        { k: "c", q: "We have ___ this teacher since September.", o: ["having", "has", "had", "have"], ok: 2, why: "بعد 【have】 التصريف الثالث: 【had】." },
+        { k: "c", q: "My grandmother has been asleep for ___.", o: ["two hours", "yesterday", "two o'clock", "this morning"], ok: 0, why: "بعد 【for】 تجي المدة: 【two hours】." } ] },
     { n: 12, rule: "المبني للمجهول",
       a: { wrong: "The moon discovered by my family!", mark: "The moon []discovered by my family!", right: "The moon *was* discovered by my family.", line: "واسمنا مكتوب عليه!", mean: "القمر تم اكتشافه من عائلتي.", why: "القمر ما اكتشف، هو اللي انكشف، فنحط 【was】." },
       b: { wrong: "My homework was write by a robot!", mark: "My homework was [write] by a robot!", right: "My homework was *written* by a robot.", line: "آها، فهمت! يعني 【was】 وخلاص!", mean: "واجبي مكتوب من روبوت.", why: "بعد 【was】 نحتاج التصريف الثالث: 【written】." },
       test: { q: "These photos ___ by my sister.", o: ["took", "were taken", "was taken", "were took"], ok: 1, bad: 0, why: "الصور ما صوّرت نفسها، وهي جمع: 【were taken】." },
-      quiz: { q: "English books ___ in this shop.", o: ["sell", "are sold", "is sold", "are selling"], ok: 1, bad: 0, why: "الكتب ما تبيع نفسها، وهي جمع: 【are sold】." } }
+      quiz: { q: "English books ___ in this shop.", o: ["sell", "are sold", "is sold", "are selling"], ok: 1, bad: 0, why: "الكتب ما تبيع نفسها، وهي جمع: 【are sold】." },
+      more: [
+        { k: "c", q: "This museum ___ by many tourists every year.", o: ["are visited", "is visited", "visited", "visits"], ok: 1, why: "المتحف ما يزور، هو اللي ينزار: 【is visited】." },
+        { k: "x", q: "The letters were [send] yesterday.", o: ["sends", "sended", "sending", "sent"], ok: 3, why: "بعد 【were】 التصريف الثالث: 【sent】." },
+        { k: "v", q: "They clean the streets every night.", o: ["The streets are cleaned every night.", "The streets were cleaned every night.", "The streets are cleaning every night.", "The streets is cleaned every night."], ok: 0, why: "الجملة مضارع والشوارع جمع: 【are cleaned】." },
+        { k: "v", q: "A storm destroyed the old bridge.", o: ["The old bridge is destroyed by a storm.", "The old bridge destroyed by a storm.", "The old bridge was destroyed by a storm.", "The old bridge was destroy by a storm."], ok: 2, why: "الجملة ماضي والجسر مفرد: 【was destroyed】." },
+        { k: "v", q: "Somebody has stolen my bag.", o: ["My bag has stolen.", "My bag has been stolen.", "My bag have been stolen.", "My bag has be stolen."], ok: 1, why: "مع 【has】 نستخدم 【been】 والتصريف الثالث." },
+        { k: "c", q: "This story was written ___ a famous writer.", o: ["of", "in", "at", "by"], ok: 3, why: "اللي سوّى الفعل يجي بعد 【by】." },
+        { k: "x", q: "Arabic [speaks] in many countries.", o: ["are spoken", "spoken", "is spoken", "is speaking"], ok: 2, why: "اللغة ما تتكلم، الناس يتكلمونها: 【is spoken】." },
+        { k: "c", q: "The new stadium ___ in 2022.", o: ["was built", "is built", "were built", "built"], ok: 0, why: "【in 2022】 ماضي، والملعب مفرد: 【was built】." } ] }
     ],
     paper: [
       "We have known Majed ___ 2020. (for / since)|since",
@@ -378,27 +624,74 @@ const ROUND = {
       a: { wrong: "I am more smart than my phone!", mark: "I am [more smart] than my phone!", right: "I am *smarter* than my phone.", line: "حتى جوالي يسألني!", mean: "أنا أذكى من جوالي.", why: "【smart】 صفة قصيرة، فنضيف لها 【er】 بدون 【more】." },
       b: { wrong: "My shoes are expensiver than your car!", mark: "My shoes are [expensiver] than your car!", right: "My shoes are *more expensive* than your car.", line: "آها، فهمت! يعني 【er】 مع كل صفة!", mean: "جزمتي أغلى من سيارتك.", why: "【expensive】 صفة طويلة، فنحط قبلها 【more】 بدون 【er】." },
       test: { q: "This question is ___ than that one.", o: ["easy", "more easy", "easiest", "easier"], ok: 3, bad: 1, why: "【easy】 قصيرة، فنضيف 【er】، وحرف 【y】 يصير 【i】." },
-      quiz: { q: "My score is ___ than yours.", o: ["good", "gooder", "better", "best"], ok: 2, bad: 1, why: "【good】 صفة شاذة، والمقارنة منها 【better】." } },
+      quiz: { q: "My score is ___ than yours.", o: ["good", "gooder", "better", "best"], ok: 2, bad: 1, why: "【good】 صفة شاذة، والمقارنة منها 【better】." },
+      more: [
+        { k: "c", q: "A lion is ___ than a dog.", o: ["strong", "more strong", "strongest", "stronger"], ok: 3, why: "صفة قصيرة مع 【than】: نضيف 【er】." },
+        { k: "c", q: "Summer in Riyadh is ___ than summer in Abha.", o: ["hottest", "hotter", "hoter", "more hot"], ok: 1, why: "صفة قصيرة، ونكرر آخر حرف: 【hotter】." },
+        { k: "x", q: "This is the [more beautiful] beach in the city.", o: ["beautifullest", "beautiful more", "most beautiful", "most beauty"], ok: 2, why: "الأجمل بين الكل: 【the most beautiful】." },
+        { k: "x", q: "Your handwriting is [more better] than mine.", o: ["better", "the best", "best", "gooder"], ok: 0, why: "【better】 تكفي لحالها بدون 【more】." },
+        { k: "c", q: "The blue whale is the ___ animal in the world.", o: ["bigger", "most big", "big", "biggest"], ok: 3, why: "الأكبر بين الكل: 【the biggest】." },
+        { k: "c", q: "My headache is ___ today than yesterday.", o: ["bad", "worse", "badder", "worst"], ok: 1, why: "【bad】 صفة شاذة، والمقارنة منها 【worse】." },
+        { k: "d", q: "A: Which is ___, a bike or a car? B: A car, of course.", o: ["fast", "fastest", "faster", "more fast"], ok: 2, why: "مقارنة بين اثنين: 【faster】." },
+        { k: "m", q: "Ahmad is 15. Sami is 17.", o: ["Sami is older than Ahmad.", "Sami is oldest than Ahmad.", "Ahmad is older than Sami.", "Sami is more old than Ahmad."], ok: 0, why: "سامي أكبر، و【old】 قصيرة: 【older than】." },
+        { k: "c", q: "Math is ___ than art for me.", o: ["most difficult", "more difficult", "more difficulter", "difficulter"], ok: 1, why: "【difficult】 صفة طويلة: 【more difficult】." },
+        { k: "x", q: "It was the [happy] day of my life.", o: ["happyest", "happier", "most happy", "happiest"], ok: 3, why: "الأسعد بين الكل، وحرف 【y】 يصير 【i】." } ] },
     { n: 29, rule: "【as ... as】",
       a: { wrong: "I am as taller as a giraffe!", mark: "I am as [taller] as a giraffe!", right: "I am as *tall* as a giraffe.", line: "والباب يشتكي مني!", mean: "أنا طويل مثل الزرافة.", why: "الصفة بين 【as】 و【as】 ما تتغير." },
       b: { wrong: "My brain is bigger as your school!", mark: "My brain is bigger [as] your school!", right: "My brain is bigger *than* your school.", line: "آها، فهمت! يعني 【as】 مع كل مقارنة!", mean: "مخي أكبر من مدرستكم.", why: "مع 【bigger】 نستخدم 【than】." },
       test: { q: "This bag is as ___ as that one.", o: ["heavier", "heaviest", "heavy", "more heavy"], ok: 2, bad: 0, why: "بين 【as】 و【as】 تبقى الصفة: 【heavy】." },
-      quiz: { q: "A bike isn't as fast ___ a car.", o: ["than", "as", "from", "more"], ok: 1, bad: 0, why: "نكمل المقارنة بـ 【as】: 【as fast as】." } },
+      quiz: { q: "A bike isn't as fast ___ a car.", o: ["than", "as", "from", "more"], ok: 1, bad: 0, why: "نكمل المقارنة بـ 【as】: 【as fast as】." },
+      more: [
+        { k: "c", q: "Nasser is as ___ as his brother.", o: ["strongest", "stronger", "strong", "more strong"], ok: 2, why: "بين 【as】 و【as】 الصفة ما تتغير." },
+        { k: "c", q: "This exam was not as easy ___ the last one.", o: ["than", "from", "like", "as"], ok: 3, why: "نكمل المقارنة بـ 【as】: 【as easy as】." },
+        { k: "x", q: "My room is as [bigger] as yours.", o: ["biggest", "big", "more big", "the big"], ok: 1, why: "بين 【as】 و【as】 الصفة ما تتغير: 【big】." },
+        { k: "x", q: "Coffee is as hot [than] tea.", o: ["as", "from", "so", "like"], ok: 0, why: "【as】 تجي قبل الصفة وبعدها." },
+        { k: "m", q: "The bus is slower than the train.", o: ["The bus is as fast as the train.", "The train isn't as fast as the bus.", "The bus isn't as fast as the train.", "The bus isn't as slow as the train."], ok: 2, why: "الباص أبطأ، يعني مو بسرعة القطار." },
+        { k: "m", q: "Huda is 160 cm. Reem is 160 cm.", o: ["Huda is taller than Reem.", "Huda is as taller as Reem.", "Huda isn't as tall as Reem.", "Huda is as tall as Reem."], ok: 3, why: "نفس الطول: 【as tall as】." },
+        { k: "o", q: "as / isn't / expensive / silver / gold / as", o: ["Silver as isn't as expensive gold.", "Silver isn't as expensive as gold.", "Silver as expensive isn't as gold.", "Silver isn't expensive as as gold."], ok: 1, why: "الصفة بين 【as】 و【as】." },
+        { k: "d", q: "A: Do you like your new phone? B: Yes, it's as ___ as the old one.", o: ["good", "best", "more good", "better"], ok: 0, why: "بين 【as】 و【as】 الصفة ما تتغير: 【good】." } ] },
     { n: 19, rule: "أداة التعريف 【the】",
       a: { wrong: "I am fastest robot in the world!", mark: "I am []fastest robot in the world!", right: "I am *the* fastest robot in the world.", line: "بس دايمًا أوصل متأخر!", mean: "أنا أسرع روبوت في العالم.", why: "الأسرع واحد بس، وصيغة التفضيل قبلها 【the】." },
       b: { wrong: "I sold the my books last night!", mark: "I sold [the my] books last night!", right: "I sold *my* books last night.", line: "آها، فهمت! يعني 【the】 مع كل كلمة!", mean: "بعت كتبي أمس بالليل.", why: "【the】 و【my】 ما يجتمعون قبل الاسم." },
       test: { q: "___ sun rises in the east.", o: ["A", "An", "The", "Some"], ok: 2, bad: 0, why: "الشمس وحدة بس، فنستخدم 【the】." },
-      quiz: { q: "We swam in ___ Red Sea.", o: ["a", "the", "an", "one"], ok: 1, bad: 0, why: "أسماء البحار تاخذ 【the】." } },
+      quiz: { q: "We swam in ___ Red Sea.", o: ["a", "the", "an", "one"], ok: 1, bad: 0, why: "أسماء البحار تاخذ 【the】." },
+      more: [
+        { k: "c", q: "Look at ___ moon! It's so bright tonight.", o: ["the", "a", "some", "an"], ok: 0, why: "القمر واحد بس، فنستخدم 【the】." },
+        { k: "x", q: "We eat [the breakfast] at seven.", o: ["an breakfast", "breakfast", "a breakfast", "the breakfasts"], ok: 1, why: "مع الوجبات ما نحط 【the】." },
+        { k: "x", q: "My brother plays [the football] on Fridays.", o: ["a football", "the footballs", "an football", "football"], ok: 3, why: "مع الرياضات ما نحط 【the】." },
+        { k: "c", q: "I saw a cat and a dog. ___ cat was black.", o: ["An", "A", "The", "Some"], ok: 2, why: "القط انذكر قبل، فصار معروف: 【The】." },
+        { k: "c", q: "Saad is ___ tallest boy in our class.", o: ["the", "an", "most", "a"], ok: 0, why: "قبل صيغة التفضيل نحط 【the】." },
+        { k: "c", q: "My teacher is from ___.", o: ["a Jordan", "the Jordan", "an Jordan", "Jordan"], ok: 3, why: "أسماء الدول المفردة بدون 【the】." },
+        { k: "c", q: "___ Nile is a very long river.", o: ["An", "The", "My", "A"], ok: 1, why: "أسماء الأنهار تاخذ 【The】." },
+        { k: "k", q: "Which sentence is correct?", o: ["My the father is at home.", "The father my is at home.", "My father is at home.", "The my father is at home."], ok: 2, why: "【my】 و【the】 ما يجتمعون." } ] },
     { n: 17, rule: "السؤال غير المباشر",
       a: { wrong: "Do you know where is my brain?", mark: "Do you know where [is my brain]?", right: "Do you know where *my brain is*?", line: "كان هنا أمس!", mean: "تعرف وين مخي؟", why: "بعد 【Do you know】 يجي الفاعل قبل 【is】." },
       b: { wrong: "Can you tell me what time does the lesson end?", mark: "Can you tell me what time [does] the lesson [end]?", right: "Can you tell me what time the lesson *ends*?", line: "آها، فهمت! يعني بس 【is】 تتحرك!", mean: "ممكن تقول لي متى تخلص الحصة؟", why: "نحذف 【does】، ويرجع حرف 【s】 للفعل: 【ends】." },
       test: { q: "Excuse me. Do you know where ___?", o: ["is the pharmacy", "the pharmacy is", "the pharmacy", "does the pharmacy"], ok: 1, bad: 0, why: "بعد 【Do you know】 يجي الفاعل قبل 【is】." },
-      quiz: { q: "This museum is great. Do you know when ___?", o: ["does it open", "it opens", "it open", "opens it"], ok: 1, bad: 0, why: "نحذف 【does】، ويرجع حرف 【s】: 【it opens】." } },
+      quiz: { q: "This museum is great. Do you know when ___?", o: ["does it open", "it opens", "it open", "opens it"], ok: 1, bad: 0, why: "نحذف 【does】، ويرجع حرف 【s】: 【it opens】." },
+      more: [
+        { k: "g", q: "Where is the station?", o: ["Do you know where does the station is?", "Do you know where the station is?", "Do you know where is the station?", "Do you know where the station?"], ok: 1, why: "الفاعل يجي قبل 【is】." },
+        { k: "g", q: "What time does the bank open?", o: ["Could you tell me what time the bank opens?", "Could you tell me what time the bank open?", "Could you tell me what time opens the bank?", "Could you tell me what time does the bank open?"], ok: 0, why: "نحذف 【does】 ويرجع حرف 【s】: 【opens】." },
+        { k: "g", q: "Where did Saad go?", o: ["Do you know where Saad did went?", "Do you know where did Saad go?", "Do you know where Saad go?", "Do you know where Saad went?"], ok: 3, why: "نحذف 【did】 ويصير الفعل ماضي: 【went】." },
+        { k: "c", q: "Can you tell me how much ___?", o: ["does this shirt cost", "costs this shirt", "this shirt costs", "this shirt cost"], ok: 2, why: "بدون 【does】، والفعل ياخذ 【s】: 【costs】." },
+        { k: "x", q: "Do you know who [is that man]?", o: ["does that man", "is that", "that man is", "that man"], ok: 2, why: "الفاعل يجي قبل 【is】." },
+        { k: "o", q: "know / where / you / do / my keys / are", o: ["Do you know where my keys are?", "Do you know where are my keys?", "You do know where are my keys?", "Do know you where my keys are?"], ok: 0, why: "بعد 【where】 الفاعل ثم 【are】." },
+        { k: "d", q: "A: Do you know ___? B: Yes, it's 4:30.", o: ["what time is it", "what time it is", "what is time", "what time it"], ok: 1, why: "الفاعل 【it】 يجي قبل 【is】." },
+        { k: "c", q: "Could you tell me ___ the library is? I think it's next to the gym.", o: ["what", "who", "when", "where"], ok: 3, why: "نسأل عن المكان: 【where】." } ] },
     { n: 18, rule: "حروف الجر",
       a: { wrong: "Our big match is in Friday!", mark: "Our big match is [in] Friday!", right: "Our big match is *on* Friday.", line: "وأنا اللاعب والحكم!", mean: "مباراتنا الكبيرة يوم الجمعة.", why: "مع أيام الأسبوع نستخدم 【on】." },
       b: { wrong: "The Earth goes on the sun!", mark: "The Earth goes [on] the sun!", right: "The Earth goes *around* the sun.", line: "آها، فهمت! يعني 【on】 مع كل شي!", mean: "الأرض تدور حول الشمس.", why: "【around】 معناها حول، و【on】 معناها فوق." },
       test: { q: "The school bus leaves ___ half past six.", o: ["on", "in", "of", "at"], ok: 3, bad: 0, why: "مع الساعة نستخدم 【at】." },
-      quiz: { q: "We moved to this house ___ 2021.", o: ["on", "in", "at", "from"], ok: 1, bad: 0, why: "مع السنوات نستخدم 【in】." } }
+      quiz: { q: "We moved to this house ___ 2021.", o: ["on", "in", "at", "from"], ok: 1, bad: 0, why: "مع السنوات نستخدم 【in】." },
+      more: [
+        { k: "c", q: "My cousins live ___ Kuwait.", o: ["to", "in", "at", "on"], ok: 1, why: "مع الدول نستخدم 【in】." },
+        { k: "c", q: "The keys are ___ the table.", o: ["at", "to", "on", "of"], ok: 2, why: "فوق السطح: 【on】." },
+        { k: "c", q: "We don't have school ___ summer.", o: ["in", "of", "at", "on"], ok: 0, why: "مع الفصول نستخدم 【in】." },
+        { k: "c", q: "The movie starts ___ 8:15.", o: ["of", "on", "in", "at"], ok: 3, why: "مع الساعة نستخدم 【at】." },
+        { k: "x", q: "My sister is studying [on] home.", o: ["to", "at", "in", "of"], ok: 1, why: "نقول 【at home】." },
+        { k: "x", q: "We traveled to Turkey [at] July.", o: ["to", "on", "of", "in"], ok: 3, why: "مع الشهور نستخدم 【in】." },
+        { k: "d", q: "A: When is your exam? B: ___ Sunday morning.", o: ["Of", "In", "On", "At"], ok: 2, why: "مع الأيام نستخدم 【on】." },
+        { k: "c", q: "The shop is open ___ 9 a.m. to 10 p.m.", o: ["from", "at", "on", "in"], ok: 0, why: "من وقت إلى وقت: 【from … to】." } ] }
     ],
     paper: [
       "My new phone is ___ than the old one. (better / gooder)|better",
@@ -519,23 +812,27 @@ const I = {
 const KEY = 'fahman-' + ROUND.id, STG = ROUND.stages;
 const M = STG.flatMap((g, i) => g.mistakes.map(m => ({ ...m, g: i }))); // m.n = number of its clips, m.g = its unit
 const TRIAL = 'تجربة', REST = 300, FULL = 40; // every exam is out of 40
-const store = { best: {}, cls: ROUND.classes[0], sec: 30, size: 35, sens: 5, line: 1, mode: 'all', names: {}, run: {}, mix: {}, qn: 10 }; // mix = questions each class has seen in the mixed test, qn = its length
+const store = { best: {}, cls: ROUND.classes[0], sec: 30, size: 35, sens: 5, line: 1, mode: 'all', names: {}, run: {}, mix: {}, miss: {}, qn: 10, rg: 'all' }; // mix = questions each class has seen in the mixed test, miss = those it still has wrong, qn = kind of test (10, 20, all, miss), rg = its range: 'all' or one unit
 try {
   const own = localStorage.getItem(KEY), old = own ? {} : JSON.parse(localStorage.getItem('fahman-' + ROUND.from) || '{}') || {};
   if (own) Object.assign(store, JSON.parse(own));
   for (const k of ['names', 'cls', 'sec', 'size', 'sens']) if (old[k]) store[k] = old[k]; // from the earlier version: names and settings only, never its scores or places
 } catch (e) {}
 if (!['all', 'mix'].includes(store.mode) && !STG[store.mode]) store.mode = 'all';
+if (!STG[store.rg]) store.rg = 'all';
+if (![10, 20, 'all', 'miss'].includes(store.qn)) store.qn = 10;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
 const bestOf = (m, c) => (store.best[m] || {})[c];
 
 let S = { v: 'home' }, past = [], left = 0, muted = false, lastGo = 0, now = 0, used = [], ask = '', kept = 0;
 // a run is all units ('all'), one unit ('0'..) or the mixed test ('mix'); S.r counts inside it
-const ASK = {}; M.forEach(m => { ASK[m.n * 2] = { ...m, x: m.test }; ASK[m.n * 2 + 1] = { ...m, x: m.quiz }; }); // every question of the mixed test by its number
+const ASK = {}; M.forEach(m => { ASK[m.n * 2] = { ...m, x: m.test }; ASK[m.n * 2 + 1] = { ...m, x: m.quiz }; m.more.forEach((x, j) => { ASK[m.n * 100 + j] = { ...m, x }; }); }); // every question of the mixed test by its number, which never changes: saved places hold it
+const KEYOF = k => ASK[k].n, IDS = M.flatMap(m => [m.n * 2, m.n * 2 + 1, ...m.more.map((x, j) => m.n * 100 + j)]), RANGE = {}, idsOf = g => RANGE[g] = RANGE[g] || IDS.filter(k => g === 'all' || ASK[k].g === +g);
 const list = s => s.m === 'mix' ? (s.q || []).map(k => ASK[k]) : s.m === 'all' ? M : M.filter(m => m.g === +s.m);
 const ex = s => s.m !== 'mix' && s.q || list(s).map((_, i) => i); // places in list(s) that the exam asks: all of them, or S.q in a long run
 const at = s => s.v === 'exam' ? ex(s)[s.r] : s.r;
 const cur = () => list(S)[at(S)];
+const rgName = g => g === 'all' ? 'كل الوحدات' : STG[g].name, score = (m, rg) => m === 'mix' && rg && rg !== 'all' ? 'mix:' + rg : m; // each range has its own score table
 const modeName = m => m === 'all' ? 'كل الوحدات' : m === 'mix' ? 'الاختبار المختلط' : STG[m].name;
 const learned = s => (s.got || []).filter(x => x > 0).length;
 const level = s => s.m == null || !list(s).length ? 0 : Math.floor(learned(s) * (ROUND.levels.length - 1) / list(s).length);
@@ -546,29 +843,57 @@ const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { cons
 // exam of a long run: `ask` rules from each unit, new ones each time
 const drawExam = () => STG.flatMap((g, i) => shuffle(M.map((m, k) => k).filter(k => M[k].g === i)).slice(0, g.ask).sort((a, b) => a - b));
 const seen0 = [], seenOf = c => c === TRIAL ? seen0 : store.mix[c] = store.mix[c] || [];
-// mixed test: every unit in, no rule twice, questions the class has not seen come first; a unit starts over when its questions run out
-function deal(c, n) {
-  const seen = seenOf(c), per = Math.floor(n / STG.length), out = [];
-  const plus = shuffle(STG.map((g, i) => i).filter(i => STG[i].mistakes.length > per)).slice(0, n % STG.length);
-  STG.forEach((g, i) => {
-    const all = g.mistakes.flatMap(m => [m.n * 2, m.n * 2 + 1]), need = per + plus.includes(i), got = [], rule = k => k >> 1;
-    const fill = () => { const free = all.filter(k => !seen.includes(k)), left = k => free.filter(x => rule(x) === rule(k)).length; shuffle(free).sort((a, b) => left(b) - left(a)).forEach(k => { if (got.length < need && !got.some(x => rule(x) === rule(k))) got.push(k); }); };
-    fill(); if (got.length < need) { for (const k of all) if (seen.includes(k)) seen.splice(seen.indexOf(k), 1); fill(); }
-    out.push(...got);
-  });
+// mixed test: every unit of the range in, rules as even as they can be, questions the class has not seen come first; a rule's questions come back only when no new ones are left
+function deal(c, n, rg = 'all') {
+  const seen = seenOf(c), out = [], kinds = {}, times = {}, G = rg === 'all' ? STG.map((g, i) => i) : [+rg], share = {};
+  G.forEach(g => { share[g] = Math.floor(n / G.length); }); shuffle(G.filter(g => STG[g].mistakes.length > share[g] || G.length < 2)).slice(0, n % G.length).forEach(g => { share[g]++; });
+  for (const g of G) for (let i = 0; i < share[g]; i++) {
+    const least = Math.min(...STG[g].mistakes.map(m => times[m.n] || 0)), mine = idsOf(String(g)).filter(k => (times[KEYOF(k)] || 0) === least && !out.includes(k));
+    let free = mine.filter(k => !seen.includes(k));
+    if (!free.length) { for (const k of mine) if (seen.includes(k)) seen.splice(seen.indexOf(k), 1); free = mine; }
+    const left = k => free.filter(x => KEYOF(x) === KEYOF(k)).length, kd = k => kinds[ASK[k].x.k || 'c'] || 0, k = shuffle(free).sort((a, b) => left(b) - left(a) || kd(a) - kd(b))[0];
+    out.push(k); times[KEYOF(k)] = (times[KEYOF(k)] || 0) + 1; kinds[ASK[k].x.k || 'c'] = kd(k) + 1;
+  }
   return shuffle(out);
 }
+// the whole pool in an order that keeps questions on the same thing apart
+function spread(ids) {
+  const by = {}, out = []; ids.forEach(k => (by[KEYOF(k)] = by[KEYOF(k)] || []).push(k));
+  for (const r in by) shuffle(by[r]).forEach((k, j, a) => out.push([(j + Math.random()) / a.length, k]));
+  const L = out.sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  for (let i = 1; i < L.length; i++) if (KEYOF(L[i]) === KEYOF(L[i - 1])) { const j = L.findIndex((k, x) => x > i && KEYOF(k) !== KEYOF(L[i])); if (j > 0) [L[i], L[j]] = [L[j], L[i]]; }
+  return L;
+}
+// questions a class has missed and not yet answered right in a later test
+const miss0 = [], missOf = c => c === TRIAL ? miss0 : (store.miss = store.miss || {})[c] || [];
+const missIn = (c, g) => missOf(c).filter(k => idsOf(g).includes(k));
+function noteMiss(c, id, ok) { const L = c === TRIAL ? miss0 : store.miss[c] = missOf(c), i = L.indexOf(id); if (ok && i >= 0) L.splice(i, 1); if (!ok && i < 0) L.push(id); }
+// S.k = kind of mixed test: 10, 20, 'all' = every question of its range, 'miss' = missed ones only. The last two are marked right out of answered, with a percentage.
+const pcK = s => s.m === 'mix' && (s.k === 'all' || s.k === 'miss');
+const right = s => (s.got || []).filter(x => x === 2).length, done = s => (s.got || []).filter(x => x != null).length;
+const pc = s => done(s) ? Math.round(right(s) / done(s) * 100) : 0;
+const grade = s => pcK(s) ? pc(s) / 100 : total(s) / FULL;
+const kindNow = (c, g) => store.qn === 'miss' && !missIn(c, g).length ? 10 : store.qn;
 const roster = () => store.names[S.cls || store.cls] || [];
 const crowd = () => roster().length || store.size;
 const who = n => roster().length ? roster()[n - 1] || '؟' : 'الرقم ' + n;
-// where a class stopped, one place for each round: written after every step, read by «كمّل»
-const slot = (c, m) => c + '|' + m;
+// where a class stopped, one place for each round, and for the mixed test one for each kind and range: written after every step, read by «كمّل»
+const slot = (c, m, k, g) => m === 'mix' && k ? `${c}|mix|${k}|${g || 'all'}` : c + '|' + m, slotS = s => slot(s.cls, s.m, s.k, s.rg);
+try { // places saved before there were kinds
+  for (const key of Object.keys(store.run)) if (key.endsWith('|mix')) {
+    const r = store.run[key], n = r && r.S && Array.isArray(r.S.q) && r.S.q.length; delete store.run[key]; if (!n) continue;
+    const add = s => ({ ...s, k: n, rg: s.rg || 'all' }); r.S = add(r.S); r.past = (r.past || []).map(p => { const s = JSON.parse(p); return JSON.stringify(s.v === 'quiz' ? add(s) : s); });
+    store.run[slotS(r.S)] = r;
+  }
+} catch (e) {}
 function keep() {
-  kept = now; if (['home', 'set', 'mix', 'result'].includes(S.v) || S.cls === TRIAL) return;
-  store.run[slot(S.cls, S.m)] = { S, used, left, past: past.slice(-12) }; save();
+  kept = now; if (['home', 'set', 'mix', 'result'].includes(S.v) || S.cls === TRIAL || S.v === 'quiz' && !done(S)) return;
+  store.run[slotS(S)] = { S, used, left, past: past.slice(-12), at: Date.now() }; save();
 }
-const runOf = (c, m) => { const q = store.run[slot(c, m)]; try { return q && V[q.S.v] && q.S.m === m && list(q.S)[at(q.S) || 0] ? q : null; } catch (e) { return null; } };
-const place = s => s.v === 'rest' ? 'من الراحة' : s.v === 'exam' || s.v === 'pre' ? 'من الاختبار' : s.v === 'quiz' ? `من السؤال ${s.r + 1}` : `من الخطأ ${s.r + 1}`;
+const good = (q, m) => { try { return q && V[q.S.v] && q.S.m === m && list(q.S)[at(q.S) || 0] && list(q.S).every(Boolean) ? q : null; } catch (e) { return null; } };
+const runAt = (c, k, g) => good(store.run[slot(c, 'mix', k, g)], 'mix');
+const runOf = (c, m) => m !== 'mix' ? good(store.run[slot(c, m)], m) : Object.keys(store.run).filter(k => k.startsWith(c + '|mix|')).map(k => good(store.run[k], m)).filter(Boolean).sort((a, b) => (b.at || 0) - (a.at || 0))[0] || null; // mixed test: the latest one
+const place = s => s.v === 'rest' ? 'من الراحة' : s.v === 'exam' || s.v === 'pre' ? 'من الاختبار' : s.v === 'quiz' ? `من السؤال ${s.r + 1}${pcK(s) ? ` من ${s.q.length}` : ''}` : `من الخطأ ${s.r + 1}`;
 
 /* ---------- sound ---------- */
 const player = new Audio(); // one element for every line: phones allow sound only on an element that a tap has started
@@ -646,7 +971,7 @@ function paintNoise() {
 function topbar() {
   const on = mic.st === 'on' || mic.st === 'cal';
   const txt = { off: 'المايك مقفل', ask: 'اضغط سماح (Allow)', cal: 'هدوء، أقيس صوت الفصل', no: mic.why + '، كمّل بدونه', on: '' }[mic.st];
-  $('#top').innerHTML = `<div id="who" dir="rtl" lang="ar">${S.v === 'home' ? `<a href="../Central_Exam_Review/" style="display:block;height:80px;border:7px solid var(--ink);border-radius:22px;background:var(--paper);box-shadow:0 7px 0 var(--ink);padding:0 30px;font:400 42px/66px Lalezar,LalezarL,Alexandria,sans-serif;color:var(--ink);text-decoration:none">صفحة المراجعة</a>` : S.v === 'set' ? '' : `<span>${esc(S.cls)}</span><span>${S.m === 'mix' ? modeName('mix') : `المستوى ${level(S) + 1}: ${ROUND.levels[level(S)]}`}</span>`}</div>
+  $('#top').innerHTML = `<div id="who" dir="rtl" lang="ar">${S.v === 'home' ? `<a href="../Central_Exam_Review/" style="display:block;height:80px;border:7px solid var(--ink);border-radius:22px;background:var(--paper);box-shadow:0 7px 0 var(--ink);padding:0 30px;font:400 42px/66px Lalezar,LalezarL,Alexandria,sans-serif;color:var(--ink);text-decoration:none">صفحة المراجعة</a>` : S.v === 'set' ? '' : `<span>${esc(S.cls)}</span><span>${S.m === 'mix' ? (S.k ? rgName(S.rg) : modeName('mix')) : `المستوى ${level(S) + 1}: ${ROUND.levels[level(S)]}`}</span>`}</div>
   <div id="mic"><button class="ib${on ? '' : ' off'}" style="left:0" data-a="mic" aria-label="تشغيل المايك أو إيقافه" title="المايك (M)">${on ? I.mic : I.micoff}</button>
   <button class="ib" style="left:100px" data-a="less" aria-label="حساسية أقل" title="حساسية أقل">−</button>
   <div id="meter" data-a="cal" title="اضغط لقياس الهدوء من جديد"><div id="lvl"></div><div id="thr"${mic.st === 'on' ? '' : ' hidden'}></div><div id="mtxt" dir="rtl" lang="ar">${txt.replace('(Allow)', '<bdi dir="ltr">(Allow)</bdi>')}</div></div>
@@ -678,16 +1003,25 @@ const long = n => n && who(n).length > 20 ? ' style="font-size:46px"' : '';
 const hush = () => `<div id="hush"${S.v === 'quiz' ? ' class="slim"' : ''} dir="rtl" lang="ar"${mic.bad ? '' : ' hidden'}>${S.v === 'quiz' ? 'خلّوه يجاوب، ما نسمعه!' : S.v === 'write' ? 'صوتكم عالي، فهمان موقّف!' : 'خلّوه يشرح، فهمان ما يسمع!'}${S.v === 'quiz' ? '' : '<small>إذا هدأ الفصل يكمل لحاله</small>'}</div>`;
 const many = n => n > 10 ? n + ' سؤال' : n + ' أسئلة';
 
+const tableOf = s => !pcK(s) ? score(s.m, s.rg) : s.k === 'all' ? 'full:' + (s.rg || 'all') : ''; // a repeat of missed questions has no score table
+const redoBtn = n => n ? `<button class="side redo" data-a="redo" lang="ar" dir="rtl">أعيدوا الغلط بس<small>${many(n)}</small></button>` : '';
+// number of questions: 10, 20, all of the range, and the missed ones when there are any; then start, or continue a saved test
+function qnRow(port) {
+  const g = store.rg, k = kindNow(S.cls, g), x = missIn(S.cls, g).length, all = idsOf(g).length, run = runAt(S.cls, k, g);
+  const B = [[10, '10', 'أسئلة'], [20, '20', 'سؤال'], ['all', 'كل الأسئلة', many(all)], ...(x ? [['miss', 'الغلط بس', many(x)]] : [])], W = port ? [170, 170, 330, 285] : [220, 220, 400, 320], gap = port ? 15 : 20;
+  return B.map(([v, t, s], i) => `<button class="qn${k === v ? ' sel' : ''}" data-a="qn" data-v="${v}" lang="ar" dir="rtl" style="right:${40 + W.slice(0, i).reduce((a, w) => a + w + gap, 0)}px;width:${W[i]}px">${t}<small>${s}</small></button>`).join('')
+    + (run ? `<button class="side b" data-a="again" lang="ar" dir="rtl">${ask === 'again' ? 'متأكد؟<small>اضغط مرة ثانية</small>' : 'ابدأ من جديد<small>يمسح المكان</small>'}</button>` : '') + main(run ? 'كمّل ' + place(run.S) : 'ابدأ الاختبار', run && pcK(run.S) ? ' sm' : '');
+}
 const V = {
   home() {
     const port = $('#stage').classList.contains('port'), y = port ? 130 : 0, w = port ? 202 : 244, run = runOf(store.cls, store.mode), n = roster().length;
     const cls = [...ROUND.classes, TRIAL], modes = ['all', ...STG.map((g, i) => String(i)), 'mix'], [big, sm, gap] = port ? [160, 104, 8] : [188, 122, 12];
     const chip = (i, top, sel, a, v, t, sub) => `<button class="chip${sel ? ' sel' : ''}" data-a="${a}" data-v="${v}" lang="ar" dir="rtl" style="top:${top + y}px;right:${40 + i * w}px">${t}<small>${sub}</small></button>`;
     return `<h1 class="h1" dir="rtl" lang="ar">فهمان</h1><p class="sub" dir="rtl" lang="ar">طالب جديد، واثق من نفسه، وإنجليزيته كلها غلط. علّموه!<br>وإذا علا صوت الفصل يسد أذنه ويوقف لين تهدون.</p>
-    <p class="lab" dir="rtl" lang="ar" style="top:${432 + y}px">الفصل</p>${cls.map((c, i) => chip(i, 494, store.cls === c, 'cls', c, c, c === TRIAL ? 'بدون حفظ' : bestOf(store.mode, c) != null ? `أعلى ${num(bestOf(store.mode, c))}` : runOf(c, store.mode) ? 'ما كمّل' : 'ما لعب')).join('')}
+    <p class="lab" dir="rtl" lang="ar" style="top:${432 + y}px">الفصل</p>${cls.map((c, i) => chip(i, 494, store.cls === c, 'cls', c, c, c === TRIAL ? 'بدون حفظ' : bestOf(score(store.mode, store.rg), c) != null ? `أعلى ${num(bestOf(score(store.mode, store.rg), c))}` : store.mode === 'mix' && bestOf('full:' + store.rg, c) != null ? `أعلى ${num(bestOf('full:' + store.rg, c) + '%')}` : runOf(c, store.mode) ? 'ما كمّل' : 'ما لعب')).join('')}
     <p class="lab" dir="rtl" lang="ar" style="top:${648 + y}px">الجولة</p>${modes.map((m, i) => `<button class="chip${m === 'all' || m === 'mix' ? '' : ' un'}${store.mode === m ? ' sel' : ''}" data-a="mode" data-v="${m}" lang="ar" dir="rtl" style="top:${710 + y}px;right:${40 + (i ? big + gap + (i - 1) * (sm + gap) : 0)}px;width:${i && m !== 'mix' ? sm : big}px">${m === 'all' ? `الكل<small>${M.length} خطأ</small>` : m === 'mix' ? 'مختلط<small>اختبار</small>' : `<small>الوحدة</small>${+m + 1}`}</button>`).join('')}
-    ${main(run ? 'كمّل ' + place(run.S) : store.mode === 'mix' ? 'ابدأ الاختبار' : 'ابدأ الجولة')}
-    <button class="side a" data-a="set" lang="ar" dir="rtl">الإعدادات<small>${n ? `${n} اسم` : 'الأسماء والوقت'}</small></button>${run ? `<button class="side b" data-a="fresh" lang="ar" dir="rtl">${ask === 'fresh' ? 'متأكد؟<small>اضغط مرة ثانية</small>' : `ابدأ من جديد<small>${modeName(store.mode)}</small>`}</button>` : ''}`;
+    ${main(run ? 'كمّل ' + place(run.S) : store.mode === 'mix' ? 'ابدأ الاختبار' : 'ابدأ الجولة', run && pcK(run.S) ? ' sm' : '')}
+    <button class="side a" data-a="set" lang="ar" dir="rtl">الإعدادات<small>${n ? `${n} اسم` : 'الأسماء والوقت'}</small></button>${run && store.mode === 'mix' ? '<button class="side b" data-a="other" lang="ar" dir="rtl">اختبار ثاني<small>10 أو 20 أو الكل</small></button>' : run ? `<button class="side b" data-a="fresh" lang="ar" dir="rtl">${ask === 'fresh' ? 'متأكد؟<small>اضغط مرة ثانية</small>' : `ابدأ من جديد<small>${modeName(store.mode)}</small>`}</button>` : ''}`;
   },
   set() {
     const port = $('#stage').classList.contains('port'), y = port ? 720 : 0, names = roster();
@@ -724,29 +1058,52 @@ const V = {
     ${S.shown ? `<p class="why mk" dir="rtl" lang="ar" style="font-size:${port || x.why.length < 44 || g === 2 ? 40 : 35}px">${g === 2 ? '' : g ? 'نسي السبب: ' : 'ما تعلّمها: '}${ar(x.why)}</p>` : ''}</section>
     ${S.shown ? `<p class="pts" dir="rtl" lang="ar">${g ? `الإجابة ${num(p[1])}، والسبب ${num(g === 2 ? p[2] - p[1] : 0)}` : `صفر من ${num(p[2])}`}</p>` : ''}${main(!S.shown ? 'شوف إجابة فهمان' : S.r + 1 < n ? 'السؤال اللي بعده' : 'النتيجة')}`;
   },
-  mix: () => `<section class="say"><p class="line" dir="rtl" lang="ar">الاختبار المختلط</p><p class="eng" dir="rtl" lang="ar" style="text-align:right;font-size:76px;line-height:108px">اختبار؟ اليوم؟<br>عادي، أنا جاهز!</p><p class="mean" dir="rtl" lang="ar">أنتم تجاوبون هالمرة، وفهمان يتفرّج.</p></section>${tail}<p class="step" dir="rtl" lang="ar">كم سؤال؟ من كل الوحدات، والدرجة من 40</p>
-    ${[10, 20].map((n, i) => `<button class="qn${store.qn === n ? ' sel' : ''}" data-a="qn" data-v="${n}" lang="ar" dir="rtl" style="--i:${i}">${many(n)}</button>`).join('')}${main('ابدأ الاختبار')}`,
+  mix() {
+    const port = $('#stage').classList.contains('port'), R = ['all', ...STG.map((g, i) => String(i))], W = m => m === 'all' ? (port ? 230 : 300) : port ? 121 : 142, gap = port ? 7 : 11;
+    return `<section class="say short"><p class="line" dir="rtl" lang="ar">الاختبار المختلط</p><p class="eng" dir="rtl" lang="ar" style="text-align:right;font-size:${port ? 56 : 64}px;line-height:${port ? 84 : 92}px">اختبار؟ عادي، أنا جاهز!</p><p class="mean" dir="rtl" lang="ar">أنتم تجاوبون هالمرة، وفهمان يتفرّج.</p></section><svg class="tail up" viewBox="0 0 100 90"><path d="M110 4 L10 72 L110 82" fill="#fff" stroke="#17203D" stroke-width="9" stroke-linejoin="round"/><path d="M82 29 L101 16 V76 L82 74 Z" fill="#fff"/></svg>
+    <p class="lab" dir="rtl" lang="ar" style="top:${port ? 640 : 452}px">من أي وحدة؟</p>${R.map((m, i) => `<button class="chip rg${store.rg === m ? ' sel' : ''}" data-a="rg" data-v="${m}" lang="ar" dir="rtl" style="top:${port ? 706 : 518}px;right:${40 + R.slice(0, i).reduce((a, x) => a + W(x) + gap, 0)}px;width:${W(m)}px">${m === 'all' ? 'كل الوحدات' : `<small>الوحدة</small>${+m + 1}`}</button>`).join('')}
+    <p class="lab" dir="rtl" lang="ar" style="top:${port ? 850 : 662}px">كم سؤال؟</p>${qnRow(port)}`;
+  },
   quiz() {
-    const m = cur(), x = m.x, n = S.q.length, g = S.got[S.r], port = $('#stage').classList.contains('port'), w = pts(S, S.r)[2];
-    const q = esc(x.q).replace('___', S.shown ? `<b style="color:var(--green);text-decoration:underline">${esc(x.o[x.ok])}</b>` : '<span style="letter-spacing:-4px">_____</span>');
-    return `<section class="sheet"><p class="num"><span dir="rtl" lang="ar">السؤال ${S.r + 1} من ${n}</span><span dir="rtl" lang="ar">${STG[m.g].name}</span></p><p class="q" dir="ltr" lang="en"${port ? (x.q.length > 30 ? ' style="font-size:58px;line-height:78px"' : '') : x.q.length > 50 ? ' style="font-size:60px;line-height:84px"' : ''}>${q}</p>
-    ${x.o.map((o, i) => `<button class="opt${S.shown ? i === x.ok ? ' ok' : i === S.pick ? ' no' : '' : ''}" data-a="opt" data-v="${i}"${S.shown ? ' disabled' : ''} dir="ltr" lang="en" style="left:${52 + (i % 2) * (port ? 454 : 554)}px;top:${(port ? 330 : 310) + (i > 1 ? 130 : 0)}px${o.length > 15 ? `;font-size:${port ? 29 : 40}px` : o.length > 11 ? `;font-size:${port ? 33 : 46}px` : ''}"><em>${'ABCD'[i]}</em>${esc(o)}</button>`).join('')}
-    ${S.shown ? `<p class="why mk" dir="rtl" lang="ar" style="font-size:${port ? 36 : 40}px">${ar(x.why)}</p>` : ''}</section>
-    ${S.shown ? `<p class="pts" dir="rtl" lang="ar">${g ? `زادكم ${num(w)}` : 'راحت عليكم'}، والمجموع ${num(total(S))}</p>${main(S.r + 1 < n ? 'السؤال اللي بعده' : 'النتيجة')}`
+    const m = cur(), x = m.x, kd = x.k || 'c', n = S.q.length, g = S.got[S.r], port = $('#stage').classList.contains('port'), w = pts(S, S.r)[2], ok = x.o[x.ok];
+    const longest = Math.max(...x.o.map(o => o.length)), one = longest > (port ? 17 : 19), wide = port ? 896 : 1098; // long options go under each other
+    const mark = t => `<b style="color:var(--green);text-decoration:underline">${esc(t)}</b>`;
+    const fill = t => esc(t).replace(/\[([^\]]+)\]/, (_, u) => kd === 'x' && S.shown ? mark(ok) : `<u class="${kd === 'x' ? 'fx' : 'ab'}">${u}</u>`).replace('___', S.shown ? mark(ok) : '<span style="letter-spacing:-4px">_____</span>');
+    const lines = x.q.split(kd === 's' ? /\s+(?=[23]\. )/ : / (?=B: )/), H = one ? (port ? 122 : 112) : port ? 200 : 190; // a dialogue has two lines, steps have three
+    const fs1 = [72, 66, 60, 54, 48, 44, 40, 37, 34, 31].find(z => lines.reduce((a, t) => a + rows(t.replace(/___|\[[^\]]+\]/, u => u === '___' ? (ok.length > 5 ? ok : '_____') : kd === 'x' && ok.length > u.length - 2 ? ok : u.slice(1, -1)), (port ? 878 : 1098) / (z * .61)), 0) * z * 1.28 <= H) || 29;
+    const top = one ? (port ? 214 : 204) : port ? 330 : 310, step = one ? (port ? 104 : 94) : 130, why = x.why.replace(/[【】]/g, '').length;
+    const fs = one ? (longest > 48 ? (port ? 28 : 36) : longest > 44 ? (port ? 29 : 37) : longest > 36 ? (port ? 33 : 40) : longest > 30 ? (port ? 36 : 42) : port ? 38 : 44) : longest > 14 ? (port ? 27 : 38) : longest > 11 ? (port ? 33 : 44) : port ? 44 : 54;
+    return `<section class="sheet${one ? ' one' : ''}">${pcK(S) ? `<div class="pgb"><i style="width:${(done(S) / n * 100).toFixed(1)}%"></i></div>` : ''}<p class="num"><span dir="rtl" lang="ar">${pcK(S) ? '' : 'السؤال '}${S.r + 1} من ${n}</span><span class="kd" dir="rtl" lang="ar">${KIND[kd]}</span><span dir="rtl" lang="ar">${STG[m.g].name}</span></p><p class="q" dir="ltr" lang="en" style="font-size:${fs1}px;line-height:${Math.round(fs1 * 1.28)}px">${lines.map(fill).join('<br>')}</p>
+    ${x.o.map((o, i) => `<button class="opt${S.shown ? i === x.ok ? ' ok' : i === S.pick ? ' no' : '' : ''}" data-a="opt" data-v="${i}"${S.shown ? ' disabled' : ''} dir="ltr" lang="en" style="left:${one ? 52 : 52 + (i % 2) * (port ? 454 : 554)}px;top:${one ? top + i * step : top + (i > 1 ? step : 0)}px;${one ? `width:${wide}px;` : ''}font-size:${fs}px"><em>${'ABCD'[i]}</em>${esc(o)}</button>`).join('')}
+    ${S.shown ? `<p class="why mk" dir="rtl" lang="ar" style="font-size:${why > 56 ? (port ? 27 : 34) : why > 46 ? (port ? 31 : 38) : port ? (why > 38 ? 32 : 36) : 40}px">${ar(x.why)}</p>` : ''}</section>
+    ${S.shown ? `${pcK(S) ? `<p class="pts sp" dir="rtl" lang="ar">صح ${num(right(S))} من ${num(done(S))}<small dir="ltr">${pc(S)}%</small></p>${S.r + 1 < n ? '<button class="side fin" data-a="fin" lang="ar" dir="rtl">النتيجة<small>والمكان محفوظ</small></button>' : ''}` : `<p class="pts" dir="rtl" lang="ar">${g ? `زادكم ${num(w)}` : 'راحت عليكم'}، والمجموع ${num(total(S))}</p>`}${main(S.r + 1 < n ? 'السؤال اللي بعده' : 'النتيجة')}`
       : `<button class="askb" data-a="roll" lang="ar" dir="rtl"><span id="pick"${long(S.n)}>${S.n ? esc(who(S.n)) : '؟'}</span><small id="roll">${S.n ? 'اختر غيره' : 'اختر طالب'}</small></button><button class="miss q2" data-a="miss" lang="ar" dir="rtl">غلط</button><button class="good q2" data-a="good" lang="ar" dir="rtl">صح</button>${hush()}`}`;
   },
+  // result of a long test, or of its answered part: right out of answered, and what was missed most
+  tally() {
+    const port = $('#stage').classList.contains('port'), T = {}, t = tableOf(S), x = done(S) - right(S);
+    list(S).slice(0, S.got.length).forEach((m, i) => { const o = T[m.rule] = T[m.rule] || { n: 0, x: 0 }; o.n++; if (!S.got[i]) o.x++; });
+    const L = Object.entries(T).filter(([, o]) => o.x).sort((a, b) => b[1].x - a[1].x || b[1].x / b[1].n - a[1].x / a[1].n), lim = (port ? 9 : 12), val = c => c === S.cls ? pc(S) : bestOf(t, c);
+    return `<section class="score${t ? '' : ' wide'}"><b class="pc">${num(pc(S) + '%')}</b><span dir="rtl" lang="ar">صح ${num(right(S))} من ${num(done(S))}</span></section>${t ? `<div class="rk">${ROUND.classes.map(c => { const b = val(c); return `<div class="${c === S.cls ? 'me' : ''}"><i style="width:${b || 0}%"></i><span lang="ar" dir="rtl">${c}</span><em>${b == null ? '-' : b + '%'}</em></div>`; }).join('')}</div>` : ''}
+    <div class="sum many tl" dir="rtl" lang="ar"><b>${L.length ? 'أكثر القواعد غلطًا:' : 'ما فيه ولا غلط!'}</b>${L.slice(0, lim).map(([r, o]) => `<p class="p0">${ar(r)} <bdi dir="ltr">${o.x}/${o.n}</bdi></p>`).join('')}${L.length > lim ? `<p class="mo">و${num(L.length - lim)} غيرها</p>` : ''}</div>
+    ${redoBtn(x)}${main(S.mid ? 'كمّل الاختبار' : 'الشاشة الأولى')}`;
+  },
   result() {
+    if (pcK(S)) return this.tally();
     const t = total(S), L = list(S), lots = L.length > 6, weak = L.filter((m, i) => S.got[i] !== 2).length;
-    return `<section class="score"><b>${num(t)}</b><span dir="rtl" lang="ar">من ${FULL}</span></section><div class="rk">${ROUND.classes.map(c => { const b = bestOf(S.m, c); return `<div class="${c === S.cls ? 'me' : ''}"><i style="width:${b ? b / FULL * 100 : 0}%"></i><span lang="ar" dir="rtl">${c}</span><em>${b == null ? '-' : b}</em></div>`; }).join('')}</div>
+    return `<section class="score"><b>${num(t)}</b><span dir="rtl" lang="ar">من ${FULL}</span></section><div class="rk">${ROUND.classes.map(c => { const b = bestOf(score(S.m, S.rg), c); return `<div class="${c === S.cls ? 'me' : ''}"><i style="width:${b ? b / FULL * 100 : 0}%"></i><span lang="ar" dir="rtl">${c}</span><em>${b == null ? '-' : b}</em></div>`; }).join('')}</div>
     <div class="sum${lots ? ' many' : ''}${S.m === 'all' && weak > 16 ? ' all' : ''}" dir="rtl" lang="ar">${S.m === 'all' ? `<b>${weak ? `راجعوا هذي، ${num(weak)} من ${num(L.length)}:` : 'كل القواعد صح من أول مرة!'}</b>` : ''}${L.map((m, i) => S.m === 'all' && S.got[i] === 2 ? '' : `<p class="p${S.got[i]}">${ar(m.rule)}${lots ? '' : ` <bdi dir="ltr">${pts(S, i)[S.got[i]]}/${pts(S, i)[2]}</bdi>`}</p>`).join('')}</div>
-    ${main('جولة لفصل ثاني')}`;
+    ${S.m === 'mix' ? redoBtn(S.got.filter(x => !x).length) : ''}${main('جولة لفصل ثاني')}`;
   }
 };
+// lines that a text takes when a line holds w letters
+const rows = (t, w) => { let n = 1, x = 0; for (const a of t.split(' ')) { if (x && x + a.length > w) { n++; x = 0; } x += a.length + 1; } return n; };
+const KIND = { c: 'اختر الصحيح', x: 'صحّح اللي تحته خط', d: 'أكمل الحوار', o: 'رتّب الجملة', s: 'رتّب الخطوات', q: 'حوّلها إلى سؤال', a: 'اسأل عن اللي تحته خط', n: 'حوّلها إلى نفي', v: 'حوّلها إلى مبني للمجهول', j: 'اربط الجملتين', w: 'حط الكلمة في مكانها', k: 'أي جملة صحيحة؟', m: 'أي جملة تناسب المعنى؟', g: 'حوّلها إلى سؤال مؤدب' };
 const POSE = { home: 'idle', set: 'idle', rest: 'happy', intro: 'boast', speak: 'boast', write: 'think', explain: 'idle', pre: 'shy', exam: 'think', mix: 'boast', quiz: 'think' };
 function draw() {
   $('#view').innerHTML = V[S.v]() + (S.v === 'home' || S.v === 'set' ? '' : back()); topbar();
-  showLine(); Bot.charge(level(S)); Bot.cap(S.v === 'result' && total(S) >= 32);
-  Bot.pose(mic.bad ? 'ears' : S.v === 'speak' && S.t ? 'aha' : S.v === 'reveal' ? (S.got[S.r] ? 'happy' : 'shy') : (S.v === 'exam' || S.v === 'quiz') && S.shown ? (S.got[at(S)] ? 'happy' : 'shy') : S.v === 'result' ? (total(S) >= 20 ? 'happy' : 'shy') : POSE[S.v]);
+  showLine(); Bot.charge(level(S)); Bot.cap(S.v === 'result' && grade(S) >= .8);
+  Bot.pose(mic.bad ? 'ears' : S.v === 'speak' && S.t ? 'aha' : S.v === 'reveal' ? (S.got[S.r] ? 'happy' : 'shy') : (S.v === 'exam' || S.v === 'quiz') && S.shown ? (S.got[at(S)] ? 'happy' : 'shy') : S.v === 'result' ? (grade(S) >= .5 ? 'happy' : 'shy') : POSE[S.v]);
   if (S.v === 'write' || S.v === 'rest') clock();
   if (S.v === 'set') count();
 }
@@ -765,11 +1122,11 @@ function voice() {
   else if (S.v === 'quiz' && S.shown) say(cheer());
   else if (S.v === 'rest') say('rest');
   else if (S.v === 'pre' || S.v === 'mix') say('exam');
-  else if (S.v === 'result') say(total(S) === FULL ? 'top' : total(S) >= 20 ? 'mid' : 'low');
+  else if (S.v === 'result') say(grade(S) === 1 ? 'top' : grade(S) >= .5 ? 'mid' : 'low');
   else stopSay();
 }
 function go(n, back, keepLeft) {
-  if (!back) past.push(JSON.stringify(S)); lastGo = now; ask = '';
+  if (!back) { past.push(JSON.stringify(S)); if (past.length > 80) past = past.slice(-60); } lastGo = now; ask = '';
   mic.bad = mic.forced = false; mic.hi = mic.lo = 0;
   S = n; if (S.v === 'write') left = store.sec; if (S.v === 'rest' && !keepLeft) left = REST;
   if (S.v === 'home') past = [];
@@ -778,9 +1135,14 @@ function go(n, back, keepLeft) {
 function undo() { if (!past.length) return; const p = JSON.parse(past.pop()); go(p, true); }
 // after the last mistake of a unit comes its paper break, then the next unit or the exam
 const after = () => { const L = list(S); return S.r + 1 === L.length || L[S.r + 1].g !== L[S.r].g ? 'rest' : 'speak'; };
-function start() { used = []; past = []; delete store.run[slot(store.cls, store.mode)]; go({ v: store.mode === 'mix' ? 'mix' : 'intro', cls: store.cls, m: store.mode, r: 0, t: 0, got: [] }, true); draw(); }
-function resume() {
-  const q = JSON.parse(JSON.stringify(runOf(store.cls, store.mode))); used = q.used || []; past = q.past || []; left = q.left || 0;
+function start() { used = []; past = []; if (store.mode !== 'mix') delete store.run[slot(store.cls, store.mode)]; go({ v: store.mode === 'mix' ? 'mix' : 'intro', cls: store.cls, m: store.mode, r: 0, t: 0, got: [] }, true); draw(); }
+// a new mixed test of one kind and range, or the questions in q
+function begin(k, g, q) {
+  delete store.run[slot(S.cls, 'mix', k, g)]; ask = '';
+  go({ v: 'quiz', cls: S.cls, m: 'mix', t: 0, k, rg: g, q: q || (k === 'all' ? spread(idsOf(g)) : k === 'miss' ? spread(missIn(S.cls, g)) : deal(S.cls, k, g)), r: 0, got: [], n: 0, shown: 0 });
+}
+function resume(run) {
+  const q = JSON.parse(JSON.stringify(run || runOf(store.cls, store.mode))); used = q.used || []; past = q.past || []; left = q.left || 0;
   go(q.S.v === 'write' ? { ...q.S, v: 'speak' } : q.S, true, true);
 }
 function next() {
@@ -794,18 +1156,19 @@ function next() {
   else if (v === 'rest') go(r + 1 < n ? { ...S, v: 'speak', r: r + 1, t: 0, back: 1 } : { ...S, v: 'pre', r: 0, ...(S.m === 'all' ? { q: drawExam() } : {}) });
   else if (v === 'pre') go({ ...S, v: 'exam', r: 0, shown: 0 });
   else if (v === 'exam' && !S.shown) { go({ ...S, shown: 1 }); tone(S.got[at(S)] ? SFX.good : SFX.miss); }
-  else if (v === 'mix') go({ ...S, v: 'quiz', q: deal(S.cls, store.qn), r: 0, got: [], n: 0, shown: 0 });
+  else if (v === 'mix') { const k = kindNow(S.cls, store.rg), q = runAt(S.cls, k, store.rg); q ? resume(q) : begin(k, store.rg); }
   else if (v === 'quiz' && !S.shown) return;
+  else if (v === 'result' && S.mid) { past.pop(); go({ ...S, v: 'quiz', mid: 0, r: r + 1, shown: 0, n: 0 }, true); }
   else if ((v === 'exam' || v === 'quiz') && r + 1 < n) go({ ...S, r: r + 1, shown: 0, n: 0 });
   else if (v === 'exam' || v === 'quiz') {
-    if (S.cls !== TRIAL) { const b = store.best[S.m] = store.best[S.m] || {}; b[S.cls] = Math.max(b[S.cls] || 0, total(S)); delete store.run[slot(S.cls, S.m)]; save(); }
-    go({ ...S, v: 'result' }); if (total(S) >= 32) tone(SFX.win);
+    if (S.cls !== TRIAL) { const t = tableOf(S), b = t && (store.best[t] = store.best[t] || {}); if (t) b[S.cls] = Math.max(b[S.cls] || 0, pcK(S) ? pc(S) : total(S)); delete store.run[slotS(S)]; save(); }
+    go({ ...S, v: 'result' }); if (grade(S) >= .8) tone(SFX.win);
   }
   else if (v === 'result') go({ v: 'home' });
 }
 // mixed test: the teacher presses the student's option, or right / wrong
 function mark(ok, pick) {
-  const got = S.got.slice(), id = S.q[S.r], seen = seenOf(S.cls); got[S.r] = ok ? 2 : 0; if (!seen.includes(id)) seen.push(id); rolling = 0;
+  const got = S.got.slice(), id = S.q[S.r], seen = seenOf(S.cls); got[S.r] = ok ? 2 : 0; if (!seen.includes(id)) seen.push(id); rolling = 0; noteMiss(S.cls, id, ok);
   go({ ...S, got, shown: 1, pick }); tone(ok ? SFX.good : SFX.miss);
 }
 function judge(ok) {
@@ -855,13 +1218,17 @@ const ACT = {
   cls: v => { store.cls = v; ask = ''; save(); draw(); }, mode: v => { store.mode = v; ask = ''; save(); draw(); },
   sec: v => { readNames(); store.sec = +v; save(); draw(); },
   size: v => { readNames(); store.size = Math.max(5, Math.min(60, store.size + +v)); save(); draw(); },
-  qn: v => { store.qn = +v; save(); draw(); }, opt: v => { if (S.v === 'quiz' && !S.shown && now - lastGo > .35) mark(+v === cur().x.ok, +v); },
+  qn: v => { store.qn = +v || v; ask = ''; save(); draw(); }, other: () => { if (now - lastGo > .35) start(); },
+  again: () => { if (ask !== 'again') { ask = 'again'; draw(); } else begin(kindNow(S.cls, store.rg), store.rg); },
+  fin: () => { if (S.v === 'quiz' && S.shown && now - lastGo > .35) go({ ...S, v: 'result', mid: 1 }); },
+  redo: () => { if (S.v !== 'result' || S.m !== 'mix' || now - lastGo < .35) return; const q = S.q.filter((k, i) => S.got[i] === 0); if (q.length) begin('miss', S.rg || 'all', spread(q)); }, opt: v => { if (S.v === 'quiz' && !S.shown && now - lastGo > .35) mark(+v === cur().x.ok, +v); },
+  rg: v => { store.rg = v; ask = ''; save(); draw(); },
   line: () => { store.line = store.line ? 0 : 1; save(); showLine(); },
   set: () => { ask = ''; S = { v: 'set' }; lastGo = now; draw(); },
   home: () => { if (S.v === 'home' || S.v === 'set') return; keep(); go({ v: 'home' }); },
   ans: () => { S.open = S.open ? 0 : 1; draw(); keep(); },
   fresh: () => { if (ask !== 'fresh') { ask = 'fresh'; draw(); } else start(); },
-  reset: () => { readNames(); if (ask !== 'reset') ask = 'reset'; else { store.best = {}; store.run = {}; store.mix = {}; ask = ''; save(); } draw(); }
+  reset: () => { readNames(); if (ask !== 'reset') ask = 'reset'; else { store.best = {}; store.run = {}; store.mix = {}; store.miss = {}; ask = ''; save(); } draw(); }
 };
 document.addEventListener('input', e => { if (e.target.id === 'names') count(); });
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; if (e.detail) b.blur(); ACT[b.dataset.a](b.dataset.v); });

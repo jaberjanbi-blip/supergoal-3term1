@@ -221,6 +221,19 @@ button.opt:disabled{cursor:default;color:var(--ink)}button.opt:active:disabled{t
 .port .ul{left:auto;right:40px;top:1130px;width:340px;height:88px;line-height:66px}
 .port #bar.cut,.port #pick.cut{left:40px;width:1000px}
 .port .step.lgs{font-size:42px}.port .mean{font-size:38px;line-height:58px}
+
+/* mixed test: kinds, long test, its result */
+.main.sm{font-size:46px}
+.side.redo{left:660px;width:590px;background:var(--orange);font-size:50px}
+.side.fin{left:660px;width:240px;font-size:44px}.side.fin small{font-size:24px}
+.pts.sp{left:920px;width:330px;font-size:42px;line-height:58px;padding-top:4px}.pts.sp small{display:block;font:700 38px/46px Lexend,sans-serif;color:var(--blue)}
+.pgb{position:absolute;left:0;right:0;top:0;height:16px;border-radius:20px 20px 0 0;overflow:hidden;background:#D5DCEF}.pgb i{display:block;height:16px;background:var(--blue)}
+.qn{left:auto;top:728px;height:112px;font:400 44px/52px Lalezar,LalezarL,Alexandria,sans-serif}.qn small{display:block;font:700 26px/36px Alexandria,Lexend,sans-serif}
+.score .pc{font-size:170px}.score.wide{width:1220px}
+.sum.tl{top:578px}.sum.tl b{font-size:32px;line-height:42px}.sum.tl .mo{background:none;border-color:transparent}
+.port .qn{left:auto;top:918px}.port .side.redo{left:460px;width:580px;bottom:200px}.port .side.fin{left:460px;width:210px;bottom:auto;top:1090px}.port .pts.sp{left:690px;width:350px}.port .score.wide{left:40px;width:1000px}
+.port .sum.tl{top:1230px}
+.port .main.sm{font-size:39px}
 </style></head>
 <body>
 <div id="fit"><div id="stage">
@@ -342,7 +355,7 @@ const I = {
 const KEY = 'fahman-' + ROUND.id, STG = ROUND.stages;
 const M = STG.flatMap((g, i) => g.mistakes.map(m => ({ ...m, g: i }))); // m.n = number of its clips, m.g = its unit
 const TRIAL = 'تجربة', REST = 300, FULL = 40; // every exam is out of 40
-const store = { best: {}, cls: ROUND.classes[0], sec: 30, size: 35, sens: 5, line: 1, mode: 'all', names: {}, run: {}, mix: {}, qn: 10, rg: 'all' }; // mix = questions each class got right in the mixed test, qn = its length, rg = its words: 'all', one stage, or 'ex' = the words of the regional exams
+const store = { best: {}, cls: ROUND.classes[0], sec: 30, size: 35, sens: 5, line: 1, mode: 'all', names: {}, run: {}, mix: {}, miss: {}, qn: 10, rg: 'all' }; // mix = questions each class got right in the mixed test, qn = its length, rg = its words: 'all', one stage, or 'ex' = the words of the regional exams
 try {
   const own = localStorage.getItem(KEY), old = own ? {} : JSON.parse(ROUND.from.map(f => localStorage.getItem('fahman-' + f)).find(Boolean) || '{}') || {};
   if (own) Object.assign(store, JSON.parse(own));
@@ -350,12 +363,14 @@ try {
 } catch (e) {}
 if (!['all', 'mix'].includes(store.mode) && !STG[store.mode]) store.mode = 'all';
 if (!['all', 'ex'].includes(store.rg) && !STG[store.rg]) store.rg = 'all';
+if (![10, 20, 'all', 'miss'].includes(store.qn)) store.qn = 10;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
 const bestOf = (m, c) => (store.best[m] || {})[c];
 
 let S = { v: 'home' }, past = [], left = 0, muted = false, lastGo = 0, now = 0, used = [], ask = '', kept = 0;
 // a run is all units ('all'), one unit ('0'..) or the mixed test ('mix'); S.r counts inside it
 const WORD = ROUND.words, POOL = ROUND.pool.map((x, i) => ({ x, i, g: WORD[x.w][2], ex: WORD[x.w][3], rule: `【${WORD[x.w][0]}】` })); // every question of the mixed test; WORD = [English, Arabic, stage, 1 if it came in the exams]
+const KEYOF = k => POOL[k].x.w, RANGE = {}, idsOf = g => RANGE[g] = RANGE[g] || POOL.filter(q => g === 'all' || (g === 'ex' ? q.ex : q.g === +g)).map(q => q.i);
 const list = s => s.m === 'mix' ? (s.q || []).map(k => POOL[k]) : s.m === 'all' ? M : M.filter(m => m.g === +s.m);
 const ex = s => s.m !== 'mix' && s.q || list(s).map((_, i) => i); // places in list(s) that the exam asks: all of them, or S.q in a long run
 const at = s => s.v === 'exam' ? ex(s)[s.r] : s.r;
@@ -395,17 +410,44 @@ function deal(c, n, rg = 'all') {
   }
   return shuffle(out);
 }
+// the whole pool in an order that keeps questions on the same thing apart
+function spread(ids) {
+  const by = {}, out = []; ids.forEach(k => (by[KEYOF(k)] = by[KEYOF(k)] || []).push(k));
+  for (const r in by) shuffle(by[r]).forEach((k, j, a) => out.push([(j + Math.random()) / a.length, k]));
+  const L = out.sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  for (let i = 1; i < L.length; i++) if (KEYOF(L[i]) === KEYOF(L[i - 1])) { const j = L.findIndex((k, x) => x > i && KEYOF(k) !== KEYOF(L[i])); if (j > 0) [L[i], L[j]] = [L[j], L[i]]; }
+  return L;
+}
+// questions a class has missed and not yet answered right in a later test
+const miss0 = [], missOf = c => c === TRIAL ? miss0 : (store.miss = store.miss || {})[c] || [];
+const missIn = (c, g) => missOf(c).filter(k => idsOf(g).includes(k));
+function noteMiss(c, id, ok) { const L = c === TRIAL ? miss0 : store.miss[c] = missOf(c), i = L.indexOf(id); if (ok && i >= 0) L.splice(i, 1); if (!ok && i < 0) L.push(id); }
+// S.k = kind of mixed test: 10, 20, 'all' = every question of its range, 'miss' = missed ones only. The last two are marked right out of answered, with a percentage.
+const pcK = s => s.m === 'mix' && (s.k === 'all' || s.k === 'miss');
+const right = s => (s.got || []).filter(x => x === 2).length, done = s => (s.got || []).filter(x => x != null).length;
+const pc = s => done(s) ? Math.round(right(s) / done(s) * 100) : 0;
+const grade = s => pcK(s) ? pc(s) / 100 : total(s) / FULL;
+const kindNow = (c, g) => store.qn === 'miss' && !missIn(c, g).length ? 10 : store.qn;
 const roster = () => store.names[S.cls || store.cls] || [];
 const crowd = () => roster().length || store.size;
 const who = n => roster().length ? roster()[n - 1] || '؟' : 'الرقم ' + n;
-// where a class stopped, one place for each round: written after every step, read by «كمّل»
-const slot = (c, m) => c + '|' + m;
+// where a class stopped, one place for each round, and for the mixed test one for each kind and range: written after every step, read by «كمّل»
+const slot = (c, m, k, g) => m === 'mix' && k ? `${c}|mix|${k}|${g || 'all'}` : c + '|' + m, slotS = s => slot(s.cls, s.m, s.k, s.rg);
+try { // places saved before there were kinds
+  for (const key of Object.keys(store.run)) if (key.endsWith('|mix')) {
+    const r = store.run[key], n = r && r.S && Array.isArray(r.S.q) && r.S.q.length; delete store.run[key]; if (!n) continue;
+    const add = s => ({ ...s, k: n, rg: s.rg || 'all' }); r.S = add(r.S); r.past = (r.past || []).map(p => { const s = JSON.parse(p); return JSON.stringify(s.v === 'quiz' ? add(s) : s); });
+    store.run[slotS(r.S)] = r;
+  }
+} catch (e) {}
 function keep() {
-  kept = now; if (['home', 'set', 'mix', 'result'].includes(S.v) || S.cls === TRIAL) return;
-  store.run[slot(S.cls, S.m)] = { S, used, left, past: past.slice(-12) }; save();
+  kept = now; if (['home', 'set', 'mix', 'result'].includes(S.v) || S.cls === TRIAL || S.v === 'quiz' && !done(S)) return;
+  store.run[slotS(S)] = { S, used, left, past: past.slice(-12), at: Date.now() }; save();
 }
-const runOf = (c, m) => { const q = store.run[slot(c, m)]; try { return q && V[q.S.v] && q.S.m === m && list(q.S)[at(q.S) || 0] ? q : null; } catch (e) { return null; } };
-const place = s => s.v === 'rest' ? 'من الراحة' : s.v === 'exam' || s.v === 'pre' ? 'من الاختبار' : s.v === 'quiz' ? `من السؤال ${s.r + 1}` : `من الخطأ ${s.r + 1}`;
+const good = (q, m) => { try { return q && V[q.S.v] && q.S.m === m && list(q.S)[at(q.S) || 0] && list(q.S).every(Boolean) ? q : null; } catch (e) { return null; } };
+const runAt = (c, k, g) => good(store.run[slot(c, 'mix', k, g)], 'mix');
+const runOf = (c, m) => m !== 'mix' ? good(store.run[slot(c, m)], m) : Object.keys(store.run).filter(k => k.startsWith(c + '|mix|')).map(k => good(store.run[k], m)).filter(Boolean).sort((a, b) => (b.at || 0) - (a.at || 0))[0] || null; // mixed test: the latest one
+const place = s => s.v === 'rest' ? 'من الراحة' : s.v === 'exam' || s.v === 'pre' ? 'من الاختبار' : s.v === 'quiz' ? `من السؤال ${s.r + 1}${pcK(s) ? ` من ${s.q.length}` : ''}` : `من الخطأ ${s.r + 1}`;
 
 /* ---------- sound ---------- */
 const player = new Audio(); // one element for every line: phones allow sound only on an element that a tap has started
@@ -516,16 +558,25 @@ const long = n => n && who(n).length > 20 ? ' style="font-size:46px"' : '';
 const hush = () => `<div id="hush"${S.v === 'quiz' ? ' class="slim"' : ''} dir="rtl" lang="ar"${mic.bad ? '' : ' hidden'}>${S.v === 'quiz' ? 'خلّوه يجاوب، ما نسمعه!' : S.v === 'write' ? 'صوتكم عالي، فهمان موقّف!' : 'خلّوه يشرح، فهمان ما يسمع!'}${S.v === 'quiz' ? '' : '<small>إذا هدأ الفصل يكمل لحاله</small>'}</div>`;
 const many = n => n > 10 ? n + ' سؤال' : n + ' أسئلة';
 
+const tableOf = s => !pcK(s) ? score(s.m, s.rg) : s.k === 'all' ? 'full:' + (s.rg || 'all') : ''; // a repeat of missed questions has no score table
+const redoBtn = n => n ? `<button class="side redo" data-a="redo" lang="ar" dir="rtl">أعيدوا الغلط بس<small>${many(n)}</small></button>` : '';
+// number of questions: 10, 20, all of the range, and the missed ones when there are any; then start, or continue a saved test
+function qnRow(port) {
+  const g = store.rg, k = kindNow(S.cls, g), x = missIn(S.cls, g).length, all = idsOf(g).length, run = runAt(S.cls, k, g);
+  const B = [[10, '10', 'أسئلة'], [20, '20', 'سؤال'], ['all', 'كل الأسئلة', many(all)], ...(x ? [['miss', 'الغلط بس', many(x)]] : [])], W = port ? [170, 170, 330, 285] : [220, 220, 400, 320], gap = port ? 15 : 20;
+  return B.map(([v, t, s], i) => `<button class="qn${k === v ? ' sel' : ''}" data-a="qn" data-v="${v}" lang="ar" dir="rtl" style="right:${40 + W.slice(0, i).reduce((a, w) => a + w + gap, 0)}px;width:${W[i]}px">${t}<small>${s}</small></button>`).join('')
+    + (run ? `<button class="side b" data-a="again" lang="ar" dir="rtl">${ask === 'again' ? 'متأكد؟<small>اضغط مرة ثانية</small>' : 'ابدأ من جديد<small>يمسح المكان</small>'}</button>` : '') + main(run ? 'كمّل ' + place(run.S) : 'ابدأ الاختبار', run && pcK(run.S) ? ' sm' : '');
+}
 const V = {
   home() {
     const port = $('#stage').classList.contains('port'), y = port ? 130 : 0, w = port ? 202 : 244, run = runOf(store.cls, store.mode), n = roster().length;
     const cls = [...ROUND.classes, TRIAL], modes = ['all', ...STG.map((g, i) => String(i)), 'mix'], last = String(STG.length - 1), W = m => m === 'all' || m === 'mix' ? (port ? 138 : 172) : m === last ? (port ? 138 : 156) : port ? 84 : 98, gap = port ? 8 : 11, X = i => 40 + modes.slice(0, i).reduce((a, m) => a + W(m) + gap, 0);
     const chip = (i, top, sel, a, v, t, sub) => `<button class="chip${sel ? ' sel' : ''}" data-a="${a}" data-v="${v}" lang="ar" dir="rtl" style="top:${top + y}px;right:${40 + i * w}px">${t}<small>${sub}</small></button>`;
     return `<h1 class="h1" dir="rtl" lang="ar">فهمان</h1><p class="sub" dir="rtl" lang="ar">طالب جديد، واثق من نفسه، وكلماته كلها غلط. علّموه!<br>وإذا علا صوت الفصل يسد أذنه ويوقف لين تهدون.</p>
-    <p class="lab" dir="rtl" lang="ar" style="top:${432 + y}px">الفصل</p>${cls.map((c, i) => chip(i, 494, store.cls === c, 'cls', c, c, c === TRIAL ? 'بدون حفظ' : bestOf(score(store.mode, store.rg), c) != null ? `أعلى ${num(bestOf(score(store.mode, store.rg), c))}` : runOf(c, store.mode) ? 'ما كمّل' : 'ما لعب')).join('')}
+    <p class="lab" dir="rtl" lang="ar" style="top:${432 + y}px">الفصل</p>${cls.map((c, i) => chip(i, 494, store.cls === c, 'cls', c, c, c === TRIAL ? 'بدون حفظ' : bestOf(score(store.mode, store.rg), c) != null ? `أعلى ${num(bestOf(score(store.mode, store.rg), c))}` : store.mode === 'mix' && bestOf('full:' + store.rg, c) != null ? `أعلى ${num(bestOf('full:' + store.rg, c) + '%')}` : runOf(c, store.mode) ? 'ما كمّل' : 'ما لعب')).join('')}
     <p class="lab" dir="rtl" lang="ar" style="top:${648 + y}px">الجولة</p>${modes.map((m, i) => `<button class="chip${m === 'all' || m === 'mix' ? '' : ' un'}${store.mode === m ? ' sel' : ''}" data-a="mode" data-v="${m}" lang="ar" dir="rtl" style="top:${710 + y}px;right:${X(i)}px;width:${W(m)}px">${m === 'all' ? `الكل<small>${M.length} خطأ</small>` : m === 'mix' ? 'مختلط<small>اختبار</small>' : m === last ? '<small>كلمات</small><span class="nm">النماذج</span>' : `<small>الوحدة</small>${+m + 1}`}</button>`).join('')}
-    ${main(run ? 'كمّل ' + place(run.S) : store.mode === 'mix' ? 'ابدأ الاختبار' : 'ابدأ الجولة')}
-    <button class="side a" data-a="set" lang="ar" dir="rtl">الإعدادات<small>${n ? `${n} اسم` : 'الأسماء والوقت'}</small></button>${run ? `<button class="side b" data-a="fresh" lang="ar" dir="rtl">${ask === 'fresh' ? 'متأكد؟<small>اضغط مرة ثانية</small>' : `ابدأ من جديد<small>${modeName(store.mode)}</small>`}</button>` : ''}`;
+    ${main(run ? 'كمّل ' + place(run.S) : store.mode === 'mix' ? 'ابدأ الاختبار' : 'ابدأ الجولة', run && pcK(run.S) ? ' sm' : '')}
+    <button class="side a" data-a="set" lang="ar" dir="rtl">الإعدادات<small>${n ? `${n} اسم` : 'الأسماء والوقت'}</small></button>${run && store.mode === 'mix' ? '<button class="side b" data-a="other" lang="ar" dir="rtl">اختبار ثاني<small>10 أو 20 أو الكل</small></button>' : run ? `<button class="side b" data-a="fresh" lang="ar" dir="rtl">${ask === 'fresh' ? 'متأكد؟<small>اضغط مرة ثانية</small>' : `ابدأ من جديد<small>${modeName(store.mode)}</small>`}</button>` : ''}`;
   },
   set() {
     const port = $('#stage').classList.contains('port'), y = port ? 720 : 0, names = roster();
@@ -567,9 +618,9 @@ const V = {
   },
   mix() {
     const port = $('#stage').classList.contains('port'), R = ['all', ...STG.slice(0, 6).map((g, i) => String(i)), 'ex'], W = m => m === 'all' ? (port ? 176 : 220) : m === 'ex' ? (port ? 214 : 262) : port ? 84 : 104, gap = port ? 7 : 11;
-    return `<section class="say short"><p class="line" dir="rtl" lang="ar">الاختبار المختلط، من 40</p><p class="eng" dir="rtl" lang="ar" style="text-align:right;font-size:${port ? 56 : 64}px;line-height:${port ? 84 : 92}px">اختبار؟ عادي، أنا جاهز!</p><p class="mean" dir="rtl" lang="ar">أنتم تجاوبون هالمرة، وفهمان يتفرّج.</p></section><svg class="tail up" viewBox="0 0 100 90"><path d="M110 4 L10 72 L110 82" fill="#fff" stroke="#17203D" stroke-width="9" stroke-linejoin="round"/><path d="M82 29 L101 16 V76 L82 74 Z" fill="#fff"/></svg>
+    return `<section class="say short"><p class="line" dir="rtl" lang="ar">الاختبار المختلط</p><p class="eng" dir="rtl" lang="ar" style="text-align:right;font-size:${port ? 56 : 64}px;line-height:${port ? 84 : 92}px">اختبار؟ عادي، أنا جاهز!</p><p class="mean" dir="rtl" lang="ar">أنتم تجاوبون هالمرة، وفهمان يتفرّج.</p></section><svg class="tail up" viewBox="0 0 100 90"><path d="M110 4 L10 72 L110 82" fill="#fff" stroke="#17203D" stroke-width="9" stroke-linejoin="round"/><path d="M82 29 L101 16 V76 L82 74 Z" fill="#fff"/></svg>
     <p class="lab" dir="rtl" lang="ar" style="top:${port ? 640 : 452}px">من أي كلمات؟</p>${R.map((m, i) => `<button class="chip rg${store.rg === m ? ' sel' : ''}" data-a="rg" data-v="${m}" lang="ar" dir="rtl" style="top:${port ? 706 : 518}px;right:${40 + R.slice(0, i).reduce((a, x) => a + W(x) + gap, 0)}px;width:${W(m)}px">${m === 'all' ? 'كل الكلمات' : m === 'ex' ? 'كلمات المركزي' : `<small>الوحدة</small>${+m + 1}`}</button>`).join('')}
-    <p class="lab" dir="rtl" lang="ar" style="top:${port ? 850 : 662}px">كم سؤال؟</p>${[10, 20].map((n, i) => `<button class="qn${store.qn === n ? ' sel' : ''}" data-a="qn" data-v="${n}" lang="ar" dir="rtl" style="--i:${i}">${many(n)}</button>`).join('')}${main('ابدأ الاختبار')}`;
+    <p class="lab" dir="rtl" lang="ar" style="top:${port ? 850 : 662}px">كم سؤال؟</p>${qnRow(port)}`;
   },
   quiz() {
     const m = cur(), x = m.x, n = S.q.length, g = S.got[S.r], port = $('#stage').classList.contains('port'), w = pts(S, S.r)[2], [en, mean] = WORD[x.w];
@@ -583,25 +634,35 @@ const V = {
       : `<p class="q" dir="ltr" lang="en" style="${one ? sz([34, port ? 48 : 58], [port ? 52 : 80, port ? 38 : 44], [99, port ? 34 : 38]) : port ? sz([30, 60], [60, 48], [99, 42]) : sz([28, 72], [56, 60], [99, 50])}">${fill(x.q)}</p>`;
     const top = one ? (port ? 214 : 204) : port ? 330 : 310, step = one ? (port ? 104 : 94) : 130, wide = port ? 896 : 1098;
     const fs = one ? (longest > 30 ? (port ? 34 : 40) : port ? 38 : 44) : longest > 14 ? (port ? 27 : 38) : longest > 11 ? (port ? 33 : 44) : port ? 44 : 54;
-    return `<section class="sheet${one ? ' one' : ''}"><p class="num"><span dir="rtl" lang="ar">السؤال ${S.r + 1} من ${n}</span><span class="kd" dir="rtl" lang="ar">${/^“|:$/.test(x.q) && x.k === 'w' ? 'وش الجملة المناسبة؟' : KIND[x.k]}</span><span dir="rtl" lang="ar">${m.g < 6 ? STG[m.g].name : ''}${m.ex ? `<mark>${m.g < 6 ? 'جا في المركزي' : 'من نماذج المركزي'}</mark>` : ''}</span></p>${Q}
+    return `<section class="sheet${one ? ' one' : ''}">${pcK(S) ? `<div class="pgb"><i style="width:${(done(S) / n * 100).toFixed(1)}%"></i></div>` : ''}<p class="num"><span dir="rtl" lang="ar">${pcK(S) ? '' : 'السؤال '}${S.r + 1} من ${n}</span><span class="kd" dir="rtl" lang="ar">${/^“|:$/.test(x.q) && x.k === 'w' ? 'وش الجملة المناسبة؟' : KIND[x.k]}</span><span dir="rtl" lang="ar">${m.g < 6 ? STG[m.g].name : ''}${m.ex ? `<mark>${m.g < 6 ? 'جا في المركزي' : 'من نماذج المركزي'}</mark>` : ''}</span></p>${Q}
     ${x.o.map((o, i) => `<button class="opt${arOpt ? ' ar' : ''}${S.shown ? i === x.a ? ' ok' : i === S.pick ? ' no' : '' : ''}" data-a="opt" data-v="${i}"${S.shown ? ' disabled' : ''} dir="${arOpt ? 'rtl' : 'ltr'}" lang="${arOpt ? 'ar' : 'en'}" style="left:${one ? 52 : 52 + (i % 2) * (port ? 454 : 554)}px;top:${one ? top + i * step : top + (i > 1 ? step : 0)}px;${one ? `width:${wide}px;` : ''}font-size:${fs}px"><em>${'ABCD'[i]}</em>${esc(o)}</button>`).join('')}
     ${S.shown ? `<p class="why mk" dir="rtl" lang="ar"${x.y || en.length + mean.length > (port ? 36 : 46) ? ` style="font-size:${port ? 28 : 34}px"` : ''}>${x.y ? ar(x.y) : `<bdi dir="ltr" lang="en">${esc(en)}</bdi><i></i>${esc(mean)}`}</p>` : ''}</section>
-    ${S.shown ? `<p class="pts" dir="rtl" lang="ar">${g ? `زادكم ${num(w)}` : 'راحت عليكم'}، والمجموع ${num(total(S))}</p>${main(S.r + 1 < n ? 'السؤال اللي بعده' : 'النتيجة')}`
+    ${S.shown ? `${pcK(S) ? `<p class="pts sp" dir="rtl" lang="ar">صح ${num(right(S))} من ${num(done(S))}<small dir="ltr">${pc(S)}%</small></p>${S.r + 1 < n ? '<button class="side fin" data-a="fin" lang="ar" dir="rtl">النتيجة<small>والمكان محفوظ</small></button>' : ''}` : `<p class="pts" dir="rtl" lang="ar">${g ? `زادكم ${num(w)}` : 'راحت عليكم'}، والمجموع ${num(total(S))}</p>`}${main(S.r + 1 < n ? 'السؤال اللي بعده' : 'النتيجة')}`
       : `<button class="askb" data-a="roll" lang="ar" dir="rtl"><span id="pick"${long(S.n)}>${S.n ? esc(who(S.n)) : '؟'}</span><small id="roll">${S.n ? 'اختر غيره' : 'اختر طالب'}</small></button><button class="miss q2" data-a="miss" lang="ar" dir="rtl">غلط</button><button class="good q2" data-a="good" lang="ar" dir="rtl">صح</button>${hush()}`}`;
   },
+  // result of a long test, or of its answered part: right out of answered, and what was missed most
+  tally() {
+    const port = $('#stage').classList.contains('port'), T = {}, t = tableOf(S), x = done(S) - right(S);
+    list(S).slice(0, S.got.length).forEach((m, i) => { const o = T[m.rule] = T[m.rule] || { n: 0, x: 0 }; o.n++; if (!S.got[i]) o.x++; });
+    const L = Object.entries(T).filter(([, o]) => o.x).sort((a, b) => b[1].x - a[1].x || b[1].x / b[1].n - a[1].x / a[1].n), lim = (port ? 14 : 26), val = c => c === S.cls ? pc(S) : bestOf(t, c);
+    return `<section class="score${t ? '' : ' wide'}"><b class="pc">${num(pc(S) + '%')}</b><span dir="rtl" lang="ar">صح ${num(right(S))} من ${num(done(S))}</span></section>${t ? `<div class="rk">${ROUND.classes.map(c => { const b = val(c); return `<div class="${c === S.cls ? 'me' : ''}"><i style="width:${b || 0}%"></i><span lang="ar" dir="rtl">${c}</span><em>${b == null ? '-' : b + '%'}</em></div>`; }).join('')}</div>` : ''}
+    <div class="sum many tl" dir="rtl" lang="ar"><b>${L.length ? 'راجعوا هالكلمات:' : 'ما فيه ولا غلط!'}</b>${L.slice(0, lim).map(([r, o]) => `<p class="p0">${ar(r)}${o.n > 1 ? ` <bdi dir="ltr">${o.x}/${o.n}</bdi>` : ''}</p>`).join('')}${L.length > lim ? `<p class="mo">و${num(L.length - lim)} غيرها</p>` : ''}</div>
+    ${redoBtn(x)}${main(S.mid ? 'كمّل الاختبار' : 'الشاشة الأولى')}`;
+  },
   result() {
+    if (pcK(S)) return this.tally();
     const t = total(S), L = list(S), lots = L.length > 6, weak = L.filter((m, i) => S.got[i] !== 2).length;
     return `<section class="score"><b>${num(t)}</b><span dir="rtl" lang="ar">من ${FULL}</span></section><div class="rk">${ROUND.classes.map(c => { const b = bestOf(score(S.m, S.rg), c); return `<div class="${c === S.cls ? 'me' : ''}"><i style="width:${b ? b / FULL * 100 : 0}%"></i><span lang="ar" dir="rtl">${c}</span><em>${b == null ? '-' : b}</em></div>`; }).join('')}</div>
     ${S.m === 'mix' ? `<p class="step rs" dir="rtl" lang="ar">${rgName(S.rg)}</p>` : ''}<div class="sum${S.m === 'mix' ? ' mx' : ''}${lots ? ' many' : ''}${S.m === 'all' && weak > 16 ? ' all' : ''}" dir="rtl" lang="ar">${S.m === 'all' ? `<b>${weak ? `راجعوا هذي، ${num(weak)} من ${num(L.length)}:` : 'كل الكلمات صح من أول مرة!'}</b>` : ''}${L.map((m, i) => S.m === 'all' && S.got[i] === 2 ? '' : `<p class="p${S.got[i]}">${ar(m.rule)}${lots ? '' : ` <bdi dir="ltr">${pts(S, i)[S.got[i]]}/${pts(S, i)[2]}</bdi>`}</p>`).join('')}</div>
-    ${main('جولة لفصل ثاني')}`;
+    ${S.m === 'mix' ? redoBtn(S.got.filter(x => !x).length) : ''}${main('جولة لفصل ثاني')}`;
   }
 };
 const KIND = { m: 'اختر المعنى', r: 'اختر الكلمة', w: 'أي كلمة هذا معناها؟', f: 'أكمل الفراغ', t: 'أكمل التعبير', o: 'وش المختلف؟', l: 'الحرف الناقص', s: 'الإملاء الصحيح', p: 'وش اللي في الصورة؟' };
 const POSE = { home: 'idle', set: 'idle', rest: 'happy', intro: 'boast', speak: 'boast', write: 'think', explain: 'idle', pre: 'shy', exam: 'think', mix: 'boast', quiz: 'think' };
 function draw() {
   $('#view').innerHTML = V[S.v]() + (S.v === 'home' || S.v === 'set' ? '' : back()); topbar();
-  showLine(); Bot.charge(level(S)); Bot.cap(S.v === 'result' && total(S) >= 32);
-  Bot.pose(mic.bad ? 'ears' : S.v === 'speak' && S.t ? 'aha' : S.v === 'reveal' ? (S.got[S.r] ? 'happy' : 'shy') : (S.v === 'exam' || S.v === 'quiz') && S.shown ? (S.got[at(S)] ? 'happy' : 'shy') : S.v === 'result' ? (total(S) >= 20 ? 'happy' : 'shy') : POSE[S.v]);
+  showLine(); Bot.charge(level(S)); Bot.cap(S.v === 'result' && grade(S) >= .8);
+  Bot.pose(mic.bad ? 'ears' : S.v === 'speak' && S.t ? 'aha' : S.v === 'reveal' ? (S.got[S.r] ? 'happy' : 'shy') : (S.v === 'exam' || S.v === 'quiz') && S.shown ? (S.got[at(S)] ? 'happy' : 'shy') : S.v === 'result' ? (grade(S) >= .5 ? 'happy' : 'shy') : POSE[S.v]);
   if (S.v === 'write' || S.v === 'rest') clock();
   if (S.v === 'set') count();
 }
@@ -620,11 +681,11 @@ function voice() {
   else if (S.v === 'quiz' && S.shown) say(cheer());
   else if (S.v === 'rest') say('rest');
   else if (S.v === 'pre' || S.v === 'mix') say('exam');
-  else if (S.v === 'result') say(total(S) === FULL ? 'top' : total(S) >= 20 ? 'mid' : 'low');
+  else if (S.v === 'result') say(grade(S) === 1 ? 'top' : grade(S) >= .5 ? 'mid' : 'low');
   else stopSay();
 }
 function go(n, back, keepLeft) {
-  if (!back) past.push(JSON.stringify(S)); lastGo = now; ask = '';
+  if (!back) { past.push(JSON.stringify(S)); if (past.length > 80) past = past.slice(-60); } lastGo = now; ask = '';
   mic.bad = mic.forced = false; mic.hi = mic.lo = 0;
   S = n; if (S.v === 'write') left = store.sec; if (S.v === 'rest' && !keepLeft) left = REST;
   if (S.v === 'home') past = [];
@@ -633,9 +694,14 @@ function go(n, back, keepLeft) {
 function undo() { if (!past.length) return; const p = JSON.parse(past.pop()); go(p, true); }
 // after the last mistake of a unit comes its paper break, then the next unit or the exam
 const after = () => { const L = list(S); return S.r + 1 === L.length || L[S.r + 1].g !== L[S.r].g ? 'rest' : 'speak'; };
-function start() { used = []; past = []; delete store.run[slot(store.cls, store.mode)]; go({ v: store.mode === 'mix' ? 'mix' : 'intro', cls: store.cls, m: store.mode, r: 0, t: 0, got: [] }, true); draw(); }
-function resume() {
-  const q = JSON.parse(JSON.stringify(runOf(store.cls, store.mode))); used = q.used || []; past = q.past || []; left = q.left || 0;
+function start() { used = []; past = []; if (store.mode !== 'mix') delete store.run[slot(store.cls, store.mode)]; go({ v: store.mode === 'mix' ? 'mix' : 'intro', cls: store.cls, m: store.mode, r: 0, t: 0, got: [] }, true); draw(); }
+// a new mixed test of one kind and range, or the questions in q
+function begin(k, g, q) {
+  delete store.run[slot(S.cls, 'mix', k, g)]; ask = '';
+  go({ v: 'quiz', cls: S.cls, m: 'mix', t: 0, k, rg: g, q: q || (k === 'all' ? spread(idsOf(g)) : k === 'miss' ? spread(missIn(S.cls, g)) : deal(S.cls, k, g)), r: 0, got: [], n: 0, shown: 0 });
+}
+function resume(run) {
+  const q = JSON.parse(JSON.stringify(run || runOf(store.cls, store.mode))); used = q.used || []; past = q.past || []; left = q.left || 0;
   go(q.S.v === 'write' ? { ...q.S, v: 'speak' } : q.S, true, true);
 }
 function next() {
@@ -649,18 +715,19 @@ function next() {
   else if (v === 'rest') go(r + 1 < n ? { ...S, v: 'speak', r: r + 1, t: 0, back: 1 } : { ...S, v: 'pre', r: 0, ...(S.m === 'all' ? { q: drawExam() } : {}) });
   else if (v === 'pre') go({ ...S, v: 'exam', r: 0, shown: 0 });
   else if (v === 'exam' && !S.shown) { go({ ...S, shown: 1 }); tone(S.got[at(S)] ? SFX.good : SFX.miss); }
-  else if (v === 'mix') go({ ...S, v: 'quiz', rg: store.rg, q: deal(S.cls, store.qn, store.rg), r: 0, got: [], n: 0, shown: 0 });
+  else if (v === 'mix') { const k = kindNow(S.cls, store.rg), q = runAt(S.cls, k, store.rg); q ? resume(q) : begin(k, store.rg); }
   else if (v === 'quiz' && !S.shown) return;
+  else if (v === 'result' && S.mid) { past.pop(); go({ ...S, v: 'quiz', mid: 0, r: r + 1, shown: 0, n: 0 }, true); }
   else if ((v === 'exam' || v === 'quiz') && r + 1 < n) go({ ...S, r: r + 1, shown: 0, n: 0 });
   else if (v === 'exam' || v === 'quiz') {
-    if (S.cls !== TRIAL) { const b = store.best[score(S.m, S.rg)] = store.best[score(S.m, S.rg)] || {}; b[S.cls] = Math.max(b[S.cls] || 0, total(S)); delete store.run[slot(S.cls, S.m)]; save(); }
-    go({ ...S, v: 'result' }); if (total(S) >= 32) tone(SFX.win);
+    if (S.cls !== TRIAL) { const t = tableOf(S), b = t && (store.best[t] = store.best[t] || {}); if (t) b[S.cls] = Math.max(b[S.cls] || 0, pcK(S) ? pc(S) : total(S)); delete store.run[slotS(S)]; save(); }
+    go({ ...S, v: 'result' }); if (grade(S) >= .8) tone(SFX.win);
   }
   else if (v === 'result') go({ v: 'home' });
 }
 // mixed test: the teacher presses the student's option, or right / wrong
 function mark(ok, pick) {
-  const got = S.got.slice(), id = S.q[S.r], seen = seenOf(S.cls); got[S.r] = ok ? 2 : 0; if (ok && !seen.includes(id)) seen.push(id); rolling = 0;
+  const got = S.got.slice(), id = S.q[S.r], seen = seenOf(S.cls); got[S.r] = ok ? 2 : 0; if (ok && !seen.includes(id)) seen.push(id); rolling = 0; noteMiss(S.cls, id, ok);
   go({ ...S, got, shown: 1, pick }); tone(ok ? SFX.good : SFX.miss);
 }
 function judge(ok) {
@@ -710,15 +777,18 @@ const ACT = {
   cls: v => { store.cls = v; ask = ''; save(); draw(); }, mode: v => { store.mode = v; ask = ''; save(); draw(); },
   sec: v => { readNames(); store.sec = +v; save(); draw(); },
   size: v => { readNames(); store.size = Math.max(5, Math.min(60, store.size + +v)); save(); draw(); },
-  qn: v => { store.qn = +v; save(); draw(); }, opt: v => { if (S.v === 'quiz' && !S.shown && now - lastGo > .35) mark(+v === cur().x.a, +v); },
-  rg: v => { store.rg = v; save(); draw(); },
+  qn: v => { store.qn = +v || v; ask = ''; save(); draw(); }, other: () => { if (now - lastGo > .35) start(); },
+  again: () => { if (ask !== 'again') { ask = 'again'; draw(); } else begin(kindNow(S.cls, store.rg), store.rg); },
+  fin: () => { if (S.v === 'quiz' && S.shown && now - lastGo > .35) go({ ...S, v: 'result', mid: 1 }); },
+  redo: () => { if (S.v !== 'result' || S.m !== 'mix' || now - lastGo < .35) return; const q = S.q.filter((k, i) => S.got[i] === 0); if (q.length) begin('miss', S.rg || 'all', spread(q)); }, opt: v => { if (S.v === 'quiz' && !S.shown && now - lastGo > .35) mark(+v === cur().x.a, +v); },
+  rg: v => { store.rg = v; ask = ''; save(); draw(); },
   pg: v => { if (S.v !== 'rest') return; const n = Math.max(0, Math.min(STG[cur().g].match.length, (S.pg || 0) + +v)); if (n !== (S.pg || 0)) { S.pg = n; S.open = 0; draw(); keep(); } },
   line: () => { store.line = store.line ? 0 : 1; save(); showLine(); },
   set: () => { ask = ''; S = { v: 'set' }; lastGo = now; draw(); },
   home: () => { if (S.v === 'home' || S.v === 'set') return; keep(); go({ v: 'home' }); },
   ans: () => { S.open = S.open ? 0 : 1; draw(); keep(); },
   fresh: () => { if (ask !== 'fresh') { ask = 'fresh'; draw(); } else start(); },
-  reset: () => { readNames(); if (ask !== 'reset') ask = 'reset'; else { store.best = {}; store.run = {}; store.mix = {}; ask = ''; save(); } draw(); }
+  reset: () => { readNames(); if (ask !== 'reset') ask = 'reset'; else { store.best = {}; store.run = {}; store.mix = {}; store.miss = {}; ask = ''; save(); } draw(); }
 };
 document.addEventListener('input', e => { if (e.target.id === 'names') count(); });
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; if (e.detail) b.blur(); ACT[b.dataset.a](b.dataset.v); });
