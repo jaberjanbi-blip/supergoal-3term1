@@ -556,7 +556,7 @@ const card = p => `<section class="say"><p class="line" dir="rtl" lang="ar">${ar
 const main = (t, k = '') => `<button class="main${k}" data-a="main" lang="ar" dir="rtl">${t}</button>`;
 const long = n => n && who(n).length > 20 ? ' style="font-size:46px"' : '';
 const hush = () => `<div id="hush"${S.v === 'quiz' ? ' class="slim"' : ''} dir="rtl" lang="ar"${mic.bad ? '' : ' hidden'}>${S.v === 'quiz' ? 'خلّوه يجاوب، ما نسمعه!' : S.v === 'write' ? 'صوتكم عالي، فهمان موقّف!' : 'خلّوه يشرح، فهمان ما يسمع!'}${S.v === 'quiz' ? '' : '<small>إذا هدأ الفصل يكمل لحاله</small>'}</div>`;
-const many = n => n > 10 ? n + ' سؤال' : n + ' أسئلة';
+const many = n => n === 1 ? 'سؤال واحد' : n === 2 ? 'سؤالين' : n > 10 ? n + ' سؤال' : n + ' أسئلة';
 
 const tableOf = s => !pcK(s) ? score(s.m, s.rg) : s.k === 'all' ? 'full:' + (s.rg || 'all') : ''; // a repeat of missed questions has no score table
 const redoBtn = n => n ? `<button class="side redo" data-a="redo" lang="ar" dir="rtl">أعيدوا الغلط بس<small>${many(n)}</small></button>` : '';
