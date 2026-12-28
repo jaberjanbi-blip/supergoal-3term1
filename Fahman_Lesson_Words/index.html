@@ -85,6 +85,7 @@ body[data-v=home] #bot-hold{width:150px}body[data-v=quiz] #bot-hold{width:84px}
 .letters .tile{width:46px;padding:4px 0;text-align:center}
 .q.word{text-align:center;font-size:32px}
 .q.gap{text-align:center;font-size:32px;letter-spacing:.04em}.q.sen .blank{letter-spacing:0}
+.emo{font-size:96px;line-height:1.25}
 .q.pic{text-align:center;padding:12px}.q.pic svg{height:120px;margin:0 auto;max-width:100%}
 .pickrow{display:flex;gap:8px;margin:0 0 14px;align-items:stretch}
 .pickone{flex:1;min-width:0;display:flex;align-items:center;gap:14px;text-align:right;background:var(--paper);border:3px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink);padding:14px;cursor:pointer}
@@ -263,7 +264,7 @@ function nextClip() {
   clip = CLIPS[k]; player.src = file(k); const end = () => { if (turn === me) nextClip(); };
   player.onended = player.onerror = end; const p = player.play(); if (p && p.catch) p.catch(end);
 }
-const warm = k => { try { if (!muted) fetch(file(k)).catch(() => {}); } catch (e) {} }; // the next line is ready when it is needed
+const warm = k => { try { if (!muted && CLIPS[k]) fetch(file(k)).catch(() => {}); } catch (e) {} }; // the next line is ready when it is needed
 const LINES = (k, a, b) => Array.from({ length: b - a + 1 }, (_, i) => k + (a + i));
 const CHEER = LINES('l', 1, 60).filter(k => CLIPS[k]), CLAP = CHEER.filter(k => !['l3', 'l4', 'l52'].includes(k)), SORRY = ['miss', ...LINES('miss', 2, 10)].filter(k => CLIPS[k]);
 const said = []; const fresh = L => { let f = L.filter(k => !said.includes(k)); if (!f.length) { said.length = 0; f = L; } const k = pick(f); said.push(k); return k; };
@@ -275,7 +276,7 @@ const btn = (a, t, c = '', x = '') => `<button type="button" class="${c}" data-a
 const KIND = { d: 'اختر المعنى الصحيح', g: 'من أي مجموعة هذا الأكل؟', w: 'أي كلمة هذا معناها؟', f: 'أكمل الفراغ', t: 'أكمل التعبير', o: 'وش المختلف؟', l: 'اختر الحرف الناقص', s: 'اختر الإملاء الصحيح', p: 'وش اللي في الصورة؟' };
 const kind = x => x.k === 'w' && /^“|:$/.test(x.q) ? 'وش الجملة المناسبة؟' : x.k === 'l' && x.o[0].length > 1 ? 'اختر الحرفين الناقصين' : KIND[x.k];
 const filled = (x, open) => esc(x.q).replace(/ (?=“[^”]*”?$)/, '<br>').replace('___', open ? `<b>${esc(x.o[x.a].replace(/[.!?]$/, ''))}</b>` : '<span class="blank">_____</span>');
-const gapped = (x, open) => esc(x.q).replace(/_+/, m => open ? `<b>${esc(x.o[x.a])}</b>` : m.split('').map(() => '<span class="blank">__</span>').join(' '));
+const gapped = (x, open) => esc(x.q).replace(/_+/, m => open ? `<b>${esc(x.o[x.a])}</b>` : m.split('').map(() => '<span class="blank">__</span>').join('\u00a0'));
 const asked = (x, open) => x.k === 'p' ? `<div class="eng q pic">${ART[x.i]}</div>` : x.k === 's' ? ''
   : x.k === 'l' ? `<p class="eng q ${/[.!,?]/.test(x.q) ? 'sen' : 'gap'}" dir="ltr" lang="en">${gapped(x, open)}</p>`
   : `<p class="eng q${x.k === 'd' || x.k === 'g' ? ' word' : ''}" dir="ltr" lang="en">${x.k === 'f' || x.k === 't' ? filled(x, open) : esc(x.q)}</p>`;
@@ -305,7 +306,7 @@ const V = {
   fix() {
     const k = S.keys[S.i], p = FX(k), b = k.endsWith('b'), over = S.over != null, t = right(k);
     const eng = `<p class="eng" dir="ltr" lang="en">${marked(p)}</p>`, line = `<p class="line">${ar(p.line)}</p>`;
-    const say1 = over ? talk(S.cheer) : bubble(`${b ? line + eng : eng + line}<div class="low"><p class="mean">يقصد: ${ar(p.mean)}</p>${btn('again', ICON.snd, 'snd', 'aria-label="اسمعه مرة ثانية"')}</div>`);
+    const say1 = over ? talk(S.cheer) : bubble(`${b ? line + eng : eng + line}<div class="low"><p class="mean">يقصد: ${ar(p.mean)}</p>${CLIPS['r' + parseInt(k) + (b ? 'm' : 'a')] ? btn('again', ICON.snd, 'snd', 'aria-label="اسمعه مرة ثانية"') : ''}</div>`);
     let j = -1; const slots = [...t].map((c, i) => c === ' ' ? '<i class="sp"></i>' : i === 0 ? `<span class="slot on set">${c}</span>` : (j++, S.put[j] == null ? '<span class="slot"></span>' : S.set.includes(j) ? `<span class="slot on set">${esc(S.let[S.put[j]])}</span>` : btn('out', esc(S.let[S.put[j]]), 'slot on', `data-v="${j}" lang="en"`))).join('');
     const full = S.put.every(x => x != null);
     return { b: say1, w: over ? `<div class="card ${S.over ? 'good' : 'bad'}"><h2>${S.over ? 'صح عليك!' : 'الجواب:'}</h2><p class="eng" dir="ltr" lang="en">${fixed(p.right)}</p><p class="why">${ar(p.why)}</p></div>`
