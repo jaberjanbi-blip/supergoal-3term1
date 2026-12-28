@@ -63,6 +63,14 @@ h2{font:400 24px/1.4 Lalezar,LalezarL,Alexandria,sans-serif;margin-bottom:8px}
 .btn{flex:1;min-height:58px;display:grid;place-items:center;border:4px solid var(--ink);border-radius:18px;background:var(--paper);box-shadow:0 5px 0 var(--ink);padding:4px 12px;font:400 23px/1.2 Lalezar,LalezarL,Alexandria,sans-serif}
 .btn.main{flex:1.7;background:var(--blue);color:#fff}.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}.btn:disabled{background:#E8D79A;color:#6B5B22;border-color:#8A7429;box-shadow:none;cursor:default}
 body[data-v=home] #bot-hold{width:150px}body[data-v=quiz] #bot-hold{width:84px}
+/* the ways on the first screen */
+#work h1+.pickrow{margin-top:14px}
+.pickrow{display:flex;gap:8px;margin:0 0 14px;align-items:stretch}
+.pickone{flex:1;min-width:0;display:flex;align-items:center;gap:14px;text-align:right;background:var(--paper);border:3px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink);padding:14px;cursor:pointer}
+.pickone svg{flex:none;width:44px;height:44px;fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.pickone b{display:block;font-weight:700;font-size:21px;line-height:1.4}.pickone small{display:block;font-size:17px;line-height:1.5}
+.anew{flex:none;background:none;border:3px solid var(--ink);border-radius:18px;padding:8px 10px;font-size:16px;font-weight:700;cursor:pointer}
+.pickone.hot{background:var(--blue);color:#fff}.pickone.hot svg{stroke:#fff}
 @media(max-width:350px){.opts{grid-template-columns:1fr}#bot-hold{width:84px}}
 @media(min-width:900px){
   body{font-size:20px}
@@ -72,6 +80,7 @@ body[data-v=home] #bot-hold{width:150px}body[data-v=quiz] #bot-hold{width:84px}
   .say::before{right:50%;bottom:-18px;border-width:18px 12px 0;border-color:var(--ink) transparent transparent}.say::after{right:calc(50% + 3px);bottom:-11px;border-width:14px 9px 0;border-color:var(--paper) transparent transparent}
   .line{font-size:20px}.say .eng{font-size:27px}#work{padding:28px 0}h1{font-size:60px}h2{font-size:30px}.lead{font-size:23px}
   .tile{font-size:24px;line-height:36px;padding:7px 17px}.held{font-size:22px}.built{min-height:96px;padding:16px}.card .eng{font-size:36px}.q{font-size:34px;padding:22px 26px}.opt{font-size:23px;min-height:72px}.hint,.why{font-size:21px}
+  .pickone{padding:22px}.pickone b{font-size:27px}.pickone small{font-size:20px}
   #bar{padding-bottom:28px}.btn{max-width:360px;font-size:27px;min-height:66px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -177,7 +186,7 @@ const Bot = (() => {
 })();
 </script>
 <script>// فهمان for one student on a phone, opened from a grammar lesson: only the rules of that lesson part.
-// The student puts his wrong sentences right with word tiles, then answers questions on the same rules. Nothing here touches the class game or its saved places.
+// Two ways, both on the first screen: the questions at once (st.ask), or his wrong sentences first, put right with word tiles, then the questions (st.run). Nothing here touches the class game or its saved places.
 const $ = q => document.querySelector(q);
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const ar = s => esc(s).replace(/【([^】]*)】/g, '<bdi dir="ltr" lang="en">$1</bdi>');
@@ -188,6 +197,8 @@ const questions = n => count(n, 'سؤال واحد', 'سؤالين', 'أسئلة
 const ICON = {
   snd: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 18 H16 L27 9 V39 L16 30 H8 Z M34 17 a10 10 0 0 1 0 14"/></svg>',
   mute: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 18 H16 L27 9 V39 L16 30 H8 Z M34 18 L44 30 M44 18 L34 30"/></svg>',
+  list: '<svg width="44" height="44" fill="none" stroke="#17203D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 6 H38 V42 H10 Z M16 16 L19 19 L24 13 M29 16 H33 M16 28 L19 31 L24 25 M29 28 H33"/></svg>',
+  bot: '<svg width="44" height="44" fill="none" stroke="#17203D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 16 H38 V38 H10 Z M24 16 V8 M18 25 V27 M30 25 V27 M19 33 H29 M5 24 V30 M43 24 V30"/></svg>',
   go: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M18 10 L34 24 L18 38"/></svg>'
 };
 
@@ -196,14 +207,16 @@ const KEY = 'fahman-solo', PER = 12;
 const rid = (() => { let h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) {} return Object.prototype.hasOwnProperty.call(RULES, h) ? h : ''; })();
 const R = RULES[rid];
 let all = {}; try { all = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
-const st = all[rid] = Object.assign({ run: null, seen: [], miss: [], best: null }, all[rid]);
+const st = all[rid] = Object.assign({ run: null, ask: null, seen: [], miss: [], best: null }, all[rid]);
 const save = () => { if (!R) return; try { localStorage.setItem(KEY, JSON.stringify(all)); } catch (e) {} };
 const FIX = R ? R.n.flatMap(n => ['a', 'b'].map(t => n + t)).filter(k => !(R.skip || []).includes(k)) : []; // a = his first mistake, b = the one he makes after he "understood"
 const Q = {}; // questions by number, the same numbers as in the class game: rule*2, rule*2+1, rule*100+j
 if (R) for (const n of R.n) { const m = CONTENT[n]; Q[n * 2] = { ...m.test, n }; Q[n * 2 + 1] = { ...m.quiz, n }; m.more.forEach((x, j) => { Q[n * 100 + j] = { ...x, n }; }); }
 const POOL = Object.keys(Q).map(Number);
 st.seen = st.seen.filter(k => Q[k]); st.miss = st.miss.filter(k => Q[k]);
-if (st.run && !(Array.isArray(st.run.q) && st.run.q.length && st.run.q.every(k => Q[k]) && ['fix', 'quiz'].includes(st.run.v))) st.run = null;
+const whole = r => r && Array.isArray(r.q) && r.q.length && r.q.every(k => Q[k]) && ['fix', 'quiz'].includes(r.v) && r.i >= 0 && r.i < (r.v === 'fix' ? FIX.length : r.q.length);
+if (!whole(st.run)) st.run = null; if (!(whole(st.ask) && st.ask.v === 'quiz')) st.ask = null;
+if (st.run && st.run.v === 'quiz' && !st.run.full && !st.ask) { st.ask = { ...st.run, m: 'ask' }; st.run = null; } // a place saved before there were two
 
 /* ---------- sentence -> tiles ---------- */
 const bare = s => s.replace(/[*.,!?]/g, '').trim(), norm = s => bare(s).toLowerCase().split(/\s+/).join(' ');
@@ -215,7 +228,7 @@ function puzzle(k) {
 
 /* ---------- state ---------- */
 let S = { v: R ? 'home' : 'none' }, muted = !!all.mute, now = 0, lastGo = -1;
-const keep = () => { if (S.v === 'fix' || S.v === 'quiz') st.run = S; save(); };
+const keep = () => { if (S.v === 'fix' || S.v === 'quiz') st[S.m === 'ask' ? 'ask' : 'run'] = S; save(); };
 function deal() { // questions not seen yet come first, evenly from each rule of the page
   let free = POOL.filter(k => !st.seen.includes(k)); if (!free.length) { st.seen = []; free = POOL; }
   const by = R.n.map(n => shuffle(free.filter(k => Q[k].n === n))), out = [];
@@ -224,7 +237,7 @@ function deal() { // questions not seen yet come first, evenly from each rule of
 }
 const tilesOf = k => shuffle(puzzle(k).bag.map((w, i) => i));
 function startFix() { go({ v: 'fix', i: 0, got: [], tiles: tilesOf(FIX[0]), put: [], bad: 0, q: deal(), a: [] }); }
-function startQuiz(q) { go({ v: 'quiz', i: 0, got: [], q: q || deal(), a: [], pick: null }); }
+function startQuiz(q, m) { go({ v: 'quiz', m, i: 0, got: [], q: q || deal(), a: [], pick: null }); }
 
 /* ---------- sound ---------- */
 const player = new Audio(); let clip = null, queue = [], turn = 0;
@@ -253,13 +266,17 @@ const asked = (x, open) => { // the question, with the answer in its place when 
 const inside = x => x.q.includes('___') || (x.k || 'c') === 'x'; // the answer fits into the question itself
 const bubble = (html, tone = '') => `<div class="say ${tone}">${html}</div>`;
 const talk = k => bubble(`<p class="line">${ar(CLIPS[k].t)}</p>`);
+const card = (a, icon, t, s, again, c = '') => `<div class="pickrow">${btn(a, `${icon}<span><b>${t}</b><small>${s}</small></span>`, 'pickone' + c)}${again ? btn(again, 'من جديد', 'anew') : ''}</div>`;
 const V = {
   none: () => ({ b: bubble('<p class="line">افتحني من درس قواعد، وأنا أغلط لك في قاعدته!</p>'), w: '', f: '<a class="btn main" href="../Central_Exam_Review/">صفحة المراجعة</a>' }),
   home() {
-    const r = st.run, n = POOL.filter(k => !st.seen.includes(k)).length || POOL.length, best = st.best;
+    const r = st.run, q = st.ask, n = Math.min(PER, POOL.filter(k => !st.seen.includes(k)).length || POOL.length), best = st.best;
     return { b: bubble(`<p class="line">أنا فهمان! وهذي القاعدة أعرفها زين، ما أغلط فيها أبد!</p>`),
-      w: `<h1>${ar(R.t)}</h1><p class="lead">فهمان واثق وغلطان. صحّح له ${slips(FIX.length)}، وبعدها جاوب ${questions(Math.min(PER, n))} على نفس القاعدة.</p>${best ? `<p class="best">أحسن نتيجة لك: <b>${best[0]} من ${best[1]}</b></p>` : ''}`,
-      f: r ? btn('resume', r.v === 'fix' ? 'كمّل التصحيح' : `كمّل من السؤال ${r.i + 1}`, 'btn main') + btn('fix', 'من جديد', 'btn') : btn('fix', 'ابدأ', 'btn main') + btn('quiz', 'الأسئلة بس', 'btn') };
+      w: `<h1>${ar(R.t)}</h1>
+        ${card(q ? 'resumeAsk' : 'quiz', ICON.list, q ? 'كمّل الأسئلة' : 'الأسئلة على طول', q ? `السؤال ${q.i + 1} من ${q.q.length}` : `${questions(n)}، بدون تصحيح لفهمان`, q && 'quiz', ' hot')}
+        ${card(r ? 'resume' : 'fix', ICON.bot, r ? 'كمّل مع فهمان' : 'صحّح لفهمان أول', r ? r.v === 'fix' ? `الغلطة ${r.i + 1} من ${FIX.length}` : `السؤال ${r.i + 1} من ${r.q.length}` : `${slips(FIX.length)}، وبعدها ${questions(n)}`, r && 'fix')}
+        ${best ? `<p class="best">أحسن نتيجة لك: <b>${best[0]} من ${best[1]}</b></p>` : ''}`,
+      f: '' };
   },
   fix() {
     const k = FIX[S.i], z = puzzle(k), p = z.p, b = k.endsWith('b'), over = S.over != null;
@@ -283,7 +300,7 @@ const V = {
     const n = S.q.length, r = S.a.filter(Boolean).length, wrong = S.q.filter((k, i) => !S.a[i]), left = POOL.some(k => !st.seen.includes(k)), f = S.got.filter(Boolean).length;
     return { b: talk(S.cheer), w: `<h1 class="score"><b>${r}</b> من ${n}</h1>${S.got.length ? `<p class="lead">وصحّحت لفهمان ${f === S.got.length ? 'كل غلطاته' : `${f} من ${slips(S.got.length)}`}.</p>` : ''}
         ${wrong.length ? `<h2>راجع هذي:</h2><ul class="wrong">${wrong.map(k => { const x = Q[k]; return `<li><p dir="ltr" lang="en">${asked(x, true)}${inside(x) ? '' : `<br><b>${esc(x.o[x.ok])}</b>`}</p><p>${ar(x.why)}</p></li>`; }).join('')}</ul>` : '<p class="lead">ولا غلطة! القاعدة صارت عندك.</p>'}`,
-      f: (wrong.length ? btn('redo', 'أعد الغلط بس', 'btn main') + (left ? btn('quiz', 'أسئلة ثانية', 'btn') : btn('fix', 'من جديد', 'btn')) : left ? btn('quiz', 'أسئلة ثانية', 'btn main') + btn('close', 'ارجع للدرس', 'btn') : btn('close', 'ارجع للدرس', 'btn main') + btn('fix', 'من جديد', 'btn')) };
+      f: (wrong.length ? btn('redo', 'أعد الغلط بس', 'btn main') + (left ? btn('quiz', 'أسئلة ثانية', 'btn') : btn(S.m ? 'quiz' : 'fix', 'من جديد', 'btn')) : left ? btn('quiz', 'أسئلة ثانية', 'btn main') + btn('close', 'ارجع للدرس', 'btn') : btn('close', 'ارجع للدرس', 'btn main') + btn(S.m ? 'quiz' : 'fix', 'من جديد', 'btn')) };
   }
 };
 function progress() {
@@ -313,7 +330,8 @@ const ACT = {
   mute() { muted = !muted; all.mute = muted ? 1 : 0; save(); if (muted) hush(); draw('[data-a=mute]'); },
   again() { voice(); },
   resume() { const r = JSON.parse(JSON.stringify(st.run)); if (r.v === 'fix' && !FIX[r.i]) return startFix(); go(r); },
-  fix: startFix, quiz: () => startQuiz(), redo: () => startQuiz(shuffle(S.q.filter((k, i) => !S.a[i]))),
+  resumeAsk() { go(JSON.parse(JSON.stringify(st.ask))); },
+  fix: startFix, quiz() { if (S.v === 'end' && st.ask) ACT.resumeAsk(); else startQuiz(null, 'ask'); }, redo: () => startQuiz(shuffle(S.q.filter((k, i) => !S.a[i])), S.m),
   in(v) { if (S.v !== 'fix' || S.over != null || S.put.includes(+v)) return; S.put.push(+v); S.no = 0; keep(); draw('[data-a=in]'); },
   out(v) { if (S.v !== 'fix' || S.over != null) return; S.put = S.put.filter(i => i !== +v); S.no = 0; keep(); draw(`[data-a=in][data-v="${v}"]`); },
   clear() { S.put = []; S.no = 0; keep(); draw('[data-a=in]'); },
@@ -340,7 +358,7 @@ const ACT = {
     }
     if (S.v !== 'quiz' || S.pick == null) return;
     if (S.i + 1 < S.q.length) return go({ ...S, i: S.i + 1, pick: null });
-    const r = S.a.filter(Boolean).length, n = S.q.length; st.run = null;
+    const r = S.a.filter(Boolean).length, n = S.q.length; st[S.m === 'ask' ? 'ask' : 'run'] = null;
     if (n >= Math.min(8, POOL.length) && (!st.best || r / n > st.best[0] / st.best[1])) st.best = [r, n]; // going over missed questions is no new best
     go({ ...S, v: 'end', cheer: r === n ? 'l28' : r / n >= .5 ? 'mid' : 'low' });
   }
