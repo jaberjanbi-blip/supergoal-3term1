@@ -1504,6 +1504,8 @@ app.addEventListener("input", ev => {
   saveN(); nmCount();
   const c = app.querySelector('.nms [data-cls][aria-pressed="true"]'); if (c) c.innerHTML = esc(N.cls) + (a.length ? ` <small>${nn(a.length)}</small>` : "");
 });
+/* leaving the box shows the list as it was saved: no list numbers or empty lines */
+app.addEventListener("change", ev => { if (ev.target.id === "nmt") ev.target.value = (N.names[N.cls] || []).join("\n"); });
 addEventListener("keydown", ev => {
   if (ev.key === "Escape") hideWord();
   if (view !== "quiz" || !run || ev.ctrlKey || ev.metaKey || ev.altKey) return;
