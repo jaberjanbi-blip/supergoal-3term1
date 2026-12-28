@@ -579,8 +579,8 @@ const ROUND = {
         { k: "x", q: "She has [go] to the supermarket. She'll be back soon.", o: ["going", "gone", "went", "goes"], ok: 1, why: "بعد 【has】 التصريف الثالث: 【gone】." },
         { k: "q", q: "Ahmed has finished his lunch.", o: ["Has Ahmed finish his lunch?", "Have Ahmed finished his lunch?", "Has Ahmed finished his lunch?", "Did Ahmed finished his lunch?"], ok: 2, why: "نقدّم 【has】 قبل الفاعل ويبقى 【finished】." },
         { k: "n", q: "They have cleaned the garage.", o: ["They didn't cleaned the garage.", "They hasn't cleaned the garage.", "They haven't clean the garage.", "They haven't cleaned the garage."], ok: 3, why: "ننفي 【have】 ويبقى التصريف الثالث." },
-        { k: "d", q: "A: Have you done your homework? B: Yes, I've ___ done it.", o: ["already", "last", "ever", "yet"], ok: 0, why: "خلّصه من قبل: 【already】." },
-        { k: "d", q: "A: Is dinner ready? B: No, I haven't cooked it ___.", o: ["just", "yet", "never", "already"], ok: 1, why: "في النفي وآخر الجملة: 【yet】." } ] },
+        { k: "d", q: "A: Have you ever seen a whale? B: Yes, I ___ one last summer.", o: ["saw", "have seen", "has seen", "see"], ok: 0, why: "【last summer】 وقت محدد: 【saw】." },
+        { k: "d", q: "A: Has your father ever worked in Jeddah? B: Yes, he ___ there in 2010.", o: ["has worked", "worked", "have worked", "works"], ok: 1, why: "【in 2010】 وقت محدد: 【worked】." } ] },
     { n: 1, rule: "【for / since】",
       a: { wrong: "I have studied English since ten years!", mark: "I have studied English [since] ten years!", right: "I have studied English *for* ten years.", line: "عشر سنين، وما غلطت ولا مرة!", mean: "أدرس إنجليزي من عشر سنين.", why: "【ten years】 مدة، والمدة تاخذ 【for】." },
       b: { wrong: "I have been a genius for 2012!", mark: "I have been a genius [for] 2012!", right: "I have been a genius *since* 2012.", line: "آها، فهمت! يعني 【for】 مع كل شي!", mean: "أنا عبقري من سنة 【2012】.", why: "【2012】 بداية الوقت، والبداية تاخذ 【since】." },
@@ -614,7 +614,7 @@ const ROUND = {
     ],
     paper: [
       "We have known Majed ___ 2020. (for / since)|since",
-      "I have ___ finished my homework. (just / yesterday)|just",
+      "Nora ___ to Cairo last month. (went / has gone)|went",
       "Rice ___ in many countries. (is eaten / is eating)|is eaten",
       "This door has ___ painted. (been / be)|been",
       "How ___ have you lived here? (long / many)|long"
