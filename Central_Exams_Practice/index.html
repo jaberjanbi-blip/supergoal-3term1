@@ -74,6 +74,32 @@ footer button{min-height:44px;text-decoration:underline;text-underline-offset:4p
 .th svg{width:20px;height:20px}
 .stage .pic{background:#eef1ff}
 
+/* student names */
+.nmb{margin-inline-start:auto}
+.nms{display:grid;gap:22px;padding-block:22px 48px;max-width:760px}
+.nms label{display:block}
+.nms .chip[aria-pressed=true]{background:var(--blue);color:var(--onblue)}.nms .chip[aria-pressed=true] small{color:inherit}
+.nms .acts{margin-top:0}.nms .acts .ghost{border-color:var(--line);color:var(--ink)}
+.nms textarea{display:block;width:100%;margin:10px 0 6px;padding:12px 16px;border:2px solid var(--line);border-radius:15px;background:var(--ground);color:var(--ink);font:500 18px/2 "Readex Pro",Tahoma,sans-serif;resize:vertical;text-align:start}
+.nms textarea:focus{outline:0;border-color:var(--blue)}
+.nms textarea::placeholder{color:var(--dim);opacity:.8;font-weight:400}
+.imp{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:var(--soft);border:2px solid var(--line);border-radius:18px;padding:14px 16px}
+.imp p{flex:1 1 260px}
+.callw{max-width:760px}.callw.two2{max-width:1120px}
+.call{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;border:2px solid var(--line);border-radius:18px;padding:10px 14px;margin-top:16px}
+.call .nm{flex:1 1 0;text-align:center;font-size:19px;font-weight:500;color:var(--dim);line-height:1.35;overflow-wrap:break-word}
+.call.got{background:var(--mark);border-color:var(--mark);color:var(--onmark)}
+.call.got .nm{font-size:clamp(28px,3.4vw,44px);font-weight:700;color:inherit}
+.call.got .nm[data-long]{font-size:clamp(22px,2.6vw,34px)}
+.call .nm.spin{opacity:.6}
+.ccl{flex:none;min-height:48px;padding:2px 10px;border-radius:12px;font-weight:600;line-height:1.4}
+.ccl small{display:block;font-size:13px;font-weight:500;opacity:.85}
+.ccl:hover{text-decoration:underline;text-underline-offset:4px}
+.cb{display:flex;flex:none;gap:8px;margin-inline-start:auto;white-space:nowrap}
+.cb .main{min-height:50px;padding:8px 20px}.cb .main[disabled]{opacity:.5;cursor:default}
+.got .cb .main{background:var(--onmark);color:var(--mark)}.got .cb .ghost{border-color:var(--onmark)}
+@media(max-width:640px){.call{padding:9px 12px}.call.got .nm{order:-1;flex-basis:100%}.call:not(.got) .nm{display:none}.cb .main,.cb .ghost{padding:6px 14px;min-height:46px}.nmb span{display:none}.nmb{padding:4px 10px}}
+
 /* exam page */
 .band{background:var(--deep);color:#fff;padding:14px 0 26px}
 .band p{color:#dfe5ff;margin-top:4px}
@@ -1083,6 +1109,30 @@ const flipTh = () => {
 if (night.addEventListener) night.addEventListener("change", paintTh);
 new MutationObserver(paintTh).observe(root, {attributes:true, attributeFilter:["data-theme"]});
 
+/* ---- names of the students, for the teacher in class: this device only, their own key.
+   used = who had a turn in this round, away = who is absent today. Nothing shows in the questions until names are entered ---- */
+const NKEY = "central-names-v1", CLASSES = ["ثالث 5", "ثالث 6", "ثالث 7", "ثالث 8"];
+let N = {cls:CLASSES[0], names:{}, used:{}, away:{}};
+try { const o = JSON.parse(localStorage.getItem(NKEY)); if (o && o.names) N = {cls:o.cls || "", names:o.names, used:o.used || {}, away:o.away || {}}; } catch (e) {}
+const saveN = () => { try { localStorage.setItem(NKEY, JSON.stringify(N)); } catch (e) {} };
+const cut = t => t.split(/[\n\r،,]+/).map(x => x.replace(/^\s*[\d٠-٩]+\s*[-.):ـ]\s*/, "").replace(/\s+/g, " ").trim()).filter(Boolean).slice(0, 60).map(x => x.slice(0, 40));
+const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].join("-"); };
+/* two students with the same name stay two: the second one gets a number */
+const roster = () => { const n = {}; return (N.names[N.cls] || []).map(x => { n[x] = (n[x] || 0) + 1; return n[x] > 1 ? `${x} (${n[x]})` : x; }); };
+const awayL = () => { const a = N.away[N.cls]; return a && a.day === today() ? a.l.filter(x => roster().includes(x)) : []; };
+const here = () => { const a = awayL(); return roster().filter(x => !a.includes(x)); };
+const waiting = () => { const u = N.used[N.cls] || []; return here().filter(x => !u.includes(x)); };
+const nn = n => n === 1 ? "اسم واحد" : n === 2 ? "اسمان" : n % 100 >= 3 && n % 100 <= 10 ? n + " أسماء" : n % 100 >= 11 ? n + " اسمًا" : n + " اسم";
+/* the names already typed in the Fahman class games, read only; a class that has names here is never touched */
+const fahman = () => {
+  const out = {};
+  for (const k of ["fahman-central-t1-units", "fahman-words-t1", "fahman-central-t1"]) try {
+    const o = JSON.parse(localStorage.getItem(k)), l = o && o.names || {};
+    for (const c in l) if (c !== "تجربة" && Array.isArray(l[c]) && !out[c] && !(N.names[c] || []).length) { const a = cut(l[c].filter(x => typeof x === "string").join("\n")); if (a.length) out[c] = a; }
+  } catch (e) {}
+  return out;
+};
+
 /* ---- text helpers ---- */
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const en = s => `<bdi dir="ltr" lang="en">${esc(s)}</bdi>`;
@@ -1092,6 +1142,7 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const right = q => S.done[q.id] === 1, wrong = q => S.done[q.id] === 0, fresh = q => !(q.id in S.done);
 const count = (l, f) => l.filter(f).length;
 const ico = {
+  people:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 19.500c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.200c2.200.8 3.500 2.700 3.500 5.300"/></svg>',
   back:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
   moon:'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.500a8.600 8.600 0 1 0 11.100 11.100z"/></svg>',
   sun:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.500v2.200M12 19.300v2.200M2.500 12h2.200M19.300 12h2.200M5.300 5.300l1.500 1.500M17.200 17.200l1.500 1.500M5.300 18.700l1.500-1.500M17.200 6.800l1.500-1.500"/></svg>',
@@ -1103,12 +1154,13 @@ const ico = {
 
 /* ---- sound ---- */
 let ac;
+const TICK = [[600,0]];
 const tone = good => {
   if (S.mute) return;
   try {
     ac = ac || new (window.AudioContext || window.webkitAudioContext)();
     if (ac.state === "suspended") ac.resume();
-    (good ? [[660,0],[880,.09]] : [[220,0],[170,.11]]).forEach(([f, t]) => {
+    (good === TICK ? TICK : good ? [[660,0],[880,.09]] : [[220,0],[170,.11]]).forEach(([f, t]) => {
       const o = ac.createOscillator(), g = ac.createGain(), at = ac.currentTime + t;
       o.type = good ? "sine" : "triangle"; o.frequency.value = f;
       g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(.14, at + .015); g.gain.exponentialRampToValueAtTime(.0001, at + .2);
@@ -1118,13 +1170,15 @@ const tone = good => {
 };
 
 /* ---- views ---- */
-let view = "home", run = null, wipe = false;
+let view = "home", from = "home", run = null, wipe = false;
 const go = name => { const h = name === "home" ? "" : name; if (location.hash.slice(1) !== h) location.hash = h; show(name); };
 const show = name => {
   hideWord();
   if ((name === "quiz" || name === "result") && !run) name = "home";
   if (name.startsWith("exam-") && !exam(name.slice(5))) name = "home";
+  if (name === "names" && view !== "names") from = view;
   view = name;
+  if (name === "names") return names(), scrollTo(0, 0);
   if (name === "home" || name === "skills") home(name === "skills");
   else if (name === "quiz") quiz();
   else if (name === "result") result();
@@ -1155,6 +1209,55 @@ const home = skills => {
     <div class="acts"><button class="main hi" data-mix="1">ابدأ ${ROUND} سؤالًا منوّعًا</button>${bad.length ? `<button class="ghost" data-bad="1">راجع أخطاءك (${bad.length})</button>` : ""}</div></div></header>
   <main class="wrap"><div class="sheet"><div class="tabs" role="tablist"><button role="tab" aria-selected="${!skills}" data-go="home">حسب النموذج</button><button role="tab" aria-selected="${skills}" data-go="skills">حسب المهارة</button></div>${skills ? cards : sheet}</div>
   <footer><p>${did ? `حللت ${did} من ${QS.length}. ` : `المجموع ${nq(QS.length)}. `}تقدّمك محفوظ في هذا الجهاز فقط.</p>${did ? `<button data-wipe="1">${wipe ? "اضغط مرة ثانية لتأكيد المسح" : "مسح التقدّم والبدء من جديد"}</button>` : ""}</footer></main>`;
+  nmBtn();
+};
+
+/* the one small button for the teacher, beside the dark mode button */
+const nmBtn = () => app.querySelector(".tline .th").insertAdjacentHTML("beforebegin", `<button class="th nmb" data-go="names" aria-label="أسماء الطلاب" title="أسماء الطلاب">${ico.people}<span>أسماء الطلاب</span></button>`);
+
+const names = () => {
+  const cls = [...new Set([...CLASSES, ...Object.keys(N.names)])], l = N.names[N.cls] || [], a = awayL(), f = fahman(), fk = Object.keys(f);
+  app.innerHTML = `<header class="band"><div class="wrap"><div class="tline"><button class="back" data-go="${from}">${ico.back}رجوع</button>${thPill()}</div><h2>أسماء الطلاب</h2><p>للمعلم داخل الفصل: مع كل سؤال زر يختار طالبًا عشوائيًا، ولا يتكرر اسم حتى يأخذ الجميع دورهم.</p></div></header>
+  <main class="wrap nms">
+    <div><h3>الفصل</h3><div class="chips">${cls.map(c => `<button class="chip" data-cls="${esc(c)}" aria-pressed="${c === N.cls}">${esc(c)}${(N.names[c] || []).length ? ` <small>${nn(N.names[c].length)}</small>` : ""}</button>`).join("")}<button class="chip" data-cls="" aria-pressed="${!N.cls}">بدون أسماء</button></div></div>
+    ${fk.length ? `<div class="imp"><p>وجدت أسماء محفوظة في لعبة فهمان: ${fk.map(c => `${esc(c)} (${f[c].length})`).join("، ")}.</p><button class="main" data-imp="1">انقلها هنا</button></div>` : ""}
+    ${N.cls ? `<div><label for="nmt"><h3>أسماء ${esc(N.cls)}</h3><span class="dim">اسم في كل سطر. تُحفظ في هذا الجهاز فقط.</span></label>
+    <textarea id="nmt" dir="auto" spellcheck="false" autocomplete="off" rows="10" placeholder="اسم الطالب الأول&#10;اسم الطالب الثاني">${esc(l.join("\n"))}</textarea><p class="dim" id="nmc"></p></div>
+    ${a.length ? `<div><h3>الغائبون اليوم</h3><p class="dim">اضغط على الاسم إذا حضر.</p><div class="chips">${a.map(x => `<button class="chip" data-came="${esc(x)}">${esc(x)}</button>`).join("")}</div></div>` : ""}` : `<p>لن يظهر اختيار الأسماء مع الأسئلة. الأسماء المكتوبة باقية كما هي.</p>`}
+    <div class="acts"><button class="main" data-go="${from}">تم</button>${N.cls ? `<button class="ghost" data-turns="1">ابدأ الدور من جديد</button>` : ""}</div>
+  </main>`;
+  nmCount();
+};
+const nmCount = () => { const c = app.querySelector("#nmc"); if (!c) return; const n = roster().length, w = waiting().length; c.textContent = !n ? "لا توجد أسماء بعد." : `${nn(n)}. ${w === n ? "لم يبدأ الدور بعد." : `باقٍ في هذا الدور: ${w}.`}`; const t = app.querySelector("[data-turns]"); if (t) t.hidden = !n || w === n; };
+
+/* the strip above a question */
+const callHtml = () => {
+  if (!roster().length) return "";
+  const h = here().length;
+  return `<section class="call${run.who ? " got" : ""}" aria-label="اختيار طالب"><button class="ccl" data-go="names" title="أسماء الطلاب">${esc(N.cls)}<small>${h ? `باقٍ ${waiting().length} من ${h}` : "الكل غائب"}</small></button><p class="nm" aria-live="polite"${(run.who || "").length > 18 ? ' data-long="1"' : ""}>${run.who ? esc(run.who) : "من يجاوب؟"}</p><div class="cb"><button class="main" data-pick="1"${h ? "" : " disabled"}>${run.who ? "اختر غيره" : "اختر طالبًا"}</button>${run.who ? `<button class="ghost" data-gone="1">غائب</button>` : ""}</div></section>`;
+};
+let roll = 0;
+const drawCall = () => { const c = app.querySelector(".call"); if (c) c.outerHTML = callHtml(); };
+const choose = () => {
+  if (roll || !run || !here().length) return;
+  let pool = waiting(); const last = (N.used[N.cls] || []).slice(-1)[0], all = here();
+  if (!pool.length) { N.used[N.cls] = []; pool = all.filter(x => x !== last || all.length < 2); }   // everyone had a turn: a new round, not with the same student
+  run.who = pool[Math.floor(Math.random() * pool.length)];
+  (N.used[N.cls] = N.used[N.cls] || []).push(run.who); saveN(); tone(TICK); drawCall();
+  const p = app.querySelector(".call .nm"), end = Date.now() + 800;
+  if (!p || all.length < 2 || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  const who = run.who; p.removeAttribute("aria-live"); p.classList.add("spin"); p.textContent = all[Math.floor(Math.random() * all.length)];
+  roll = setInterval(() => {
+    const over = Date.now() >= end || !p.isConnected;
+    p.textContent = over ? who : all[Math.floor(Math.random() * all.length)];
+    if (over) { clearInterval(roll); roll = 0; p.classList.remove("spin"); p.setAttribute("aria-live", "polite"); }
+  }, 70);
+};
+/* absent: no turn is counted for this student, not called again today, and another one is picked */
+const gone = () => {
+  if (roll || !run || !run.who) return;
+  N.away[N.cls] = {day:today(), l:[...awayL(), run.who]}; N.used[N.cls] = (N.used[N.cls] || []).filter(x => x !== run.who); run.who = ""; saveN();
+  if (here().length) choose(); else drawCall();
 };
 
 const examPage = e => {
@@ -1165,6 +1268,7 @@ const examPage = e => {
   };
   app.innerHTML = `<header class="band"><div class="wrap"><div class="tline"><button class="back" data-go="home">${ico.back}كل النماذج</button>${thPill()}</div><h2>نموذج ${e.ar}</h2><p>القطعة: ${en(e.ptitle)}</p></div></header>
   <main class="wrap parts">${part("النموذج كامل", pick(e.id), "", 1)}${ORDER.map(s => part(SK[s], pick(e.id, s), s)).join("")}</main>`;
+  nmBtn();
 };
 
 /* ---- run a list of questions ---- */
@@ -1315,6 +1419,7 @@ const quiz = () => {
   const short = q.opts.every(o => o.length < 15);
   const old = app.querySelector(".pass"), keep = old && old.dataset.e === e.id ? {top:old.querySelector(".pbox").scrollTop, open:old.classList.contains("open")} : null;
   app.innerHTML = `<header class="qtop"><div class="wrap"><button class="ic" data-go="${run.back}" aria-label="خروج">${ico.x}</button>${bar(run.i + (done ? 1 : 0), run.ids.length)}<span class="qn">${run.i + 1} من ${run.ids.length}</span><button class="ic" data-mute="1" aria-label="${S.mute ? "تشغيل الصوت" : "كتم الصوت"}">${S.mute ? ico.off : ico.on}</button>${thIcon()}</div></header>
+  <div class="wrap callw${two ? " two2" : ""}">${callHtml()}</div>
   <main class="wrap stage${two ? " two" : ""}">
     ${two ? `<section class="pass${keep && keep.open ? " open" : ""}" data-e="${e.id}"><div class="ph"><h3>${en(e.ptitle)}</h3><button class="big" data-big="1">${keep && keep.open ? "تصغير القطعة" : "عرض القطعة كاملة"}</button></div><p class="tip">اضغط على أي كلمة لتعرف معناها</p><div class="pbox" dir="ltr" lang="en" tabindex="0">${passHtml(e, done ? q.ev : "")}</div></section>` : ""}
     <section><p class="src">نموذج ${e.ar}، ${SK[q.skill]}</p><p class="ins"><span>${esc(iar)}</span>${en(ien)}</p>
@@ -1345,7 +1450,7 @@ const next = () => {
   hideWord();
   if (run.ans === null) return;
   if (run.i + 1 >= run.ids.length) return go("result");
-  run.i++; run.ord = null; run.ans = null; run.tq = run.to = false; quiz(); scrollTo(0, 0);
+  run.i++; run.ord = null; run.ans = null; run.tq = run.to = false; run.who = ""; quiz(); scrollTo(0, 0);
 };
 
 /* ---- result ---- */
@@ -1371,6 +1476,12 @@ app.addEventListener("click", ev => {
   if (d.th) return flipTh();
   if (!d.wipe) wipe = false;
   if (d.k !== undefined) answer(+d.k);
+  else if (d.pick) { choose(); const p = app.querySelector("[data-pick]"); if (p) p.focus({preventScroll:true}); }
+  else if (d.gone) { gone(); const p = app.querySelector("[data-pick]"); if (p) p.focus({preventScroll:true}); }
+  else if (d.cls !== undefined) { N.cls = d.cls; if (run) run.who = ""; saveN(); names(); }
+  else if (d.imp) { const f = fahman(); Object.assign(N.names, f); if (!(N.names[N.cls] || []).length) N.cls = Object.keys(f)[0] || N.cls; saveN(); names(); }
+  else if (d.came) { N.away[N.cls] = {day:today(), l:awayL().filter(x => x !== d.came)}; saveN(); names(); }
+  else if (d.turns) { N.used[N.cls] = []; if (run) run.who = ""; saveN(); nmCount(); }
   else if (d.next) next();
   else if (d.tr) toggleTr(b);
   else if (d.go) go(d.go);
@@ -1385,9 +1496,18 @@ app.addEventListener("click", ev => {
   else if (d.big) { const p = b.closest(".pass"), o = p.classList.toggle("open"); b.textContent = o ? "تصغير القطعة" : "عرض القطعة كاملة"; }
   else if (d.wipe) { if (wipe) { S.done = {}; save(); wipe = false; } else wipe = true; const y = scrollY; home(view === "skills"); scrollTo(0, y); }
 });
+app.addEventListener("input", ev => {
+  if (ev.target.id !== "nmt") return;
+  const a = cut(ev.target.value); if (a.length) N.names[N.cls] = a; else delete N.names[N.cls];
+  const r = roster(); if (N.used[N.cls]) N.used[N.cls] = N.used[N.cls].filter(x => r.includes(x));
+  if (run && !r.includes(run.who)) run.who = "";
+  saveN(); nmCount();
+  const c = app.querySelector('.nms [data-cls][aria-pressed="true"]'); if (c) c.innerHTML = esc(N.cls) + (a.length ? ` <small>${nn(a.length)}</small>` : "");
+});
 addEventListener("keydown", ev => {
   if (ev.key === "Escape") hideWord();
   if (view !== "quiz" || !run || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  if (ev.code === "KeyR" && !ev.repeat) return choose();
   const i = "1234".indexOf(ev.key) >= 0 ? "1234".indexOf(ev.key) : "abcd".indexOf(ev.key.toLowerCase());
   if (i >= 0 && run.ord && run.ord[i] !== undefined && run.ans === null) answer(run.ord[i]);
   else if (ev.key === "Enter" && run.ans !== null && !(ev.target.closest && ev.target.closest("button,summary"))) next();
