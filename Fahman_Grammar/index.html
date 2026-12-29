@@ -211,6 +211,13 @@ button.opt:disabled{cursor:default;color:var(--ink)}button.opt:active:disabled{t
 .port .qn{left:auto;top:918px}.port .side.redo{left:460px;width:580px;bottom:200px}.port .side.fin{left:460px;width:210px;bottom:auto;top:1090px}.port .pts.sp{left:690px;width:350px}.port .score.wide{left:40px;width:1000px}
 .port .sum.tl{top:1230px}
 .port .main.sm{font-size:39px}
+
+/* first screen with three choices: correct him, one unit's test, mixed test */
+.h1.sh{font-size:120px;line-height:124px;top:116px}.sub.sh{top:128px;right:330px;font-size:32px;line-height:52px;white-space:nowrap}
+.chip.pl{width:399px;font-size:52px;line-height:58px}.chip.pl small{font-size:29px;line-height:40px}
+.lab.nt{line-height:130px}.qn{top:628px}
+.port .h1.sh{top:210px;font-size:160px;line-height:170px}.port .sub.sh{top:420px;right:46px;font-size:36px;line-height:64px}
+.port .chip.pl{width:324px;font-size:44px}.port .chip.pl small{font-size:25px}.port .qn{top:788px}
 </style></head>
 <body>
 <div id="fit"><div id="stage">
@@ -811,6 +818,7 @@ const I = {
 };
 const KEY = 'fahman-' + ROUND.id, STG = ROUND.stages;
 const M = STG.flatMap((g, i) => g.mistakes.map(m => ({ ...m, g: i }))); // m.n = number of its clips, m.g = its unit
+const UNITS = STG.map((g, i) => String(i)); // what «اختبار وحدة» can test alone
 const TRIAL = 'تجربة', REST = 300, FULL = 40; // every exam is out of 40
 const store = { best: {}, cls: ROUND.classes[0], sec: 30, size: 35, sens: 5, line: 1, mode: 'all', names: {}, run: {}, mix: {}, miss: {}, qn: 10, rg: 'all' }; // mix = questions each class has seen in the mixed test, miss = those it still has wrong, qn = kind of test (10, 20, all, miss), rg = its range: 'all' or one unit
 try {
@@ -821,6 +829,8 @@ try {
 if (!['all', 'mix'].includes(store.mode) && !STG[store.mode]) store.mode = 'all';
 if (!STG[store.rg]) store.rg = 'all';
 if (![10, 20, 'all', 'miss'].includes(store.qn)) store.qn = 10;
+if (store.lm !== 'all' && !STG[store.lm]) store.lm = store.mode === 'mix' ? 'all' : store.mode; // the last round of «صحّحوا لفهمان» and the last unit tested, so that switching between the three keeps them
+if (!UNITS.includes(store.lu)) store.lu = UNITS.includes(store.rg) ? store.rg : '0';
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
 const bestOf = (m, c) => (store.best[m] || {})[c];
 
@@ -833,7 +843,8 @@ const ex = s => s.m !== 'mix' && s.q || list(s).map((_, i) => i); // places in l
 const at = s => s.v === 'exam' ? ex(s)[s.r] : s.r;
 const cur = () => list(S)[at(S)];
 const rgName = g => g === 'all' ? 'كل الوحدات' : STG[g].name, score = (m, rg) => m === 'mix' && rg && rg !== 'all' ? 'mix:' + rg : m; // each range has its own score table
-const modeName = m => m === 'all' ? 'كل الوحدات' : m === 'mix' ? 'الاختبار المختلط' : STG[m].name;
+const testName = g => g === 'all' ? 'اختبار مختلط' : 'اختبار ' + rgName(g);
+const modeName = m => m === 'all' ? 'كل الوحدات' : m === 'mix' ? testName(store.rg) : STG[m].name;
 const learned = s => (s.got || []).filter(x => x > 0).length;
 const level = s => s.m == null || !list(s).length ? 0 : Math.floor(learned(s) * (ROUND.levels.length - 1) / list(s).length);
 // marks of question i of the exam: [missed, second try (answer only), first try (answer + reason)]; all of them together make 40
@@ -892,7 +903,7 @@ function keep() {
 }
 const good = (q, m) => { try { return q && V[q.S.v] && q.S.m === m && list(q.S)[at(q.S) || 0] && list(q.S).every(Boolean) ? q : null; } catch (e) { return null; } };
 const runAt = (c, k, g) => good(store.run[slot(c, 'mix', k, g)], 'mix');
-const runOf = (c, m) => m !== 'mix' ? good(store.run[slot(c, m)], m) : Object.keys(store.run).filter(k => k.startsWith(c + '|mix|')).map(k => good(store.run[k], m)).filter(Boolean).sort((a, b) => (b.at || 0) - (a.at || 0))[0] || null; // mixed test: the latest one
+const runOf = (c, m, g = store.rg) => m !== 'mix' ? good(store.run[slot(c, m)], m) : Object.keys(store.run).filter(k => k.startsWith(c + '|mix|') && (g === '*' || k.endsWith('|' + g))).map(k => good(store.run[k], m)).filter(Boolean).sort((a, b) => (b.at || 0) - (a.at || 0))[0] || null; // a test: the latest one of its range
 const place = s => s.v === 'rest' ? 'من الراحة' : s.v === 'exam' || s.v === 'pre' ? 'من الاختبار' : s.v === 'quiz' ? `من السؤال ${s.r + 1}${pcK(s) ? ` من ${s.q.length}` : ''}` : `من الخطأ ${s.r + 1}`;
 
 /* ---------- sound ---------- */
@@ -971,7 +982,7 @@ function paintNoise() {
 function topbar() {
   const on = mic.st === 'on' || mic.st === 'cal';
   const txt = { off: 'المايك مقفل', ask: 'اضغط سماح (Allow)', cal: 'هدوء، أقيس صوت الفصل', no: mic.why + '، كمّل بدونه', on: '' }[mic.st];
-  $('#top').innerHTML = `<div id="who" dir="rtl" lang="ar">${S.v === 'home' ? `<a href="../Central_Exam_Review/" style="display:block;height:80px;border:7px solid var(--ink);border-radius:22px;background:var(--paper);box-shadow:0 7px 0 var(--ink);padding:0 30px;font:400 42px/66px Lalezar,LalezarL,Alexandria,sans-serif;color:var(--ink);text-decoration:none">صفحة المراجعة</a>` : S.v === 'set' ? '' : `<span>${esc(S.cls)}</span><span>${S.m === 'mix' ? (S.k ? rgName(S.rg) : modeName('mix')) : `المستوى ${level(S) + 1}: ${ROUND.levels[level(S)]}`}</span>`}</div>
+  $('#top').innerHTML = `<div id="who" dir="rtl" lang="ar">${S.v === 'home' ? `<a href="../Central_Exam_Review/" style="display:block;height:80px;border:7px solid var(--ink);border-radius:22px;background:var(--paper);box-shadow:0 7px 0 var(--ink);padding:0 30px;font:400 42px/66px Lalezar,LalezarL,Alexandria,sans-serif;color:var(--ink);text-decoration:none">صفحة المراجعة</a>` : S.v === 'set' ? '' : `<span>${esc(S.cls)}</span><span>${S.m === 'mix' ? testName(S.v === 'mix' ? store.rg : S.rg || 'all') : `المستوى ${level(S) + 1}: ${ROUND.levels[level(S)]}`}</span>`}</div>
   <div id="mic"><button class="ib${on ? '' : ' off'}" style="left:0" data-a="mic" aria-label="تشغيل المايك أو إيقافه" title="المايك (M)">${on ? I.mic : I.micoff}</button>
   <button class="ib" style="left:100px" data-a="less" aria-label="حساسية أقل" title="حساسية أقل">−</button>
   <div id="meter" data-a="cal" title="اضغط لقياس الهدوء من جديد"><div id="lvl"></div><div id="thr"${mic.st === 'on' ? '' : ' hidden'}></div><div id="mtxt" dir="rtl" lang="ar">${txt.replace('(Allow)', '<bdi dir="ltr">(Allow)</bdi>')}</div></div>
@@ -1014,13 +1025,15 @@ function qnRow(port) {
 }
 const V = {
   home() {
-    const port = $('#stage').classList.contains('port'), y = port ? 130 : 0, w = port ? 202 : 244, run = runOf(store.cls, store.mode), n = roster().length;
-    const cls = [...ROUND.classes, TRIAL], modes = ['all', ...STG.map((g, i) => String(i)), 'mix'], [big, sm, gap] = port ? [160, 104, 8] : [188, 122, 12];
-    const chip = (i, top, sel, a, v, t, sub) => `<button class="chip${sel ? ' sel' : ''}" data-a="${a}" data-v="${v}" lang="ar" dir="rtl" style="top:${top + y}px;right:${40 + i * w}px">${t}<small>${sub}</small></button>`;
-    return `<h1 class="h1" dir="rtl" lang="ar">فهمان</h1><p class="sub" dir="rtl" lang="ar">طالب جديد، واثق من نفسه، وإنجليزيته كلها غلط. علّموه!<br>وإذا علا صوت الفصل يسد أذنه ويوقف لين تهدون.</p>
-    <p class="lab" dir="rtl" lang="ar" style="top:${432 + y}px">الفصل</p>${cls.map((c, i) => chip(i, 494, store.cls === c, 'cls', c, c, c === TRIAL ? 'بدون حفظ' : bestOf(score(store.mode, store.rg), c) != null ? `أعلى ${num(bestOf(score(store.mode, store.rg), c))}` : store.mode === 'mix' && bestOf('full:' + store.rg, c) != null ? `أعلى ${num(bestOf('full:' + store.rg, c) + '%')}` : runOf(c, store.mode) ? 'ما كمّل' : 'ما لعب')).join('')}
-    <p class="lab" dir="rtl" lang="ar" style="top:${648 + y}px">الجولة</p>${modes.map((m, i) => `<button class="chip${m === 'all' || m === 'mix' ? '' : ' un'}${store.mode === m ? ' sel' : ''}" data-a="mode" data-v="${m}" lang="ar" dir="rtl" style="top:${710 + y}px;right:${40 + (i ? big + gap + (i - 1) * (sm + gap) : 0)}px;width:${i && m !== 'mix' ? sm : big}px">${m === 'all' ? `الكل<small>${M.length} خطأ</small>` : m === 'mix' ? 'مختلط<small>اختبار</small>' : `<small>الوحدة</small>${+m + 1}`}</button>`).join('')}
-    ${main(run ? 'كمّل ' + place(run.S) : store.mode === 'mix' ? 'ابدأ الاختبار' : 'ابدأ الجولة', run && pcK(run.S) ? ' sm' : '')}
+    const port = $('#stage').classList.contains('port'), w = port ? 202 : 244, run = runOf(store.cls, store.mode), n = roster().length, test = store.mode === 'mix', tab = !test ? 'fix' : store.rg === 'all' ? 'mix' : 'unit';
+    const [y1, y2, y3] = port ? [562, 788, 1014] : [246, 452, 658], cls = [...ROUND.classes, TRIAL], play = [['fix', 'صحّحوا لفهمان', 'يغلط وأنتم تعلّمونه'], ['unit', 'اختبار وحدة', 'أسئلة وحدة لحالها'], ['mix', 'اختبار مختلط', 'كل الوحدات مع بعض']];
+    const row = tab === 'fix' ? ['all', ...STG.map((g, i) => String(i))] : UNITS, wide = m => m === 'all' || m === 'ex' || +m === 6, few = row.filter(wide).length, gap = port ? 8 : 12, B = port ? 160 : 190, U = Math.min(port ? 160 : 190, Math.floor(((port ? 1000 : 1220) - few * B - (row.length - 1) * gap) / (row.length - few))), WD = m => wide(m) ? B : U;
+    const chip = (i, top, sel, a, v, t, sub) => `<button class="chip${sel ? ' sel' : ''}" data-a="${a}" data-v="${v}" lang="ar" dir="rtl" style="top:${top}px;right:${40 + i * w}px">${t}<small>${sub}</small></button>`;
+    return `<h1 class="h1 sh" dir="rtl" lang="ar">فهمان</h1><p class="sub sh" dir="rtl" lang="ar">طالب جديد، واثق من نفسه، وإنجليزيته كلها غلط. علّموه!<br>وإذا علا صوت الفصل يسد أذنه ويوقف لين تهدون.</p>
+    <p class="lab" dir="rtl" lang="ar" style="top:${y1}px">الفصل</p>${cls.map((c, i) => chip(i, y1 + 60, store.cls === c, 'cls', c, c, c === TRIAL ? 'بدون حفظ' : bestOf(score(store.mode, store.rg), c) != null ? `أعلى ${num(bestOf(score(store.mode, store.rg), c))}` : store.mode === 'mix' && bestOf('full:' + store.rg, c) != null ? `أعلى ${num(bestOf('full:' + store.rg, c) + '%')}` : runOf(c, store.mode) ? 'ما كمّل' : 'ما لعب')).join('')}
+    <p class="lab" dir="rtl" lang="ar" style="top:${y2}px">وش تبون؟</p>${play.map(([v, t, s], i) => `<button class="chip pl${tab === v ? ' sel' : ''}" data-a="play" data-v="${v}" lang="ar" dir="rtl" style="top:${y2 + 60}px;right:${40 + i * (port ? 338 : 411)}px">${t}<small>${s}</small></button>`).join('')}
+    ${tab === 'mix' ? `<p class="lab nt" dir="rtl" lang="ar" style="top:${y3 + 60}px">الأسئلة من الوحدات 1 إلى 6، كلها مع بعض.</p>` : `<p class="lab" dir="rtl" lang="ar" style="top:${y3}px">أي وحدة؟</p>${row.map((m, i) => `<button class="chip${m === 'all' ? '' : ' un'}${(test ? store.rg : store.mode) === m ? ' sel' : ''}" data-a="${test ? 'rg' : 'mode'}" data-v="${m}" lang="ar" dir="rtl" style="top:${y3 + 60}px;right:${40 + row.slice(0, i).reduce((a, x) => a + WD(x) + gap, 0)}px;width:${WD(m)}px">${m === 'all' ? `الكل<small>${M.length} خطأ</small>` : `<small>الوحدة</small>${+m + 1}`}</button>`).join('')}`}
+    ${main(run ? 'كمّل ' + place(run.S) : tab === 'mix' ? 'ابدأ الاختبار المختلط' : test ? 'ابدأ ' + testName(store.rg) : 'ابدأ الجولة', run ? (pcK(run.S) ? ' sm' : '') : port && test || store.rg === 'ex' && test ? ' sm' : '')}
     <button class="side a" data-a="set" lang="ar" dir="rtl">الإعدادات<small>${n ? `${n} اسم` : 'الأسماء والوقت'}</small></button>${run && store.mode === 'mix' ? '<button class="side b" data-a="other" lang="ar" dir="rtl">اختبار ثاني<small>10 أو 20 أو الكل</small></button>' : run ? `<button class="side b" data-a="fresh" lang="ar" dir="rtl">${ask === 'fresh' ? 'متأكد؟<small>اضغط مرة ثانية</small>' : `ابدأ من جديد<small>${modeName(store.mode)}</small>`}</button>` : ''}`;
   },
   set() {
@@ -1058,11 +1071,10 @@ const V = {
     ${S.shown ? `<p class="why mk" dir="rtl" lang="ar" style="font-size:${port || x.why.length < 44 || g === 2 ? 40 : 35}px">${g === 2 ? '' : g ? 'نسي السبب: ' : 'ما تعلّمها: '}${ar(x.why)}</p>` : ''}</section>
     ${S.shown ? `<p class="pts" dir="rtl" lang="ar">${g ? `الإجابة ${num(p[1])}، والسبب ${num(g === 2 ? p[2] - p[1] : 0)}` : `صفر من ${num(p[2])}`}</p>` : ''}${main(!S.shown ? 'شوف إجابة فهمان' : S.r + 1 < n ? 'السؤال اللي بعده' : 'النتيجة')}`;
   },
-  mix() {
-    const port = $('#stage').classList.contains('port'), R = ['all', ...STG.map((g, i) => String(i))], W = m => m === 'all' ? (port ? 230 : 300) : port ? 121 : 142, gap = port ? 7 : 11;
-    return `<section class="say short"><p class="line" dir="rtl" lang="ar">الاختبار المختلط</p><p class="eng" dir="rtl" lang="ar" style="text-align:right;font-size:${port ? 56 : 64}px;line-height:${port ? 84 : 92}px">اختبار؟ عادي، أنا جاهز!</p><p class="mean" dir="rtl" lang="ar">أنتم تجاوبون هالمرة، وفهمان يتفرّج.</p></section><svg class="tail up" viewBox="0 0 100 90"><path d="M110 4 L10 72 L110 82" fill="#fff" stroke="#17203D" stroke-width="9" stroke-linejoin="round"/><path d="M82 29 L101 16 V76 L82 74 Z" fill="#fff"/></svg>
-    <p class="lab" dir="rtl" lang="ar" style="top:${port ? 640 : 452}px">من أي وحدة؟</p>${R.map((m, i) => `<button class="chip rg${store.rg === m ? ' sel' : ''}" data-a="rg" data-v="${m}" lang="ar" dir="rtl" style="top:${port ? 706 : 518}px;right:${40 + R.slice(0, i).reduce((a, x) => a + W(x) + gap, 0)}px;width:${W(m)}px">${m === 'all' ? 'كل الوحدات' : `<small>الوحدة</small>${+m + 1}`}</button>`).join('')}
-    <p class="lab" dir="rtl" lang="ar" style="top:${port ? 850 : 662}px">كم سؤال؟</p>${qnRow(port)}`;
+  mix() { // the range was chosen on the first screen, only the number of questions is left
+    const port = $('#stage').classList.contains('port'), g = store.rg;
+    return `<section class="say short"><p class="line" dir="rtl" lang="ar">${testName(g)}</p><p class="eng" dir="rtl" lang="ar" style="text-align:right;font-size:${port ? 56 : 64}px;line-height:${port ? 84 : 92}px">اختبار؟ عادي، أنا جاهز!</p><p class="mean" dir="rtl" lang="ar">${g === 'all' ? 'الأسئلة من كل الوحدات، وأنتم تجاوبون.' : `الأسئلة من ${rgName(g)} بس، وأنتم تجاوبون.`}</p></section><svg class="tail up" viewBox="0 0 100 90"><path d="M110 4 L10 72 L110 82" fill="#fff" stroke="#17203D" stroke-width="9" stroke-linejoin="round"/><path d="M82 29 L101 16 V76 L82 74 Z" fill="#fff"/></svg>
+    <p class="lab" dir="rtl" lang="ar" style="top:${port ? 720 : 560}px">كم سؤال؟</p>${qnRow(port)}`;
   },
   quiz() {
     const m = cur(), x = m.x, kd = x.k || 'c', n = S.q.length, g = S.got[S.r], port = $('#stage').classList.contains('port'), w = pts(S, S.r)[2], ok = x.o[x.ok];
@@ -1224,14 +1236,15 @@ const ACT = {
   less: () => { store.sens = Math.max(1, store.sens - 1); save(); meter(); }, more: () => { store.sens = Math.min(10, store.sens + 1); save(); meter(); },
   mute: () => { muted = !muted; if (muted) stopSay(); topbar(); },
   full: () => { try { const d = document, p = d.fullscreenElement ? d.exitFullscreen() : d.documentElement.requestFullscreen(); if (p && p.catch) p.catch(() => {}); } catch (e) {} },
-  cls: v => { store.cls = v; ask = ''; save(); draw(); }, mode: v => { store.mode = v; ask = ''; save(); draw(); },
+  cls: v => { store.cls = v; ask = ''; save(); draw(); }, mode: v => { store.mode = store.lm = v; ask = ''; save(); draw(); },
+  play: v => { store.mode = v === 'fix' ? store.lm : 'mix'; if (v !== 'fix') store.rg = v === 'mix' ? 'all' : store.lu; ask = ''; save(); draw(); },
   sec: v => { readNames(); store.sec = +v; save(); draw(); },
   size: v => { readNames(); store.size = Math.max(5, Math.min(60, store.size + +v)); save(); draw(); },
   qn: v => { store.qn = +v || v; ask = ''; save(); draw(); }, other: () => { if (now - lastGo > .35) start(); },
   again: () => { if (ask !== 'again') { ask = 'again'; draw(); } else begin(kindNow(S.cls, store.rg), store.rg); },
   fin: () => { if (S.v === 'quiz' && S.shown && now - lastGo > .35) go({ ...S, v: 'result', mid: 1 }); },
   redo: () => { if (S.v !== 'result' || S.m !== 'mix' || now - lastGo < .35) return; const q = S.q.filter((k, i) => S.got[i] === 0); if (q.length) begin('miss', S.rg || 'all', spread(q)); }, opt: v => { if (S.v === 'quiz' && !S.shown && now - lastGo > .35) mark(+v === cur().x.ok, +v); },
-  rg: v => { store.rg = v; ask = ''; save(); draw(); },
+  rg: v => { store.rg = store.lu = v; ask = ''; save(); draw(); },
   line: () => { store.line = store.line ? 0 : 1; save(); showLine(); },
   set: () => { ask = ''; S = { v: 'set' }; lastGo = now; draw(); },
   home: () => { if (S.v === 'home' || S.v === 'set') return; keep(); go({ v: 'home' }); },
@@ -1258,6 +1271,10 @@ function fit() {
 }
 addEventListener('resize', fit);
 addEventListener('pagehide', () => { if (S.v === 'set') readNames(); else keep(); });
+if (store.mode === 'mix' && !store.tabs) { // once, on a device that used the version before: show the test it was in
+  const q = runOf(store.cls, 'mix', '*'); if (q) store.rg = q.S.rg || 'all'; if (UNITS.includes(store.rg)) store.lu = store.rg;
+}
+if (store.mode === 'mix' && store.rg !== 'all' && !UNITS.includes(store.rg)) store.rg = 'all'; store.tabs = 1;
 Bot.mount($('#bothold'));
 {
   const boot = d => { if (d && d.S) { S = d.S; past = d.past || []; used = d.used || []; left = d.left || 0; } draw(); fit(); Bot.snap(); };
