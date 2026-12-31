@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>فهمان في الدرس</title>
+<script>document.documentElement.classList.add('tj');try{const t=localStorage.getItem('tj_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>@font-face{font-family:Lexend;font-weight:500;font-display:swap;src:url(fonts/lexend-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:Lexend;font-weight:700;font-display:swap;src:url(fonts/lexend-latin-700-normal.woff2) format("woff2")}
 @font-face{font-family:Alexandria;font-weight:500;font-display:swap;src:url(fonts/alexandria-arabic-500-normal.woff2) format("woff2")}
@@ -84,6 +85,83 @@ body[data-v=home] #bot-hold{width:150px}body[data-v=quiz] #bot-hold{width:84px}
   #bar{padding-bottom:28px}.btn{max-width:360px;font-size:27px;min-height:66px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@font-face{font-family:'Readex Pro';font-weight:160 700;font-display:swap;src:url(fonts/readex-pro-arabic-wght-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:'Readex Pro';font-weight:160 700;font-display:swap;src:url(fonts/readex-pro-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-200B,U+2012-206F,U+2122,U+2190-2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+html.tj{--ink:#14203F;--mute:#525C78;--line:#D9E1F0;--edge:#7986A5;--bg:#F1F6FF;--paper:#FFFFFF;--sunk:#E9EFF9;--u:#1F5EFF;--u-end:#0A7CA6;--u-deep:#143FC0;--u-soft:#E3ECFF;--u-text:#1A4FDB;--go:#2ADBD8;--red:#C22C4C;--red-soft:#FCEBEF;--green:#14724A;--green-soft:#E3F6EC;--sun:#F1F6FF;--soft:#E9F0FE;--blue:#1A4FDB;--tip:#8A4F00;--sh:0 1px 2px rgba(27,36,64,.06),0 6px 20px rgba(27,36,64,.08);background:var(--bg)}
+@media(prefers-color-scheme:dark){html.tj:not([data-theme=light]){--ink:#F0F3FB;--mute:#B2BBD3;--line:#354061;--edge:#7F8CB0;--bg:#0E1428;--paper:#1B2138;--sunk:#262E4A;--u:#1D50E2;--u-end:#0A6E93;--u-deep:#1238A8;--u-soft:#1D2D58;--u-text:#93B8FF;--go:#34DDD9;--red:#FF8FA5;--red-soft:#3B1C27;--green:#62D29F;--green-soft:#17352A;--sun:#0E1428;--soft:#1C2B4D;--blue:#93B8FF;--tip:#F3BA66;--sh:0 1px 2px rgba(0,0,0,.3);color-scheme:dark}}
+html.tj[data-theme=dark]{--ink:#F0F3FB;--mute:#B2BBD3;--line:#354061;--edge:#7F8CB0;--bg:#0E1428;--paper:#1B2138;--sunk:#262E4A;--u:#1D50E2;--u-end:#0A6E93;--u-deep:#1238A8;--u-soft:#1D2D58;--u-text:#93B8FF;--go:#34DDD9;--red:#FF8FA5;--red-soft:#3B1C27;--green:#62D29F;--green-soft:#17352A;--sun:#0E1428;--soft:#1C2B4D;--blue:#93B8FF;--tip:#F3BA66;--sh:0 1px 2px rgba(0,0,0,.3);color-scheme:dark}
+html.tj body{background:var(--bg);font-family:'Readex Pro',Tahoma,Arial,sans-serif}
+html.tj bdi,html.tj [lang=en]{font-family:inherit}
+html.tj #app{max-width:none;padding:0;--side:max(16px,calc(50vw - 264px))}
+html.tj #top{background:var(--u);color:#fff;padding:9px var(--side) 11px}
+html.tj #top p,html.tj .pill,html.tj h1,html.tj h2,html.tj .btn,html.tj .slot{font-family:inherit;font-weight:700}
+html.tj #top p{font-size:17px}
+html.tj .pill{border:0;background:var(--u-deep);color:#fff;font-size:16px;border-radius:12px}html.tj .pill svg{stroke:#fff;width:22px;height:22px}
+html.tj .prog{background:rgba(255,255,255,.25);height:6px}html.tj .prog i{background:var(--go)}
+html.tj #scene{padding:14px var(--side) 0;background:linear-gradient(var(--u),var(--u-end))}
+html.tj #work{padding:18px var(--side) 24px}
+html.tj #bot-hold svg{margin-bottom:-6px}html.tj #bot>ellipse{fill:rgba(0,0,0,.25)}
+html.tj #bubble{padding-bottom:14px}
+html.tj .say{border:0;border-radius:18px;box-shadow:0 6px 20px rgba(10,20,60,.2)}
+html.tj .say::before{border-left-color:var(--paper);right:-12px}html.tj .say::after{display:none}
+html.tj .line{font-weight:600}html.tj .mean{color:var(--mute)}
+html.tj .eng{font-weight:600}
+html.tj .snd{border:0;background:var(--sunk)}html.tj .snd svg{stroke:var(--ink);width:22px;height:22px}
+html.tj u{text-decoration-color:var(--red)}html.tj u.ab{text-decoration-color:var(--u-text)}
+html.tj h1{font-size:28px;line-height:1.35}html.tj h1 bdi{font-size:1em}html.tj h2{font-size:19px;line-height:1.5}
+html.tj .built{border:2px dashed var(--u-text);border-radius:14px;min-height:66px}html.tj .built.no{background:var(--red-soft);border-color:var(--red)}
+html.tj .held{color:var(--mute)}html.tj .blank.wide{border-color:var(--edge)}
+html.tj .tile{border:2px solid var(--edge);border-radius:12px;box-shadow:0 2px 0 var(--line);font-weight:600;font-size:18px}html.tj .tile:active{transform:none;box-shadow:none}html.tj .tile.gone{border:2px dashed var(--line)}
+html.tj .hint{color:var(--tip);font-weight:600}html.tj .why{font-weight:500}
+html.tj .card{border:0;border-radius:18px;box-shadow:var(--sh)}html.tj .card.good{background:var(--green-soft)}html.tj .card.bad{background:var(--red-soft)}html.tj .card .eng{font-size:23px}
+html.tj .q{border:0;border-radius:18px;box-shadow:var(--sh);font-size:22px}
+html.tj .opt{border:2px solid var(--edge);border-radius:13px;box-shadow:none;font-weight:600;font-size:17px;min-height:52px}html.tj .opt em{border:0;background:var(--u-soft);color:var(--u-text);line-height:32px}
+html.tj .opt:disabled{color:var(--ink)}html.tj .opt.off{opacity:1;color:var(--mute);border-color:var(--line)}html.tj .opt.ok{background:var(--green-soft);color:var(--green)}html.tj .opt.no{background:var(--red-soft);color:var(--red)}html.tj .opt.ok{border-color:var(--green)}html.tj .opt.no{border-color:var(--red)}html.tj .opt.ok em{background:var(--green);color:var(--paper)}html.tj .opt.no em{background:var(--red);color:var(--paper)}
+html.tj .why bdi,html.tj .wrong li p+p bdi{white-space:nowrap}
+html.tj .score{font-size:28px}html.tj .score b{font-family:inherit;font-size:64px}
+html.tj .best{border:0;border-radius:12px}
+html.tj .wrong li{border:0;box-shadow:var(--sh);border-radius:16px}
+html.tj #bar{background:linear-gradient(transparent,var(--bg) 14px);padding-inline:var(--side)}
+html.tj .btn{border:0;border-radius:15px;box-shadow:none;background:var(--sunk);font-size:18px;min-height:54px}html.tj .btn.main{background:var(--go);color:#14203F}html.tj .btn:active{transform:none;box-shadow:none}html.tj .btn:disabled{background:var(--sunk);color:var(--mute)}
+html.tj .pickone,html.tj .anew{border:0;box-shadow:var(--sh);border-radius:18px;background:var(--paper)}html.tj .anew{color:var(--mute)}
+html.tj .pickone svg{stroke:var(--u-text);width:38px;height:38px}html.tj .pickone b{font-size:18px}html.tj .pickone small{font-size:15.5px;color:var(--mute)}
+html.tj .pickone.hot{background:var(--u)}html.tj .pickone.hot svg,html.tj .pickone.hot small{stroke:#fff;color:#fff}
+@media(min-width:900px){
+html.tj #top p{font-size:19px}html.tj #top{padding-inline:var(--g)}html.tj #app{--g:max(32px,calc(50vw - 558px))}html.tj #work{margin:0 calc(var(--g) + 448px) 0 var(--g);padding:28px 0}html.tj #bar{margin:0 calc(var(--g) + 448px) 0 var(--g);padding-inline:0}
+html.tj #scene{position:absolute;top:84px;padding:26px 24px 0;border-radius:22px;background:linear-gradient(var(--u),var(--u-end));overflow:hidden}
+html.tj #bot-hold svg{margin-bottom:-10px}html.tj #bot-hold,html.tj body[data-v] #bot-hold{width:min(250px,calc((100vh - 330px)*.75))}
+html.tj #bubble{margin-bottom:20px;padding:0}html.tj .say::before{right:50%;bottom:-14px;border-width:15px 11px 0;border-color:var(--paper) transparent transparent}
+html.tj .say .eng{font-size:23px}html.tj h1{font-size:36px}html.tj h2{font-size:23px}html.tj .tile{font-size:21px}html.tj .held{font-size:21px}html.tj .card .eng{font-size:28px}html.tj .q{font-size:27px}html.tj .opt{font-size:20px;min-height:60px}html.tj .opt em{line-height:32px}html.tj .hint,html.tj .why{font-size:19px}
+html.tj .pickone{padding:20px}html.tj .pickone b{font-size:22px}html.tj .pickone small{font-size:18px}html.tj .btn{font-size:20px;min-height:58px}
+}
+@media(min-width:900px) and (max-height:620px){html.tj .opts:not(.long){grid-template-columns:repeat(4,1fr)}html.tj .opts.long{grid-template-columns:1fr 1fr}html.tj .opt{font-size:18px}html.tj .why{margin-top:9px;font-size:18px}html.tj .tile{padding:4px 13px;font-size:19px}html.tj #scene{top:70px;padding-top:16px}html.tj #work{padding:16px 0;min-height:calc(100vh - 150px)}html.tj #bubble{margin-bottom:12px}html.tj h1{font-size:30px}html.tj .q{padding:14px 20px;font-size:23px}html.tj .opts{margin-top:10px;gap:9px}html.tj .opt{min-height:50px}html.tj #bar{padding:6px 0 10px}html.tj .btn{min-height:50px}html.tj .built{min-height:70px;padding:10px 12px}}
+/* random student names: names.js. Works on the lesson's colours and on Fahman's */
+.tjn button,.tjn-d button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.tjn svg{width:18px;height:18px;flex:none}
+body.tjn-on .q.tjn-q{position:relative;margin-top:28px}.story-screen .tx.tjn-q{position:relative;padding-top:26px}
+.tjn.pill{position:absolute;top:-23px;right:14px;z-index:2}.story-screen .tjn.pill{top:-17px}
+.tjn.pill button{display:flex;align-items:center;gap:7px;height:34px;padding:0 13px;border-radius:17px;background:#FFCF3F;color:#14203F;font-weight:600;font-size:15px;box-shadow:0 2px 6px rgba(10,20,60,.18);position:relative}.tjn.pill button::after{content:"";position:absolute;inset:-6px 0}
+.tjn.pill button:disabled{opacity:.6;cursor:default}
+.tjn.got,.tjn.ask{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;border-radius:15px;padding:9px 12px;margin-bottom:13px;text-align:right}
+.tjn.got{background:#FFCF3F;color:#14203F}.tjn.ask{border:2px solid var(--line);background:var(--card,var(--paper))}
+.tjn .tjn-c{text-align:right;line-height:1.35;min-height:44px;padding:0 4px;border-radius:10px}.tjn-c b{font-size:17px;font-weight:700;display:block;unicode-bidi:plaintext}.tjn-c small{font-size:13px;font-weight:500}
+.tjn-n{flex:1 1 0;min-width:0;text-align:center;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.got .tjn-n{font-weight:700;font-size:28px}.got .tjn-n[data-long]{font-size:23px}.tjn-n.spin{opacity:.6}.tjn.done{padding:3px 12px}.tjn.done .tjn-n{font-size:20px}
+.tjn-b{display:flex;gap:8px;margin-inline-start:auto}.tjn-b button{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 15px;border-radius:12px;font-weight:600;font-size:16px;white-space:nowrap;box-shadow:inset 0 0 0 2px currentColor}
+.tjn-b .hot{background:#14203F;color:#FFCF3F;box-shadow:none}.ask .tjn-b .hot{background:#FFCF3F;color:#14203F}.tjn-b button:disabled{opacity:.55;cursor:default}
+.tjn button:focus-visible,.tjn-d button:focus-visible{outline:3px solid var(--que,var(--u-text));outline-offset:2px}
+.tjn-d{position:fixed;inset:0;z-index:130;display:none;background:rgba(10,12,22,.62);padding:16px;overflow-y:auto;direction:rtl;outline:0}.tjn-d.show{display:grid;place-items:center}
+.tjn-s{background:var(--card,var(--paper));color:var(--ink);border-radius:24px;width:min(620px,100%);padding:22px 20px;box-shadow:0 24px 70px rgba(0,0,0,.35);text-align:right;font-size:16px;line-height:1.7}
+.tjn-s h3{font-size:23px;font-weight:700;line-height:1.35;text-align:right!important}.tjn-s .d{color:var(--mute);font-size:15.5px;font-weight:400;margin:0;display:block}.tjn-s .off{margin-top:14px}.tjn-s b{font-weight:700}
+.tjn-s .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}.tjn-s .chips button{min-height:46px;padding:4px 15px;border-radius:13px;background:var(--sunk);font-weight:600}.tjn-s .chips small{font-size:13px;font-weight:500;margin-inline-start:7px;display:inline-block}.tjn-s .chips [aria-pressed=true]{background:var(--u);color:#fff}
+.tjn-s .imp{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--sunk);border-radius:15px;padding:12px 14px;margin-top:12px}.tjn-s .imp p{flex:1 1 220px;margin:0}
+.tjn-s label{display:block;margin:16px 0 8px;font-weight:400}.tjn-s .t{display:block;margin-top:14px}
+.tjn-s textarea{display:block;width:100%;box-sizing:border-box;border:2px solid var(--edge);border-radius:15px;background:var(--card,var(--paper));color:var(--ink);font:500 18px/1.9 'Readex Pro',Tahoma,sans-serif;padding:10px 15px;resize:vertical;margin-bottom:6px;text-align:right}.tjn-s textarea:focus{border-color:var(--que,var(--u-text));outline:0}.tjn-s textarea::placeholder{color:var(--mute);opacity:1;font-weight:400}
+.tjn-s .tjn-e{display:flex;gap:10px;margin-top:18px}.tjn-s .tjn-e button,.tjn-s .imp button{min-height:52px;padding:0 20px;border-radius:15px;font-weight:600;font-size:17px;background:var(--sunk)}.tjn-s .tjn-e .hot,.tjn-s .imp button{background:var(--u);color:#fff}.tjn-s .tjn-e .hot{flex:1}.tjn-s [hidden]{display:none}
+.hud .tm.wait{display:flex;align-items:center;gap:5px;background:#FFCF3F;color:#14203F}.hud .tm.wait svg{width:16px;height:16px}
+@media(max-width:640px){.tjn.got .tjn-n{order:-1;flex-basis:100%}.tjn-b button{padding:0 13px}}
+@media(min-width:900px){.got .tjn-n{font-size:36px}.got .tjn-n[data-long]{font-size:28px}.tjn.done .tjn-n{font-size:24px}.tjn.pill button{font-size:15.5px}}
 </style></head>
 <body>
 <div id="app">
@@ -185,7 +263,105 @@ const Bot = (() => {
   };
 })();
 </script>
-<script>// فهمان for one student on a phone, opened from a grammar lesson: only the rules of that lesson part.
+<script>/* Random student names for the teacher in class (his ask, Dec 30 2026). One module for the grammar engine, the parts engine and Fahman's pages.
+   Same store and same rules as the central exams page (central-names-v1 = {cls, names, used, away}), so names typed in one page of the platform show in all of them on this device.
+   Nothing shows on the questions until a class has names. Names never leave the device.
+   TJN.init({ hosts: () => [question elements on show], solved: el => bool, key: el => id (when elements are drawn again), busy: () => a dialog is open, pick(), look(on), waiting: () => bool, resume(), bar: true = a full strip from the start, tone(list) }); TJN.paint() after every change; TJN.open() */
+window.TJN = (() => {
+const KEY = 'central-names-v1', CLASSES = ['ثالث 5', 'ثالث 6', 'ثالث 7', 'ثالث 8', 'الدورة'], short = c => c.replace(/^ثالث (\d+)$/, '3/$1');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const I = { people: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>', play: '<path d="M6 4l14 8-14 8z"/>' }, ic = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+let N = { cls: CLASSES[0], names: {}, used: {}, away: {} }, up = null, O = null;
+const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+const take = o => { if (o && o.names && typeof o.names === 'object') N = { cls: typeof o.cls === 'string' ? o.cls : '', names: obj(o.names), used: obj(o.used), away: obj(o.away) }; };
+const read = () => { try { const s = localStorage.getItem(KEY); if (s) take(JSON.parse(s)); } catch (e) {} };   // read again before every change: another page may be open
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(N)); } catch (e) {} if (up) up.postMessage({ tjn: 'set', n: N }, '*'); };
+const cut = t => t.split(/[\n\r،,]+/).map(x => x.replace(/^\s*[\d٠-٩]+\s*[-.):ـ]\s*/, '').replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 60).map(x => x.slice(0, 40));
+const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].join('-'); };
+const list = c => Array.isArray(N.names[c]) ? N.names[c].filter(x => typeof x === 'string') : [];
+/* two students with the same name stay two: the second one gets a number */
+const roster = () => { const n = {}; return list(N.cls).map(x => { n[x] = (n[x] || 0) + 1; return n[x] > 1 ? `${x} (${n[x]})` : x; }); };
+const awayL = () => { const a = N.away[N.cls]; return a && a.day === today() && Array.isArray(a.l) ? a.l.filter(x => roster().includes(x)) : []; };
+const here = () => { const a = awayL(); return roster().filter(x => !a.includes(x)); };
+const used = () => Array.isArray(N.used[N.cls]) ? N.used[N.cls] : [];
+const left = () => { const u = used(); return here().filter(x => !u.includes(x)); };
+const nn = n => n === 1 ? 'اسم واحد' : n === 2 ? 'اسمان' : n % 100 >= 3 && n % 100 <= 10 ? n + ' أسماء' : n % 100 >= 11 ? n + ' اسمًا' : n + ' اسم';
+/* names already typed in Fahman's class games: read only, and only for a class that has none here */
+const games = () => { const out = {}; for (const k of ['fahman-central-t1-units', 'fahman-words-t1', 'fahman-central-t1']) try { const l = obj(obj(JSON.parse(localStorage.getItem(k))).names);
+  for (const c in l) if (c !== 'تجربة' && Array.isArray(l[c]) && !out[c] && !list(c).length) { const a = cut(l[c].filter(x => typeof x === 'string').join('\n')); if (a.length) out[c] = a; } } catch (e) {} return out; };
+
+/* ---------- on the question ---------- */
+const recs = new Map(); let last = null, roll = 0;
+const rec = h => { const k = O.key ? O.key(h) : h; if (!recs.has(k)) recs.set(k, { who: '', was: false }); return recs.get(k); };
+const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+function paint() {
+  if (!O) return; const on = roster().length > 0; document.body.classList.toggle('tjn-on', on);
+  for (const h of O.hosts()) {
+    const r = rec(h), done = !!O.solved(h); if (r.was && !done) r.who = ''; r.was = done;   // the exercise started again
+    let e = h.querySelector(':scope>.tjn'); const show = on && (r.who || !done), n = here().length, wait = !!(r.who && !done && r === last && O.waiting && O.waiting());
+    h.classList.toggle('tjn-q', show && !r.who && !O.bar); if (!show) { e?.remove(); continue; }
+    const sig = [r.who, done, wait, N.cls, left().length, n].join('|'); if (e && e.dataset.sig === sig) continue;
+    const had = e && e.contains(document.activeElement) ? document.activeElement.dataset.tj : '';
+    if (!e) { e = document.createElement('div'); h.prepend(e); }
+    e.className = 'tjn' + (r.who ? ' got' : O.bar ? ' ask' : ' pill') + (done ? ' done' : ''); e.dir = 'rtl'; e.lang = 'ar'; e.dataset.sig = sig;
+    const cls = `<button class="tjn-c" data-tj="open" title="أسماء الطلاب"><b>${esc(short(N.cls))}</b><small>${n ? `باقٍ ${left().length} من ${n}` : 'الكل غائب'}</small></button>`;
+    e.innerHTML = r.who ? `${done ? '' : cls}<p class="tjn-n" aria-live="polite"${r.who.length > 18 ? ' data-long' : ''}>${esc(r.who)}</p>${done ? '' : `<span class="tjn-b">${wait ? `<button class="hot" data-tj="resume">${ic('play')}كمّل الوقت</button>` : ''}<button class="${wait ? '' : 'hot'}" data-tj="pick">اختر غيره</button><button data-tj="gone">غائب</button></span>`}`
+      : O.bar ? `${cls}<p class="tjn-n">من يجاوب؟</p><span class="tjn-b"><button class="hot" data-tj="pick"${n ? '' : ' disabled'}>اختر طالبًا</button></span>` : `<button data-tj="pick" title="اختر طالبًا (R)"${n ? '' : ' disabled'}>${ic('people')}اختر طالبًا</button>`;
+    if (had) e.querySelector(`[data-tj=${had}]`)?.focus({ preventScroll: true });
+  }
+}
+function choose(h) {
+  if (roll) return; read(); const all = here(); if (!all.length) return paint(); const r = rec(h); let pool = left(); const u = used(), end = u[u.length - 1];
+  if (!pool.length) { N.used[N.cls] = []; pool = all.filter(x => x !== end || all.length < 2); }   // everyone had a turn: a new round, not with the same student
+  r.who = pool[Math.random() * pool.length | 0]; last = r; N.used[N.cls] = [...used(), r.who]; save(); O.tone?.([[0, 620, 0, .07, 'triangle', .12]]); O.pick?.(); paint();
+  const p = h.querySelector(':scope>.tjn .tjn-n'), over = Date.now() + 800, b = h.querySelector(':scope>.tjn [data-tj=resume]'); b?.focus({ preventScroll: true });
+  if (!p || all.length < 2 || calm()) return;
+  const who = r.who, name = () => all[Math.random() * all.length | 0]; p.removeAttribute('aria-live'); p.classList.add('spin'); p.textContent = name();
+  roll = setInterval(() => { const stop = Date.now() >= over || !p.isConnected; p.textContent = stop ? who : name(); if (stop) { clearInterval(roll); roll = 0; p.classList.remove('spin'); p.setAttribute('aria-live', 'polite'); } }, 70);
+}
+/* absent: no turn is counted, not called again today, and another one is picked */
+function gone(h) { if (roll) return; const r = rec(h); if (!r.who) return; read(); N.away[N.cls] = { day: today(), l: [...awayL(), r.who] }; N.used[N.cls] = used().filter(x => x !== r.who); r.who = ''; save(); here().length ? choose(h) : paint(); }
+/* key R: the question that has a name now, else the first one on the screen that is not answered yet */
+function byKey() {
+  const l = O.hosts().filter(h => !O.solved(h)); if (!l.length || !here().length) return; const top = h => h.getBoundingClientRect().top;
+  const h = l.find(h => last && rec(h) === last && last.who) || l.find(h => top(h) > 60 && top(h) < innerHeight * .75) || l[0];
+  choose(h); const b = h.getBoundingClientRect(); if (b.top < 90 || b.bottom > innerHeight - 10) h.scrollIntoView({ block: b.height > innerHeight - 200 ? 'start' : 'center', behavior: calm() ? 'auto' : 'smooth' });
+}
+
+/* ---------- the list of names ---------- */
+let D = null, back = null;
+function draw() {
+  const cls = [...new Set([...CLASSES, ...Object.keys(N.names)])], a = awayL(), f = games(), fk = Object.keys(f);
+  D.innerHTML = `<div class="tjn-s"><h3>أسماء الطلاب</h3><p class="d">للمعلم داخل الفصل: مع كل سؤال زر يختار طالبًا عشوائيًا، ولا يتكرر اسم حتى يأخذ الجميع دورهم.</p>
+  <div class="chips">${cls.map(c => `<button data-cls="${esc(c)}" aria-pressed="${c === N.cls}"><bdi>${esc(short(c))}</bdi>${list(c).length ? `<small>${nn(list(c).length)}</small>` : ''}</button>`).join('')}<button data-cls="" aria-pressed="${!N.cls}">بدون أسماء</button></div>
+  ${fk.length ? `<div class="imp"><p>وجدت أسماء محفوظة في لعبة فهمان: ${fk.map(c => `<bdi>${esc(short(c))}</bdi> (${f[c].length})`).join('، ')}.</p><button data-tj="import">انقلها هنا</button></div>` : ''}
+  ${N.cls ? `<label for="tjnT"><b>أسماء <bdi>${esc(short(N.cls))}</bdi></b><span class="d">اسم في كل سطر. تُحفظ في هذا الجهاز فقط.</span></label><textarea id="tjnT" dir="rtl" spellcheck="false" autocomplete="off" rows="7" placeholder="اسم الطالب الأول&#10;اسم الطالب الثاني">${esc(list(N.cls).join('\n'))}</textarea><p class="d" id="tjnC"></p>
+  ${a.length ? `<b class="t">الغائبون اليوم</b><p class="d">اضغط على الاسم إذا حضر.</p><div class="chips">${a.map(x => `<button data-came="${esc(x)}">${esc(x)}</button>`).join('')}</div>` : ''}` : '<p class="d off">لن يظهر اختيار الأسماء مع الأسئلة. الأسماء المكتوبة باقية كما هي.</p>'}
+  <div class="tjn-e"><button class="hot" data-tj="close">تم</button>${N.cls ? '<button data-tj="turns">ابدأ الدور من جديد</button>' : ''}</div></div>`; count();
+}
+function count() { const c = D.querySelector('#tjnC'); if (!c) return; const n = roster().length, w = left().length; c.textContent = !n ? 'لا توجد أسماء بعد.' : `${nn(n)}. ${w === n ? 'لم يبدأ الدور بعد.' : `باقٍ في هذا الدور: ${w}.`}`; D.querySelector('[data-tj=turns]').hidden = !n || !used().length; }
+const drop = () => { recs.forEach(r => r.who = ''); last = null; };
+function open() { read(); if (!D) { D = document.createElement('div'); D.className = 'tjn-d'; D.setAttribute('role', 'dialog'); D.setAttribute('aria-modal', 'true'); D.setAttribute('aria-label', 'أسماء الطلاب'); D.tabIndex = -1; document.body.append(D);
+    D.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') close(); }); D.addEventListener('input', typed); D.addEventListener('change', e => { if (e.target.id === 'tjnT') e.target.value = list(N.cls).join('\n'); }); D.addEventListener('click', e => { if (e.target === D) close(); }); }
+  back = document.activeElement; draw(); D.classList.add('show'); O.look?.(true); D.focus({ preventScroll: true }); }
+function close() { if (D.contains(document.activeElement)) document.activeElement.blur(); D.classList.remove('show'); O.look?.(false); paint(); back?.isConnected && back.focus?.({ preventScroll: true }); }
+function typed(e) { if (e.target.id !== 'tjnT') return; const v = e.target.value; read(); const c = D.querySelector('[data-cls][aria-pressed=true]').dataset.cls; N.cls = c; const a = cut(v); if (a.length) N.names[c] = a; else delete N.names[c]; const r = roster(); if (N.used[c]) N.used[c] = used().filter(x => r.includes(x)); recs.forEach(x => { if (!r.includes(x.who)) x.who = ''; }); save(); count();
+  D.querySelector('[data-cls][aria-pressed=true]').innerHTML = `<bdi>${esc(short(c))}</bdi>` + (a.length ? `<small>${nn(a.length)}</small>` : ''); }
+const ACT = { open, close, pick: b => choose(b.closest('.tjn').parentNode), gone: b => gone(b.closest('.tjn').parentNode), resume: () => { O.resume?.(); paint(); }, turns: () => { read(); N.used[N.cls] = []; drop(); save(); draw(); }, import: () => { read(); const f = games(); Object.assign(N.names, f); if (!list(N.cls).length) N.cls = Object.keys(f)[0] || N.cls; save(); draw(); } };
+document.addEventListener('click', e => { const b = e.target.closest?.('.tjn button,.tjn-d button'); if (!b || b.disabled) return; e.stopPropagation(); const d = b.dataset;
+  if (d.cls !== undefined) { read(); N.cls = d.cls; drop(); save(); draw(); } else if (d.came) { read(); N.away[N.cls] = { day: today(), l: awayL().filter(x => x !== d.came) }; save(); draw(); } else ACT[d.tj]?.(b); if (D?.classList.contains('show') && !D.contains(document.activeElement)) (d.cls === undefined ? D : D.querySelector('[data-cls][aria-pressed=true]')).focus({ preventScroll: true }); }, true);
+/* while the list is open the keys belong to it, not to the lesson behind it */
+document.addEventListener('keydown', e => { if (!D?.classList.contains('show') || D.contains(e.target)) return; e.stopPropagation(); if (e.key === 'Escape') close(); }, true);
+document.addEventListener('keydown', e => { if (!O || e.code !== 'KeyR' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input,textarea,select') || D?.classList.contains('show') || O.busy?.()) return; byKey(); });
+addEventListener('storage', e => { if (e.key === KEY) { read(); paint(); } });
+/* a private copy has no store to share, so the lesson and its own Fahman pass the list to each other; on the platform the store does it */
+addEventListener('message', e => { const m = e.data; if (!O || !m || typeof m !== 'object' || !m.tjn) return;
+  if (O.bar) { if (m.tjn === 'names' && e.source === parent && parent !== window) { up = parent; take(m.n); paint(); } }
+  else if ([...document.querySelectorAll('iframe')].some(f => f.contentWindow === e.source)) { if (m.tjn === 'get') e.source.postMessage({ tjn: 'names', n: N }, '*'); else if (m.tjn === 'set') { take(m.n); try { localStorage.setItem(KEY, JSON.stringify(N)); } catch (x) {} paint(); } } });
+const init = o => { O = o; read(); let ok = false; try { localStorage.getItem(KEY); ok = true; } catch (e) {} if (o.bar && !ok && parent !== window) parent.postMessage({ tjn: 'get' }, '*'); paint(); };
+return { init, paint, open };
+})();
+// فهمان for one student on a phone, opened from a grammar lesson: only the rules of that lesson part.
 // Two ways, both on the first screen: the questions at once (st.ask), or his wrong sentences first, put right with word tiles, then the questions (st.run). Nothing here touches the class game or its saved places.
 const $ = q => document.querySelector(q);
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -315,7 +491,7 @@ function draw(focus) {
   const r = S.v === 'end' ? S.a.filter(Boolean).length / S.q.length : 0;
   Bot.charge(Math.round(progress() * 5)); Bot.cap(r >= .8);
   Bot.pose(S.v === 'fix' ? S.over == null ? (FIX[S.i].endsWith('b') ? 'aha' : 'boast') : S.over ? 'happy' : 'shy' : S.v === 'quiz' ? S.pick == null ? 'think' : S.pick === Q[S.q[S.i]].ok ? 'happy' : 'shy' : S.v === 'end' ? (r >= .5 ? 'happy' : 'shy') : 'boast');
-  if (focus) { const e = $(focus); if (e) e.focus({ preventScroll: true }); }
+  TJN.paint(); if (focus) { const e = $(focus); if (e) e.focus({ preventScroll: true }); }
 }
 function go(n) { S = n; lastGo = now; if (S.v === 'fix') S.full = 1; draw(); try { scrollTo(0, 0); } catch (e) {} keep(); voice(); }
 function voice() {
@@ -343,12 +519,14 @@ const ACT = {
     if (kind === 'wrong' || S.no2) S.bad++; else S.no2 = 1; // a slip in order or a missing word gets one free go
     if (S.bad > 1) return end(0);
     S.no = kind; keep(); draw('[data-a=check]'); Bot.pose('think');
+    const w = $('.hint'); if (w && w.getBoundingClientRect().bottom > innerHeight - 80) w.scrollIntoView({ block: 'center' });
   },
   opt(v) {
     if (S.v !== 'quiz' || S.pick != null || !settled()) return;
     const k = S.q[S.i], ok = +v === Q[k].ok; S.a[S.i] = ok ? 1 : 0;
     if (!st.seen.includes(k)) st.seen.push(k); st.miss = st.miss.filter(x => x !== k); if (!ok) st.miss.push(k);
     go({ ...S, pick: +v, cheer: ok ? fresh(CLAP) : fresh(SORRY) }); const b = $('[data-a=next]'); if (b) b.focus({ preventScroll: true });
+    const w = $('.why'); if (w && w.getBoundingClientRect().bottom > innerHeight - 90) w.scrollIntoView({ block: 'center' });
   },
   next() {
     if (!settled()) return;
@@ -377,7 +555,8 @@ document.addEventListener('keydown', e => {
 });
 addEventListener('pagehide', () => { keep(); hush(); });
 function tick(dt) { now += dt; if (clip) Bot.talk(+(clip.e[Math.floor((player.currentTime || 0) * 25)] || 0) / 9); Bot.step(dt); }
-Bot.mount($('#bot-hold')); draw(); Bot.snap();
+Bot.mount($('#bot-hold')); draw();
+TJN.init({ bar: true, hosts: () => S.v === 'fix' || S.v === 'quiz' ? [$('#work')] : [], solved: () => S.v === 'fix' ? S.over != null : S.pick != null, key: () => [S.v, S.m || '', S.i, S.v === 'fix' ? FIX[S.i] : S.q[S.i]].join('/') }); Bot.snap();
 {
   const calm = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches; let last = performance.now();
   const frame = t => { const d = Math.min(.1, Math.max(0, (t - last) / 1000)); last = t; tick(d); if (calm) Bot.snap(); requestAnimationFrame(frame); }; requestAnimationFrame(frame);
